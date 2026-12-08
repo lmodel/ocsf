@@ -77,6 +77,9 @@ class Maker:
             ]
             ordinary = [n for n in numbers if n not in (0, 99)]
             one = ordinary[0] if ordinary else numbers[0]
+            if slot.name in ("class_uid", "category_uid"):
+                # A parent event lists its own value first, then its subclasses'.
+                one = numbers[0]
         elif slot.range == "OcsfObject" or any(
             e.range == "OcsfJsonValue" for e in slot.any_of
         ):

@@ -9,6 +9,7 @@ The `v0.0.0` tag is a baseline, not a release: it marks where versioning starts 
 ### Fixed
 
 - **The shell lint runs the runner image's shellcheck instead of downloading one.**
+- **Base Event and Remediation Activity list their subclasses' class and category numbers after their own, so the SHACL shapes accept a subclass event.**
 
 ### Changed
 

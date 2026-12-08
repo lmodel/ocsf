@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.ocsf_rules import view
+from tests.ocsf_rules import own_constant, view
 
 ROOT = Path(__file__).parent.parent
 COMPILED = json.loads(
@@ -135,7 +135,7 @@ def compare_attribute(class_key, name, attribute, slot):
     assert annotation(slot, "ocsf_deprecated_since") == deprecated.get("since"), context
     enum = attribute.get("enum")
     if name in ("class_uid", "category_uid") and enum:
-        assert slot.equals_number == int(next(iter(enum))), context
+        assert own_constant(slot) == int(next(iter(enum))), context
     elif enum and attribute["type"] != "string_t":
         assert held_values(slot) == stated_values(enum), context
     elif attribute["type"] == "string_t" and enum:
@@ -179,8 +179,8 @@ def test_event_class(key):
     compare_item(key, item)
     name = classes_by_ocsf_key()[key]
     induced = {slot.name: slot for slot in VIEW.class_induced_slots(name)}
-    assert induced["class_uid"].equals_number == item["uid"]
-    assert induced["category_uid"].equals_number == item["category_uid"]
+    assert own_constant(induced["class_uid"]) == item["uid"]
+    assert own_constant(induced["category_uid"]) == item["category_uid"]
 
 
 @pytest.mark.parametrize("key", sorted(set(COMPILED["objects"]) - {"object"}))

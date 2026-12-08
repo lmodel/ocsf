@@ -741,6 +741,10 @@ def build(compiled: dict) -> tuple[Model, dict]:
         return source_events.get(key, {})
 
     event_done: set[str] = set()
+    # Each event class's name, and the caption and text of each value that one
+    # class holds constant, by slot and value.
+    event_names: list[str] = []
+    constants: dict[str, dict[int, dict]] = {"class_uid": {}, "category_uid": {}}
 
     def event_name(key: str) -> str:
         return event_class_name(key, key in hidden_events)
@@ -771,6 +775,7 @@ def build(compiled: dict) -> tuple[Model, dict]:
             parent_key = scoped if scoped in compiled["classes"] else parent
             build_event(parent_key)
         name = event_name(key)
+        event_names.append(name)
         cls = class_header(item, name, abstract=hidden)
         if parent:
             cls["is_a"] = event_name(parent_key)
@@ -801,6 +806,7 @@ def build(compiled: dict) -> tuple[Model, dict]:
             }
             uid = category_uid(category)
             if uid is not None:
+                constants["category_uid"][uid] = compiled["categories"]["attributes"][category]
                 attributes["category_uid"] = dict(
                     model.effective(name, "category_uid"), equals_number=uid
                 )
@@ -814,6 +820,7 @@ def build(compiled: dict) -> tuple[Model, dict]:
                     values = entry["enum"]
                     facets.pop("any_of")
                     facets["equals_number"] = int(next(iter(values)))
+                    constants[slot][facets["equals_number"]] = next(iter(values.values()))
                 attributes[slot] = facets
             cls.update(
                 constraint_expressions(item.get("constraints", {}), item["attributes"])
@@ -824,8 +831,45 @@ def build(compiled: dict) -> tuple[Model, dict]:
         build_event(key)
     for key in sorted(compiled["classes"]):
         build_event(key)
+    list_constants_of_parents(model, event_names, constants)
 
     return model, placed
+
+
+def list_constants_of_parents(
+    model: Model, event_names: list[str], constants: dict[str, dict[int, dict]]
+) -> None:
+    """A parent whose subclasses hold other constants lists them all.
+
+    OCSF's base event holds `class_uid` 0 and `category_uid` 0, and every event
+    class replaces them. A LinkML subclass may only narrow what it inherits, and
+    SHACL holds an event to its parents' shapes too, so a parent's constant
+    would refuse every event below it. The parent takes the list of the values
+    held at and below it instead, its own first, and each class still holds its
+    own value.
+    """
+    lists = {}
+    for slot in constants:
+        for name in event_names:
+            usage = model.classes[name].get("slot_usage", {}).get(slot, {})
+            if "equals_number" not in usage:
+                continue
+            held = {
+                model.effective(other, slot).get("equals_number")
+                for other in event_names
+                if name in model.ancestors(other)
+            } - {None}
+            if len(held) > 1:
+                own = int(usage["equals_number"])
+                lists[name, slot] = [own] + sorted(held - {own})
+    for (name, slot), held in lists.items():
+        usage = model.classes[name]["slot_usage"][slot]
+        model.classes[name]["slot_usage"][slot] = OrderedDict(
+            ("any_of", [enum_entry(str(value), constants[slot][value]) for value in held])
+            if key == "equals_number"
+            else (key, value)
+            for key, value in usage.items()
+        )
 
 
 def source_attribute(

@@ -132,6 +132,17 @@ def attributes(class_name: str) -> dict:
     return table
 
 
+def own_constant(slot) -> int | None:
+    """The value a class holds in `class_uid` or `category_uid`. A parent event lists
+    its subclasses' values after its own, so its own is the first entry."""
+    if slot.equals_number is not None:
+        return int(slot.equals_number)
+    if slot.name in ("class_uid", "category_uid") and slot.any_of:
+        first = slot.any_of[0].equals_number
+        return None if first is None else int(first)
+    return None
+
+
 @cache
 def classes_by_uid() -> dict:
     """Each event class by the `class_uid` it holds constant."""
@@ -139,9 +150,9 @@ def classes_by_uid() -> dict:
     for name, cls in view().all_classes().items():
         if cls.abstract or cls.mixin or "class_uid" not in attributes_or_empty(name):
             continue
-        slot = view().induced_slot("class_uid", name)
-        if slot.equals_number is not None:
-            found[int(slot.equals_number)] = name
+        uid = own_constant(view().induced_slot("class_uid", name))
+        if uid is not None:
+            found[uid] = name
     return found
 
 
