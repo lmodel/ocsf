@@ -1,5 +1,3 @@
-<a href="https://github.com/linkml/linkml-project-copier"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-teal.json" alt="Copier Badge" style="max-width:100%;"/></a>
-
 # ocsf
 
 [![Build and test](https://github.com/lmodel/ocsf/actions/workflows/main.yaml/badge.svg)](https://github.com/lmodel/ocsf/actions/workflows/main.yaml)
