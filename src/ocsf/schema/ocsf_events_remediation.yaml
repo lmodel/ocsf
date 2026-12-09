@@ -105,7 +105,26 @@ classes:
         description: 'The event class name, as defined by class_uid value: <code>Remediation
           Activity</code>.'
       class_uid:
-        equals_number: 7001
+        any_of:
+          - equals_number: 7001
+            title: Remediation Activity
+            description: Remediation Activity events report on attempts at remediating a compromised
+              device or computer network.
+          - equals_number: 7002
+            title: File Remediation Activity
+            description: File Remediation Activity events report on attempts at remediating
+              files. Sub-techniques of countermeasures will include File, such as File Removal
+              or Restore File.
+          - equals_number: 7003
+            title: Process Remediation Activity
+            description: Process Remediation Activity events report on attempts at remediating
+              processes. Sub-techniques of countermeasures will include Process Eviction,
+              such as Process Termination or Kernel-based Process Isolation.
+          - equals_number: 7004
+            title: Network Remediation Activity
+            description: Network Remediation Activity events report on attempts at remediating
+              computer networks. Techniques and Sub-techniques of countermeasures will include
+              Network, such as Network Isolation or Network Traffic Filtering.
       command_uid:
         description: The unique identifier of the remediation command that pertains to this
           event.

@@ -18,7 +18,7 @@ import yaml
 from linkml.validator import validate
 
 from scripts import make_examples
-from tests.ocsf_rules import class_of, findings, object_findings, view
+from tests.ocsf_rules import class_of, findings, object_findings, own_constant, view
 
 ROOT = Path(__file__).parent.parent
 SCHEMA = ROOT / "src" / "ocsf" / "schema" / "ocsf.yaml"
@@ -212,7 +212,7 @@ def test_each_list_refuses_a_number_it_does_not_hold(name, slot):
 
 def _constants(name):
     return sorted(
-        s.name for s in VIEW.class_induced_slots(name) if s.equals_number is not None
+        s.name for s in VIEW.class_induced_slots(name) if own_constant(s) is not None
     )
 
 

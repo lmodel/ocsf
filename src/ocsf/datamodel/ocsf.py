@@ -13429,13 +13429,29 @@ class OcsfBaseEvent(YAMLRoot):
 
         if self._is_empty(self.category_uid):
             self.MissingRequiredField("category_uid")
-        if not isinstance(self.category_uid, OcsfIntegerT):
-            self.category_uid = OcsfIntegerT(self.category_uid)
+        if not isinstance(self.category_uid, (OcsfIntegerT,)):
+            value = self.category_uid
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.category_uid = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot category_uid")
 
         if self._is_empty(self.class_uid):
             self.MissingRequiredField("class_uid")
-        if not isinstance(self.class_uid, OcsfIntegerT):
-            self.class_uid = OcsfIntegerT(self.class_uid)
+        if not isinstance(self.class_uid, (OcsfIntegerT,)):
+            value = self.class_uid
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.class_uid = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot class_uid")
 
         if self._is_empty(self.metadata):
             self.MissingRequiredField("metadata")
@@ -20971,8 +20987,16 @@ class OcsfRemediationActivity(OcsfBaseEvent):
 
         if self._is_empty(self.class_uid):
             self.MissingRequiredField("class_uid")
-        if not isinstance(self.class_uid, OcsfIntegerT):
-            self.class_uid = OcsfIntegerT(self.class_uid)
+        if not isinstance(self.class_uid, (OcsfIntegerT,)):
+            value = self.class_uid
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.class_uid = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot class_uid")
 
         if self._is_empty(self.type_uid):
             self.MissingRequiredField("type_uid")

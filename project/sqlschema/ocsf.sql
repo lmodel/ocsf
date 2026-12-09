@@ -21869,8 +21869,8 @@ CREATE TABLE "OcsfResource_labels" (
 	PRIMARY KEY ("OcsfResource_id", labels),
 	FOREIGN KEY("OcsfResource_id") REFERENCES "OcsfResource" (id)
 );
-CREATE INDEX "ix_OcsfResource_labels_OcsfResource_id" ON "OcsfResource_labels" ("OcsfResource_id");
 CREATE INDEX "ix_OcsfResource_labels_labels" ON "OcsfResource_labels" (labels);
+CREATE INDEX "ix_OcsfResource_labels_OcsfResource_id" ON "OcsfResource_labels" ("OcsfResource_id");
 
 CREATE TABLE "OcsfAccessAnalysisResult_granted_privileges" (
 	"OcsfAccessAnalysisResult_id" INTEGER,
@@ -21887,8 +21887,8 @@ CREATE TABLE "OcsfAccount_labels" (
 	PRIMARY KEY ("OcsfAccount_id", labels),
 	FOREIGN KEY("OcsfAccount_id") REFERENCES "OcsfAccount" (id)
 );
-CREATE INDEX "ix_OcsfAccount_labels_labels" ON "OcsfAccount_labels" (labels);
 CREATE INDEX "ix_OcsfAccount_labels_OcsfAccount_id" ON "OcsfAccount_labels" ("OcsfAccount_id");
+CREATE INDEX "ix_OcsfAccount_labels_labels" ON "OcsfAccount_labels" (labels);
 
 CREATE TABLE "OcsfAdvisory_references" (
 	"OcsfAdvisory_id" INTEGER,
@@ -21923,8 +21923,8 @@ CREATE TABLE "OcsfCompliance_standards" (
 	PRIMARY KEY ("OcsfCompliance_id", standards),
 	FOREIGN KEY("OcsfCompliance_id") REFERENCES "OcsfCompliance" (id)
 );
-CREATE INDEX "ix_OcsfCompliance_standards_OcsfCompliance_id" ON "OcsfCompliance_standards" ("OcsfCompliance_id");
 CREATE INDEX "ix_OcsfCompliance_standards_standards" ON "OcsfCompliance_standards" (standards);
+CREATE INDEX "ix_OcsfCompliance_standards_OcsfCompliance_id" ON "OcsfCompliance_standards" ("OcsfCompliance_id");
 
 CREATE TABLE "OcsfCompliance_status_details" (
 	"OcsfCompliance_id" INTEGER,
@@ -21932,8 +21932,8 @@ CREATE TABLE "OcsfCompliance_status_details" (
 	PRIMARY KEY ("OcsfCompliance_id", status_details),
 	FOREIGN KEY("OcsfCompliance_id") REFERENCES "OcsfCompliance" (id)
 );
-CREATE INDEX "ix_OcsfCompliance_status_details_status_details" ON "OcsfCompliance_status_details" (status_details);
 CREATE INDEX "ix_OcsfCompliance_status_details_OcsfCompliance_id" ON "OcsfCompliance_status_details" ("OcsfCompliance_id");
+CREATE INDEX "ix_OcsfCompliance_status_details_status_details" ON "OcsfCompliance_status_details" (status_details);
 
 CREATE TABLE "OcsfContainer_labels" (
 	"OcsfContainer_id" INTEGER,
@@ -21950,8 +21950,8 @@ CREATE TABLE "OcsfCve_references" (
 	PRIMARY KEY ("OcsfCve_id", "references"),
 	FOREIGN KEY("OcsfCve_id") REFERENCES "OcsfCve" (id)
 );
-CREATE INDEX "ix_OcsfCve_references_references" ON "OcsfCve_references" ("references");
 CREATE INDEX "ix_OcsfCve_references_OcsfCve_id" ON "OcsfCve_references" ("OcsfCve_id");
+CREATE INDEX "ix_OcsfCve_references_references" ON "OcsfCve_references" ("references");
 
 CREATE TABLE "OcsfDataClassification_status_details" (
 	"OcsfDataClassification_id" INTEGER,
@@ -21959,8 +21959,8 @@ CREATE TABLE "OcsfDataClassification_status_details" (
 	PRIMARY KEY ("OcsfDataClassification_id", status_details),
 	FOREIGN KEY("OcsfDataClassification_id") REFERENCES "OcsfDataClassification" (id)
 );
-CREATE INDEX "ix_OcsfDataClassification_status_details_OcsfDataClassification_id" ON "OcsfDataClassification_status_details" ("OcsfDataClassification_id");
 CREATE INDEX "ix_OcsfDataClassification_status_details_status_details" ON "OcsfDataClassification_status_details" (status_details);
+CREATE INDEX "ix_OcsfDataClassification_status_details_OcsfDataClassification_id" ON "OcsfDataClassification_status_details" ("OcsfDataClassification_id");
 
 CREATE TABLE "OcsfDataSecurity_status_details" (
 	"OcsfDataSecurity_id" INTEGER,
@@ -21968,8 +21968,8 @@ CREATE TABLE "OcsfDataSecurity_status_details" (
 	PRIMARY KEY ("OcsfDataSecurity_id", status_details),
 	FOREIGN KEY("OcsfDataSecurity_id") REFERENCES "OcsfDataSecurity" (id)
 );
-CREATE INDEX "ix_OcsfDataSecurity_status_details_OcsfDataSecurity_id" ON "OcsfDataSecurity_status_details" ("OcsfDataSecurity_id");
 CREATE INDEX "ix_OcsfDataSecurity_status_details_status_details" ON "OcsfDataSecurity_status_details" (status_details);
+CREATE INDEX "ix_OcsfDataSecurity_status_details_OcsfDataSecurity_id" ON "OcsfDataSecurity_status_details" ("OcsfDataSecurity_id");
 
 CREATE TABLE "OcsfDatabucket_labels" (
 	"OcsfDatabucket_id" INTEGER,
@@ -22013,8 +22013,8 @@ CREATE TABLE "OcsfEmail_cc" (
 	PRIMARY KEY ("OcsfEmail_id", cc),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_cc_cc" ON "OcsfEmail_cc" (cc);
 CREATE INDEX "ix_OcsfEmail_cc_OcsfEmail_id" ON "OcsfEmail_cc" ("OcsfEmail_id");
+CREATE INDEX "ix_OcsfEmail_cc_cc" ON "OcsfEmail_cc" (cc);
 
 CREATE TABLE "OcsfEmail_cc_mailboxes" (
 	"OcsfEmail_id" INTEGER,
@@ -22022,8 +22022,8 @@ CREATE TABLE "OcsfEmail_cc_mailboxes" (
 	PRIMARY KEY ("OcsfEmail_id", cc_mailboxes),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_cc_mailboxes_cc_mailboxes" ON "OcsfEmail_cc_mailboxes" (cc_mailboxes);
 CREATE INDEX "ix_OcsfEmail_cc_mailboxes_OcsfEmail_id" ON "OcsfEmail_cc_mailboxes" ("OcsfEmail_id");
+CREATE INDEX "ix_OcsfEmail_cc_mailboxes_cc_mailboxes" ON "OcsfEmail_cc_mailboxes" (cc_mailboxes);
 
 CREATE TABLE "OcsfEmail_delivered_to_list" (
 	"OcsfEmail_id" INTEGER,
@@ -22031,8 +22031,8 @@ CREATE TABLE "OcsfEmail_delivered_to_list" (
 	PRIMARY KEY ("OcsfEmail_id", delivered_to_list),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_delivered_to_list_delivered_to_list" ON "OcsfEmail_delivered_to_list" (delivered_to_list);
 CREATE INDEX "ix_OcsfEmail_delivered_to_list_OcsfEmail_id" ON "OcsfEmail_delivered_to_list" ("OcsfEmail_id");
+CREATE INDEX "ix_OcsfEmail_delivered_to_list_delivered_to_list" ON "OcsfEmail_delivered_to_list" (delivered_to_list);
 
 CREATE TABLE "OcsfEmail_from_list" (
 	"OcsfEmail_id" INTEGER,
@@ -22040,8 +22040,8 @@ CREATE TABLE "OcsfEmail_from_list" (
 	PRIMARY KEY ("OcsfEmail_id", from_list),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_from_list_OcsfEmail_id" ON "OcsfEmail_from_list" ("OcsfEmail_id");
 CREATE INDEX "ix_OcsfEmail_from_list_from_list" ON "OcsfEmail_from_list" (from_list);
+CREATE INDEX "ix_OcsfEmail_from_list_OcsfEmail_id" ON "OcsfEmail_from_list" ("OcsfEmail_id");
 
 CREATE TABLE "OcsfEmail_from_mailboxes" (
 	"OcsfEmail_id" INTEGER,
@@ -22049,8 +22049,8 @@ CREATE TABLE "OcsfEmail_from_mailboxes" (
 	PRIMARY KEY ("OcsfEmail_id", from_mailboxes),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_from_mailboxes_OcsfEmail_id" ON "OcsfEmail_from_mailboxes" ("OcsfEmail_id");
 CREATE INDEX "ix_OcsfEmail_from_mailboxes_from_mailboxes" ON "OcsfEmail_from_mailboxes" (from_mailboxes);
+CREATE INDEX "ix_OcsfEmail_from_mailboxes_OcsfEmail_id" ON "OcsfEmail_from_mailboxes" ("OcsfEmail_id");
 
 CREATE TABLE "OcsfEmail_reply_to_list" (
 	"OcsfEmail_id" INTEGER,
@@ -22067,8 +22067,8 @@ CREATE TABLE "OcsfEmail_reply_to_mailboxes" (
 	PRIMARY KEY ("OcsfEmail_id", reply_to_mailboxes),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_reply_to_mailboxes_OcsfEmail_id" ON "OcsfEmail_reply_to_mailboxes" ("OcsfEmail_id");
 CREATE INDEX "ix_OcsfEmail_reply_to_mailboxes_reply_to_mailboxes" ON "OcsfEmail_reply_to_mailboxes" (reply_to_mailboxes);
+CREATE INDEX "ix_OcsfEmail_reply_to_mailboxes_OcsfEmail_id" ON "OcsfEmail_reply_to_mailboxes" ("OcsfEmail_id");
 
 CREATE TABLE "OcsfEmail_smtp_to" (
 	"OcsfEmail_id" INTEGER,
@@ -22094,8 +22094,8 @@ CREATE TABLE "OcsfEmail_to_mailboxes" (
 	PRIMARY KEY ("OcsfEmail_id", to_mailboxes),
 	FOREIGN KEY("OcsfEmail_id") REFERENCES "OcsfEmail" (id)
 );
-CREATE INDEX "ix_OcsfEmail_to_mailboxes_OcsfEmail_id" ON "OcsfEmail_to_mailboxes" ("OcsfEmail_id");
 CREATE INDEX "ix_OcsfEmail_to_mailboxes_to_mailboxes" ON "OcsfEmail_to_mailboxes" (to_mailboxes);
+CREATE INDEX "ix_OcsfEmail_to_mailboxes_OcsfEmail_id" ON "OcsfEmail_to_mailboxes" ("OcsfEmail_id");
 
 CREATE TABLE "OcsfEmail_x_originating_ip" (
 	"OcsfEmail_id" INTEGER,
@@ -22112,8 +22112,8 @@ CREATE TABLE "OcsfFile_imported_symbols" (
 	PRIMARY KEY ("OcsfFile_id", imported_symbols),
 	FOREIGN KEY("OcsfFile_id") REFERENCES "OcsfFile" (id)
 );
-CREATE INDEX "ix_OcsfFile_imported_symbols_OcsfFile_id" ON "OcsfFile_imported_symbols" ("OcsfFile_id");
 CREATE INDEX "ix_OcsfFile_imported_symbols_imported_symbols" ON "OcsfFile_imported_symbols" (imported_symbols);
+CREATE INDEX "ix_OcsfFile_imported_symbols_OcsfFile_id" ON "OcsfFile_imported_symbols" ("OcsfFile_id");
 
 CREATE TABLE "OcsfFinding_types" (
 	"OcsfFinding_id" INTEGER,
@@ -22130,8 +22130,8 @@ CREATE TABLE "OcsfFindingInfo_data_sources" (
 	PRIMARY KEY ("OcsfFindingInfo_id", data_sources),
 	FOREIGN KEY("OcsfFindingInfo_id") REFERENCES "OcsfFindingInfo" (id)
 );
-CREATE INDEX "ix_OcsfFindingInfo_data_sources_data_sources" ON "OcsfFindingInfo_data_sources" (data_sources);
 CREATE INDEX "ix_OcsfFindingInfo_data_sources_OcsfFindingInfo_id" ON "OcsfFindingInfo_data_sources" ("OcsfFindingInfo_id");
+CREATE INDEX "ix_OcsfFindingInfo_data_sources_data_sources" ON "OcsfFindingInfo_data_sources" (data_sources);
 
 CREATE TABLE "OcsfFindingInfo_types" (
 	"OcsfFindingInfo_id" INTEGER,
@@ -22139,8 +22139,8 @@ CREATE TABLE "OcsfFindingInfo_types" (
 	PRIMARY KEY ("OcsfFindingInfo_id", types),
 	FOREIGN KEY("OcsfFindingInfo_id") REFERENCES "OcsfFindingInfo" (id)
 );
-CREATE INDEX "ix_OcsfFindingInfo_types_types" ON "OcsfFindingInfo_types" (types);
 CREATE INDEX "ix_OcsfFindingInfo_types_OcsfFindingInfo_id" ON "OcsfFindingInfo_types" ("OcsfFindingInfo_id");
+CREATE INDEX "ix_OcsfFindingInfo_types_types" ON "OcsfFindingInfo_types" (types);
 
 CREATE TABLE "OcsfFirewallRule_match_details" (
 	"OcsfFirewallRule_id" INTEGER,
@@ -22148,8 +22148,8 @@ CREATE TABLE "OcsfFirewallRule_match_details" (
 	PRIMARY KEY ("OcsfFirewallRule_id", match_details),
 	FOREIGN KEY("OcsfFirewallRule_id") REFERENCES "OcsfFirewallRule" (id)
 );
-CREATE INDEX "ix_OcsfFirewallRule_match_details_match_details" ON "OcsfFirewallRule_match_details" (match_details);
 CREATE INDEX "ix_OcsfFirewallRule_match_details_OcsfFirewallRule_id" ON "OcsfFirewallRule_match_details" ("OcsfFirewallRule_id");
+CREATE INDEX "ix_OcsfFirewallRule_match_details_match_details" ON "OcsfFirewallRule_match_details" (match_details);
 
 CREATE TABLE "OcsfGroup_privileges" (
 	"OcsfGroup_id" INTEGER,
@@ -22166,8 +22166,8 @@ CREATE TABLE "OcsfHttpRequest_x_forwarded_for" (
 	PRIMARY KEY ("OcsfHttpRequest_id", x_forwarded_for),
 	FOREIGN KEY("OcsfHttpRequest_id") REFERENCES "OcsfHttpRequest" (id)
 );
-CREATE INDEX "ix_OcsfHttpRequest_x_forwarded_for_x_forwarded_for" ON "OcsfHttpRequest_x_forwarded_for" (x_forwarded_for);
 CREATE INDEX "ix_OcsfHttpRequest_x_forwarded_for_OcsfHttpRequest_id" ON "OcsfHttpRequest_x_forwarded_for" ("OcsfHttpRequest_id");
+CREATE INDEX "ix_OcsfHttpRequest_x_forwarded_for_x_forwarded_for" ON "OcsfHttpRequest_x_forwarded_for" (x_forwarded_for);
 
 CREATE TABLE "OcsfIamRole_privileges" (
 	"OcsfIamRole_id" INTEGER,
@@ -22184,8 +22184,8 @@ CREATE TABLE "OcsfImage_labels" (
 	PRIMARY KEY ("OcsfImage_id", labels),
 	FOREIGN KEY("OcsfImage_id") REFERENCES "OcsfImage" (id)
 );
-CREATE INDEX "ix_OcsfImage_labels_labels" ON "OcsfImage_labels" (labels);
 CREATE INDEX "ix_OcsfImage_labels_OcsfImage_id" ON "OcsfImage_labels" ("OcsfImage_id");
+CREATE INDEX "ix_OcsfImage_labels_labels" ON "OcsfImage_labels" (labels);
 
 CREATE TABLE "OcsfLdapPerson_email_addrs" (
 	"OcsfLdapPerson_id" INTEGER,
@@ -22193,8 +22193,8 @@ CREATE TABLE "OcsfLdapPerson_email_addrs" (
 	PRIMARY KEY ("OcsfLdapPerson_id", email_addrs),
 	FOREIGN KEY("OcsfLdapPerson_id") REFERENCES "OcsfLdapPerson" (id)
 );
-CREATE INDEX "ix_OcsfLdapPerson_email_addrs_OcsfLdapPerson_id" ON "OcsfLdapPerson_email_addrs" ("OcsfLdapPerson_id");
 CREATE INDEX "ix_OcsfLdapPerson_email_addrs_email_addrs" ON "OcsfLdapPerson_email_addrs" (email_addrs);
+CREATE INDEX "ix_OcsfLdapPerson_email_addrs_OcsfLdapPerson_id" ON "OcsfLdapPerson_email_addrs" ("OcsfLdapPerson_id");
 
 CREATE TABLE "OcsfLdapPerson_labels" (
 	"OcsfLdapPerson_id" INTEGER,
@@ -22202,8 +22202,8 @@ CREATE TABLE "OcsfLdapPerson_labels" (
 	PRIMARY KEY ("OcsfLdapPerson_id", labels),
 	FOREIGN KEY("OcsfLdapPerson_id") REFERENCES "OcsfLdapPerson" (id)
 );
-CREATE INDEX "ix_OcsfLdapPerson_labels_labels" ON "OcsfLdapPerson_labels" (labels);
 CREATE INDEX "ix_OcsfLdapPerson_labels_OcsfLdapPerson_id" ON "OcsfLdapPerson_labels" ("OcsfLdapPerson_id");
+CREATE INDEX "ix_OcsfLdapPerson_labels_labels" ON "OcsfLdapPerson_labels" (labels);
 
 CREATE TABLE "OcsfMalware_classification_ids" (
 	"OcsfMalware_id" INTEGER,
@@ -22211,8 +22211,8 @@ CREATE TABLE "OcsfMalware_classification_ids" (
 	PRIMARY KEY ("OcsfMalware_id", classification_ids),
 	FOREIGN KEY("OcsfMalware_id") REFERENCES "OcsfMalware" (id)
 );
-CREATE INDEX "ix_OcsfMalware_classification_ids_classification_ids" ON "OcsfMalware_classification_ids" (classification_ids);
 CREATE INDEX "ix_OcsfMalware_classification_ids_OcsfMalware_id" ON "OcsfMalware_classification_ids" ("OcsfMalware_id");
+CREATE INDEX "ix_OcsfMalware_classification_ids_classification_ids" ON "OcsfMalware_classification_ids" (classification_ids);
 
 CREATE TABLE "OcsfMalware_classifications" (
 	"OcsfMalware_id" INTEGER,
@@ -22229,8 +22229,8 @@ CREATE TABLE "OcsfMetadata_debug" (
 	PRIMARY KEY ("OcsfMetadata_id", debug),
 	FOREIGN KEY("OcsfMetadata_id") REFERENCES "OcsfMetadata" (id)
 );
-CREATE INDEX "ix_OcsfMetadata_debug_debug" ON "OcsfMetadata_debug" (debug);
 CREATE INDEX "ix_OcsfMetadata_debug_OcsfMetadata_id" ON "OcsfMetadata_debug" ("OcsfMetadata_id");
+CREATE INDEX "ix_OcsfMetadata_debug_debug" ON "OcsfMetadata_debug" (debug);
 
 CREATE TABLE "OcsfMetadata_labels" (
 	"OcsfMetadata_id" INTEGER,
@@ -22238,8 +22238,8 @@ CREATE TABLE "OcsfMetadata_labels" (
 	PRIMARY KEY ("OcsfMetadata_id", labels),
 	FOREIGN KEY("OcsfMetadata_id") REFERENCES "OcsfMetadata" (id)
 );
-CREATE INDEX "ix_OcsfMetadata_labels_OcsfMetadata_id" ON "OcsfMetadata_labels" ("OcsfMetadata_id");
 CREATE INDEX "ix_OcsfMetadata_labels_labels" ON "OcsfMetadata_labels" (labels);
+CREATE INDEX "ix_OcsfMetadata_labels_OcsfMetadata_id" ON "OcsfMetadata_labels" ("OcsfMetadata_id");
 
 CREATE TABLE "OcsfMetadata_profiles" (
 	"OcsfMetadata_id" INTEGER,
@@ -22247,8 +22247,8 @@ CREATE TABLE "OcsfMetadata_profiles" (
 	PRIMARY KEY ("OcsfMetadata_id", profiles),
 	FOREIGN KEY("OcsfMetadata_id") REFERENCES "OcsfMetadata" (id)
 );
-CREATE INDEX "ix_OcsfMetadata_profiles_profiles" ON "OcsfMetadata_profiles" (profiles);
 CREATE INDEX "ix_OcsfMetadata_profiles_OcsfMetadata_id" ON "OcsfMetadata_profiles" ("OcsfMetadata_id");
+CREATE INDEX "ix_OcsfMetadata_profiles_profiles" ON "OcsfMetadata_profiles" (profiles);
 
 CREATE TABLE "OcsfNetworkEndpoint_intermediate_ips" (
 	"OcsfNetworkEndpoint_id" INTEGER,
@@ -22256,8 +22256,8 @@ CREATE TABLE "OcsfNetworkEndpoint_intermediate_ips" (
 	PRIMARY KEY ("OcsfNetworkEndpoint_id", intermediate_ips),
 	FOREIGN KEY("OcsfNetworkEndpoint_id") REFERENCES "OcsfNetworkEndpoint" (id)
 );
-CREATE INDEX "ix_OcsfNetworkEndpoint_intermediate_ips_intermediate_ips" ON "OcsfNetworkEndpoint_intermediate_ips" (intermediate_ips);
 CREATE INDEX "ix_OcsfNetworkEndpoint_intermediate_ips_OcsfNetworkEndpoint_id" ON "OcsfNetworkEndpoint_intermediate_ips" ("OcsfNetworkEndpoint_id");
+CREATE INDEX "ix_OcsfNetworkEndpoint_intermediate_ips_intermediate_ips" ON "OcsfNetworkEndpoint_intermediate_ips" (intermediate_ips);
 
 CREATE TABLE "OcsfNetworkProxy_intermediate_ips" (
 	"OcsfNetworkProxy_id" INTEGER,
@@ -22265,8 +22265,8 @@ CREATE TABLE "OcsfNetworkProxy_intermediate_ips" (
 	PRIMARY KEY ("OcsfNetworkProxy_id", intermediate_ips),
 	FOREIGN KEY("OcsfNetworkProxy_id") REFERENCES "OcsfNetworkProxy" (id)
 );
-CREATE INDEX "ix_OcsfNetworkProxy_intermediate_ips_OcsfNetworkProxy_id" ON "OcsfNetworkProxy_intermediate_ips" ("OcsfNetworkProxy_id");
 CREATE INDEX "ix_OcsfNetworkProxy_intermediate_ips_intermediate_ips" ON "OcsfNetworkProxy_intermediate_ips" (intermediate_ips);
+CREATE INDEX "ix_OcsfNetworkProxy_intermediate_ips_OcsfNetworkProxy_id" ON "OcsfNetworkProxy_intermediate_ips" ("OcsfNetworkProxy_id");
 
 CREATE TABLE "OcsfOsint_intrusion_sets" (
 	"OcsfOsint_id" INTEGER,
@@ -22274,8 +22274,8 @@ CREATE TABLE "OcsfOsint_intrusion_sets" (
 	PRIMARY KEY ("OcsfOsint_id", intrusion_sets),
 	FOREIGN KEY("OcsfOsint_id") REFERENCES "OcsfOsint" (id)
 );
-CREATE INDEX "ix_OcsfOsint_intrusion_sets_intrusion_sets" ON "OcsfOsint_intrusion_sets" (intrusion_sets);
 CREATE INDEX "ix_OcsfOsint_intrusion_sets_OcsfOsint_id" ON "OcsfOsint_intrusion_sets" ("OcsfOsint_id");
+CREATE INDEX "ix_OcsfOsint_intrusion_sets_intrusion_sets" ON "OcsfOsint_intrusion_sets" (intrusion_sets);
 
 CREATE TABLE "OcsfOsint_labels" (
 	"OcsfOsint_id" INTEGER,
@@ -22292,8 +22292,8 @@ CREATE TABLE "OcsfOsint_references" (
 	PRIMARY KEY ("OcsfOsint_id", "references"),
 	FOREIGN KEY("OcsfOsint_id") REFERENCES "OcsfOsint" (id)
 );
-CREATE INDEX "ix_OcsfOsint_references_references" ON "OcsfOsint_references" ("references");
 CREATE INDEX "ix_OcsfOsint_references_OcsfOsint_id" ON "OcsfOsint_references" ("OcsfOsint_id");
+CREATE INDEX "ix_OcsfOsint_references_references" ON "OcsfOsint_references" ("references");
 
 CREATE TABLE "OcsfOsint_subdomains" (
 	"OcsfOsint_id" INTEGER,
@@ -22337,8 +22337,8 @@ CREATE TABLE "OcsfRemediation_kb_articles" (
 	PRIMARY KEY ("OcsfRemediation_id", kb_articles),
 	FOREIGN KEY("OcsfRemediation_id") REFERENCES "OcsfRemediation" (id)
 );
-CREATE INDEX "ix_OcsfRemediation_kb_articles_kb_articles" ON "OcsfRemediation_kb_articles" (kb_articles);
 CREATE INDEX "ix_OcsfRemediation_kb_articles_OcsfRemediation_id" ON "OcsfRemediation_kb_articles" ("OcsfRemediation_id");
+CREATE INDEX "ix_OcsfRemediation_kb_articles_kb_articles" ON "OcsfRemediation_kb_articles" (kb_articles);
 
 CREATE TABLE "OcsfRemediation_references" (
 	"OcsfRemediation_id" INTEGER,
@@ -22346,8 +22346,8 @@ CREATE TABLE "OcsfRemediation_references" (
 	PRIMARY KEY ("OcsfRemediation_id", "references"),
 	FOREIGN KEY("OcsfRemediation_id") REFERENCES "OcsfRemediation" (id)
 );
-CREATE INDEX "ix_OcsfRemediation_references_OcsfRemediation_id" ON "OcsfRemediation_references" ("OcsfRemediation_id");
 CREATE INDEX "ix_OcsfRemediation_references_references" ON "OcsfRemediation_references" ("references");
+CREATE INDEX "ix_OcsfRemediation_references_OcsfRemediation_id" ON "OcsfRemediation_references" ("OcsfRemediation_id");
 
 CREATE TABLE "OcsfRequest_flags" (
 	"OcsfRequest_id" INTEGER,
@@ -22355,8 +22355,8 @@ CREATE TABLE "OcsfRequest_flags" (
 	PRIMARY KEY ("OcsfRequest_id", flags),
 	FOREIGN KEY("OcsfRequest_id") REFERENCES "OcsfRequest" (id)
 );
-CREATE INDEX "ix_OcsfRequest_flags_flags" ON "OcsfRequest_flags" (flags);
 CREATE INDEX "ix_OcsfRequest_flags_OcsfRequest_id" ON "OcsfRequest_flags" ("OcsfRequest_id");
+CREATE INDEX "ix_OcsfRequest_flags_flags" ON "OcsfRequest_flags" (flags);
 
 CREATE TABLE "OcsfResourceDetails_labels" (
 	"OcsfResourceDetails_id" INTEGER,
@@ -22391,8 +22391,8 @@ CREATE TABLE "OcsfStartupItem_run_mode_ids" (
 	PRIMARY KEY ("OcsfStartupItem_id", run_mode_ids),
 	FOREIGN KEY("OcsfStartupItem_id") REFERENCES "OcsfStartupItem" (id)
 );
-CREATE INDEX "ix_OcsfStartupItem_run_mode_ids_run_mode_ids" ON "OcsfStartupItem_run_mode_ids" (run_mode_ids);
 CREATE INDEX "ix_OcsfStartupItem_run_mode_ids_OcsfStartupItem_id" ON "OcsfStartupItem_run_mode_ids" ("OcsfStartupItem_id");
+CREATE INDEX "ix_OcsfStartupItem_run_mode_ids_run_mode_ids" ON "OcsfStartupItem_run_mode_ids" (run_mode_ids);
 
 CREATE TABLE "OcsfStartupItem_run_modes" (
 	"OcsfStartupItem_id" INTEGER,
@@ -22400,8 +22400,8 @@ CREATE TABLE "OcsfStartupItem_run_modes" (
 	PRIMARY KEY ("OcsfStartupItem_id", run_modes),
 	FOREIGN KEY("OcsfStartupItem_id") REFERENCES "OcsfStartupItem" (id)
 );
-CREATE INDEX "ix_OcsfStartupItem_run_modes_run_modes" ON "OcsfStartupItem_run_modes" (run_modes);
 CREATE INDEX "ix_OcsfStartupItem_run_modes_OcsfStartupItem_id" ON "OcsfStartupItem_run_modes" ("OcsfStartupItem_id");
+CREATE INDEX "ix_OcsfStartupItem_run_modes_run_modes" ON "OcsfStartupItem_run_modes" (run_modes);
 
 CREATE TABLE "OcsfTicket_status_details" (
 	"OcsfTicket_id" INTEGER,
@@ -22409,8 +22409,8 @@ CREATE TABLE "OcsfTicket_status_details" (
 	PRIMARY KEY ("OcsfTicket_id", status_details),
 	FOREIGN KEY("OcsfTicket_id") REFERENCES "OcsfTicket" (id)
 );
-CREATE INDEX "ix_OcsfTicket_status_details_status_details" ON "OcsfTicket_status_details" (status_details);
 CREATE INDEX "ix_OcsfTicket_status_details_OcsfTicket_id" ON "OcsfTicket_status_details" ("OcsfTicket_id");
+CREATE INDEX "ix_OcsfTicket_status_details_status_details" ON "OcsfTicket_status_details" (status_details);
 
 CREATE TABLE "OcsfTls_certificate_chain" (
 	"OcsfTls_id" INTEGER,
@@ -22418,8 +22418,8 @@ CREATE TABLE "OcsfTls_certificate_chain" (
 	PRIMARY KEY ("OcsfTls_id", certificate_chain),
 	FOREIGN KEY("OcsfTls_id") REFERENCES "OcsfTls" (id)
 );
-CREATE INDEX "ix_OcsfTls_certificate_chain_certificate_chain" ON "OcsfTls_certificate_chain" (certificate_chain);
 CREATE INDEX "ix_OcsfTls_certificate_chain_OcsfTls_id" ON "OcsfTls_certificate_chain" ("OcsfTls_id");
+CREATE INDEX "ix_OcsfTls_certificate_chain_certificate_chain" ON "OcsfTls_certificate_chain" (certificate_chain);
 
 CREATE TABLE "OcsfTls_client_ciphers" (
 	"OcsfTls_id" INTEGER,
@@ -22427,8 +22427,8 @@ CREATE TABLE "OcsfTls_client_ciphers" (
 	PRIMARY KEY ("OcsfTls_id", client_ciphers),
 	FOREIGN KEY("OcsfTls_id") REFERENCES "OcsfTls" (id)
 );
-CREATE INDEX "ix_OcsfTls_client_ciphers_client_ciphers" ON "OcsfTls_client_ciphers" (client_ciphers);
 CREATE INDEX "ix_OcsfTls_client_ciphers_OcsfTls_id" ON "OcsfTls_client_ciphers" ("OcsfTls_id");
+CREATE INDEX "ix_OcsfTls_client_ciphers_client_ciphers" ON "OcsfTls_client_ciphers" (client_ciphers);
 
 CREATE TABLE "OcsfTls_server_ciphers" (
 	"OcsfTls_id" INTEGER,
@@ -22436,8 +22436,8 @@ CREATE TABLE "OcsfTls_server_ciphers" (
 	PRIMARY KEY ("OcsfTls_id", server_ciphers),
 	FOREIGN KEY("OcsfTls_id") REFERENCES "OcsfTls" (id)
 );
-CREATE INDEX "ix_OcsfTls_server_ciphers_server_ciphers" ON "OcsfTls_server_ciphers" (server_ciphers);
 CREATE INDEX "ix_OcsfTls_server_ciphers_OcsfTls_id" ON "OcsfTls_server_ciphers" ("OcsfTls_id");
+CREATE INDEX "ix_OcsfTls_server_ciphers_server_ciphers" ON "OcsfTls_server_ciphers" (server_ciphers);
 
 CREATE TABLE "OcsfUnmannedSystemOperatingArea_coordinates" (
 	"OcsfUnmannedSystemOperatingArea_id" INTEGER,
@@ -22445,8 +22445,8 @@ CREATE TABLE "OcsfUnmannedSystemOperatingArea_coordinates" (
 	PRIMARY KEY ("OcsfUnmannedSystemOperatingArea_id", coordinates),
 	FOREIGN KEY("OcsfUnmannedSystemOperatingArea_id") REFERENCES "OcsfUnmannedSystemOperatingArea" (id)
 );
-CREATE INDEX "ix_OcsfUnmannedSystemOperatingArea_coordinates_coordinates" ON "OcsfUnmannedSystemOperatingArea_coordinates" (coordinates);
 CREATE INDEX "ix_OcsfUnmannedSystemOperatingArea_coordinates_OcsfUnmannedSystemOperatingArea_id" ON "OcsfUnmannedSystemOperatingArea_coordinates" ("OcsfUnmannedSystemOperatingArea_id");
+CREATE INDEX "ix_OcsfUnmannedSystemOperatingArea_coordinates_coordinates" ON "OcsfUnmannedSystemOperatingArea_coordinates" (coordinates);
 
 CREATE TABLE "OcsfUrl_categories" (
 	"OcsfUrl_id" INTEGER,
@@ -22454,8 +22454,8 @@ CREATE TABLE "OcsfUrl_categories" (
 	PRIMARY KEY ("OcsfUrl_id", categories),
 	FOREIGN KEY("OcsfUrl_id") REFERENCES "OcsfUrl" (id)
 );
-CREATE INDEX "ix_OcsfUrl_categories_OcsfUrl_id" ON "OcsfUrl_categories" ("OcsfUrl_id");
 CREATE INDEX "ix_OcsfUrl_categories_categories" ON "OcsfUrl_categories" (categories);
+CREATE INDEX "ix_OcsfUrl_categories_OcsfUrl_id" ON "OcsfUrl_categories" ("OcsfUrl_id");
 
 CREATE TABLE "OcsfUrl_category_ids" (
 	"OcsfUrl_id" INTEGER,
@@ -22490,8 +22490,8 @@ CREATE TABLE "OcsfVulnerability_related_vulnerabilities" (
 	PRIMARY KEY ("OcsfVulnerability_id", related_vulnerabilities),
 	FOREIGN KEY("OcsfVulnerability_id") REFERENCES "OcsfVulnerability" (id)
 );
-CREATE INDEX "ix_OcsfVulnerability_related_vulnerabilities_OcsfVulnerability_id" ON "OcsfVulnerability_related_vulnerabilities" ("OcsfVulnerability_id");
 CREATE INDEX "ix_OcsfVulnerability_related_vulnerabilities_related_vulnerabilities" ON "OcsfVulnerability_related_vulnerabilities" (related_vulnerabilities);
+CREATE INDEX "ix_OcsfVulnerability_related_vulnerabilities_OcsfVulnerability_id" ON "OcsfVulnerability_related_vulnerabilities" ("OcsfVulnerability_id");
 
 CREATE TABLE "OcsfWebResource_labels" (
 	"OcsfWebResource_id" INTEGER,
@@ -22499,8 +22499,8 @@ CREATE TABLE "OcsfWebResource_labels" (
 	PRIMARY KEY ("OcsfWebResource_id", labels),
 	FOREIGN KEY("OcsfWebResource_id") REFERENCES "OcsfWebResource" (id)
 );
-CREATE INDEX "ix_OcsfWebResource_labels_labels" ON "OcsfWebResource_labels" (labels);
 CREATE INDEX "ix_OcsfWebResource_labels_OcsfWebResource_id" ON "OcsfWebResource_labels" ("OcsfWebResource_id");
+CREATE INDEX "ix_OcsfWebResource_labels_labels" ON "OcsfWebResource_labels" (labels);
 
 CREATE TABLE "OcsfWinRegValue_reg_string_list_data" (
 	"OcsfWinRegValue_id" INTEGER,
@@ -22508,8 +22508,8 @@ CREATE TABLE "OcsfWinRegValue_reg_string_list_data" (
 	PRIMARY KEY ("OcsfWinRegValue_id", reg_string_list_data),
 	FOREIGN KEY("OcsfWinRegValue_id") REFERENCES "OcsfWinRegValue" (id)
 );
-CREATE INDEX "ix_OcsfWinRegValue_reg_string_list_data_OcsfWinRegValue_id" ON "OcsfWinRegValue_reg_string_list_data" ("OcsfWinRegValue_id");
 CREATE INDEX "ix_OcsfWinRegValue_reg_string_list_data_reg_string_list_data" ON "OcsfWinRegValue_reg_string_list_data" (reg_string_list_data);
+CREATE INDEX "ix_OcsfWinRegValue_reg_string_list_data_OcsfWinRegValue_id" ON "OcsfWinRegValue_reg_string_list_data" ("OcsfWinRegValue_id");
 
 CREATE TABLE "OcsfWinResource_labels" (
 	"OcsfWinResource_id" INTEGER,
@@ -22526,8 +22526,8 @@ CREATE TABLE "OcsfWinService_service_dependencies" (
 	PRIMARY KEY ("OcsfWinService_id", service_dependencies),
 	FOREIGN KEY("OcsfWinService_id") REFERENCES "OcsfWinService" (id)
 );
-CREATE INDEX "ix_OcsfWinService_service_dependencies_service_dependencies" ON "OcsfWinService_service_dependencies" (service_dependencies);
 CREATE INDEX "ix_OcsfWinService_service_dependencies_OcsfWinService_id" ON "OcsfWinService_service_dependencies" ("OcsfWinService_id");
+CREATE INDEX "ix_OcsfWinService_service_dependencies_service_dependencies" ON "OcsfWinService_service_dependencies" (service_dependencies);
 
 CREATE TABLE "OcsfWinService_labels" (
 	"OcsfWinService_id" INTEGER,
@@ -22544,8 +22544,8 @@ CREATE TABLE "OcsfFileHosting_access_list" (
 	PRIMARY KEY ("OcsfFileHosting_id", access_list),
 	FOREIGN KEY("OcsfFileHosting_id") REFERENCES "OcsfFileHosting" (id)
 );
-CREATE INDEX "ix_OcsfFileHosting_access_list_access_list" ON "OcsfFileHosting_access_list" (access_list);
 CREATE INDEX "ix_OcsfFileHosting_access_list_OcsfFileHosting_id" ON "OcsfFileHosting_access_list" ("OcsfFileHosting_id");
+CREATE INDEX "ix_OcsfFileHosting_access_list_access_list" ON "OcsfFileHosting_access_list" (access_list);
 
 CREATE TABLE "OcsfSecurityFinding_data_sources" (
 	"OcsfSecurityFinding_id" INTEGER,
@@ -22553,8 +22553,8 @@ CREATE TABLE "OcsfSecurityFinding_data_sources" (
 	PRIMARY KEY ("OcsfSecurityFinding_id", data_sources),
 	FOREIGN KEY("OcsfSecurityFinding_id") REFERENCES "OcsfSecurityFinding" (id)
 );
-CREATE INDEX "ix_OcsfSecurityFinding_data_sources_data_sources" ON "OcsfSecurityFinding_data_sources" (data_sources);
 CREATE INDEX "ix_OcsfSecurityFinding_data_sources_OcsfSecurityFinding_id" ON "OcsfSecurityFinding_data_sources" ("OcsfSecurityFinding_id");
+CREATE INDEX "ix_OcsfSecurityFinding_data_sources_data_sources" ON "OcsfSecurityFinding_data_sources" (data_sources);
 
 CREATE TABLE "OcsfSecurityFinding_nist" (
 	"OcsfSecurityFinding_id" INTEGER,
@@ -22589,8 +22589,8 @@ CREATE TABLE "OcsfGroupManagement_privileges" (
 	PRIMARY KEY ("OcsfGroupManagement_id", privileges),
 	FOREIGN KEY("OcsfGroupManagement_id") REFERENCES "OcsfGroupManagement" (id)
 );
-CREATE INDEX "ix_OcsfGroupManagement_privileges_privileges" ON "OcsfGroupManagement_privileges" (privileges);
 CREATE INDEX "ix_OcsfGroupManagement_privileges_OcsfGroupManagement_id" ON "OcsfGroupManagement_privileges" ("OcsfGroupManagement_id");
+CREATE INDEX "ix_OcsfGroupManagement_privileges_privileges" ON "OcsfGroupManagement_privileges" (privileges);
 
 CREATE TABLE "OcsfRoleManagement_privileges" (
 	"OcsfRoleManagement_id" INTEGER,
@@ -22625,8 +22625,8 @@ CREATE TABLE "OcsfDnsActivity_flag_ids" (
 	PRIMARY KEY ("OcsfDnsActivity_id", flag_ids),
 	FOREIGN KEY("OcsfDnsActivity_id") REFERENCES "OcsfDnsActivity" (id)
 );
-CREATE INDEX "ix_OcsfDnsActivity_flag_ids_flag_ids" ON "OcsfDnsActivity_flag_ids" (flag_ids);
 CREATE INDEX "ix_OcsfDnsActivity_flag_ids_OcsfDnsActivity_id" ON "OcsfDnsActivity_flag_ids" ("OcsfDnsActivity_id");
+CREATE INDEX "ix_OcsfDnsActivity_flag_ids_flag_ids" ON "OcsfDnsActivity_flag_ids" (flag_ids);
 
 CREATE TABLE "OcsfDnsActivity_flags" (
 	"OcsfDnsActivity_id" INTEGER,
@@ -22643,8 +22643,8 @@ CREATE TABLE "OcsfEmailActivity_to" (
 	PRIMARY KEY ("OcsfEmailActivity_id", "to"),
 	FOREIGN KEY("OcsfEmailActivity_id") REFERENCES "OcsfEmailActivity" (id)
 );
-CREATE INDEX "ix_OcsfEmailActivity_to_to" ON "OcsfEmailActivity_to" ("to");
 CREATE INDEX "ix_OcsfEmailActivity_to_OcsfEmailActivity_id" ON "OcsfEmailActivity_to" ("OcsfEmailActivity_id");
+CREATE INDEX "ix_OcsfEmailActivity_to_to" ON "OcsfEmailActivity_to" ("to");
 
 CREATE TABLE "OcsfFtpActivity_codes" (
 	"OcsfFtpActivity_id" INTEGER,
@@ -22652,8 +22652,8 @@ CREATE TABLE "OcsfFtpActivity_codes" (
 	PRIMARY KEY ("OcsfFtpActivity_id", codes),
 	FOREIGN KEY("OcsfFtpActivity_id") REFERENCES "OcsfFtpActivity" (id)
 );
-CREATE INDEX "ix_OcsfFtpActivity_codes_codes" ON "OcsfFtpActivity_codes" (codes);
 CREATE INDEX "ix_OcsfFtpActivity_codes_OcsfFtpActivity_id" ON "OcsfFtpActivity_codes" ("OcsfFtpActivity_id");
+CREATE INDEX "ix_OcsfFtpActivity_codes_codes" ON "OcsfFtpActivity_codes" (codes);
 
 CREATE TABLE "OcsfFtpActivity_command_responses" (
 	"OcsfFtpActivity_id" INTEGER,
@@ -22661,8 +22661,8 @@ CREATE TABLE "OcsfFtpActivity_command_responses" (
 	PRIMARY KEY ("OcsfFtpActivity_id", command_responses),
 	FOREIGN KEY("OcsfFtpActivity_id") REFERENCES "OcsfFtpActivity" (id)
 );
-CREATE INDEX "ix_OcsfFtpActivity_command_responses_OcsfFtpActivity_id" ON "OcsfFtpActivity_command_responses" ("OcsfFtpActivity_id");
 CREATE INDEX "ix_OcsfFtpActivity_command_responses_command_responses" ON "OcsfFtpActivity_command_responses" (command_responses);
+CREATE INDEX "ix_OcsfFtpActivity_command_responses_OcsfFtpActivity_id" ON "OcsfFtpActivity_command_responses" ("OcsfFtpActivity_id");
 
 CREATE TABLE "OcsfRdpActivity_capabilities" (
 	"OcsfRdpActivity_id" INTEGER,
@@ -22679,8 +22679,8 @@ CREATE TABLE "OcsfRdpActivity_certificate_chain" (
 	PRIMARY KEY ("OcsfRdpActivity_id", certificate_chain),
 	FOREIGN KEY("OcsfRdpActivity_id") REFERENCES "OcsfRdpActivity" (id)
 );
-CREATE INDEX "ix_OcsfRdpActivity_certificate_chain_certificate_chain" ON "OcsfRdpActivity_certificate_chain" (certificate_chain);
 CREATE INDEX "ix_OcsfRdpActivity_certificate_chain_OcsfRdpActivity_id" ON "OcsfRdpActivity_certificate_chain" ("OcsfRdpActivity_id");
+CREATE INDEX "ix_OcsfRdpActivity_certificate_chain_certificate_chain" ON "OcsfRdpActivity_certificate_chain" (certificate_chain);
 
 CREATE TABLE "OcsfSmbActivity_client_dialects" (
 	"OcsfSmbActivity_id" INTEGER,
@@ -23192,8 +23192,8 @@ CREATE TABLE "OcsfAuthFactor_security_questions" (
 	PRIMARY KEY ("OcsfAuthFactor_id", security_questions),
 	FOREIGN KEY("OcsfAuthFactor_id") REFERENCES "OcsfAuthFactor" (id)
 );
-CREATE INDEX "ix_OcsfAuthFactor_security_questions_OcsfAuthFactor_id" ON "OcsfAuthFactor_security_questions" ("OcsfAuthFactor_id");
 CREATE INDEX "ix_OcsfAuthFactor_security_questions_security_questions" ON "OcsfAuthFactor_security_questions" (security_questions);
+CREATE INDEX "ix_OcsfAuthFactor_security_questions_OcsfAuthFactor_id" ON "OcsfAuthFactor_security_questions" ("OcsfAuthFactor_id");
 
 CREATE TABLE "OcsfCheck_standards" (
 	"OcsfCheck_id" INTEGER,
@@ -23237,8 +23237,8 @@ CREATE TABLE "OcsfJobTrigger_event_codes" (
 	PRIMARY KEY ("OcsfJobTrigger_id", event_codes),
 	FOREIGN KEY("OcsfJobTrigger_id") REFERENCES "OcsfJobTrigger" (id)
 );
-CREATE INDEX "ix_OcsfJobTrigger_event_codes_event_codes" ON "OcsfJobTrigger_event_codes" (event_codes);
 CREATE INDEX "ix_OcsfJobTrigger_event_codes_OcsfJobTrigger_id" ON "OcsfJobTrigger_event_codes" ("OcsfJobTrigger_id");
+CREATE INDEX "ix_OcsfJobTrigger_event_codes_event_codes" ON "OcsfJobTrigger_event_codes" (event_codes);
 
 CREATE TABLE "OcsfJobTrigger_log_sources" (
 	"OcsfJobTrigger_id" INTEGER,
@@ -23332,8 +23332,8 @@ CREATE TABLE "OcsfKeyValueObject_values" (
 	PRIMARY KEY ("OcsfKeyValueObject_id", "values"),
 	FOREIGN KEY("OcsfKeyValueObject_id") REFERENCES "OcsfKeyValueObject" (id)
 );
-CREATE INDEX "ix_OcsfKeyValueObject_values_values" ON "OcsfKeyValueObject_values" ("values");
 CREATE INDEX "ix_OcsfKeyValueObject_values_OcsfKeyValueObject_id" ON "OcsfKeyValueObject_values" ("OcsfKeyValueObject_id");
+CREATE INDEX "ix_OcsfKeyValueObject_values_values" ON "OcsfKeyValueObject_values" ("values");
 
 CREATE TABLE "OcsfTrace_flags" (
 	"OcsfTrace_id" INTEGER,
@@ -23350,8 +23350,8 @@ CREATE TABLE "OcsfTrait_values" (
 	PRIMARY KEY ("OcsfTrait_id", "values"),
 	FOREIGN KEY("OcsfTrait_id") REFERENCES "OcsfTrait" (id)
 );
-CREATE INDEX "ix_OcsfTrait_values_values" ON "OcsfTrait_values" ("values");
 CREATE INDEX "ix_OcsfTrait_values_OcsfTrait_id" ON "OcsfTrait_values" ("OcsfTrait_id");
+CREATE INDEX "ix_OcsfTrait_values_values" ON "OcsfTrait_values" ("values");
 
 CREATE TABLE "OcsfPrivilegeInfo" (
 	id INTEGER NOT NULL,
