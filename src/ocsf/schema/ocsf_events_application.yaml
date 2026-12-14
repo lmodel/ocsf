@@ -4,12 +4,12 @@ name: ocsf_events_application
 title: 'OCSF event classes: Application Activity'
 description: Application Activity events report detailed information about the behavior of
   applications and services.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -50,8 +50,8 @@ classes:
         equals_number: 6
   OcsfApiActivity:
     title: API Activity
-    description: API events describe general CRUD (Create, Read, Update, Delete) API activities,
-      e.g. (AWS Cloudtrail)
+    description: 'API events describe general API activities: create, read, update, delete
+      and list.'
     class_uri: ocsf:OcsfApiActivity
     is_a: OcsfApplicationEvent
     mixins:
@@ -64,7 +64,7 @@ classes:
       ocsf_key: api_activity
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control trace
+        macos/macos_users osint physical_site record_integrity security_control trace
     slots:
       - dst_endpoint
       - http_request
@@ -89,6 +89,10 @@ classes:
           - equals_number: 4
             title: Delete
             description: The API call in the event pertains to a 'delete' activity.
+          - equals_number: 5
+            title: List
+            description: The API call in the event pertains to a 'list' activity, which returns
+              a collection of resources rather than one resource.
           - equals_number: 99
             title: Other
             description: The event activity is not mapped. See the <code>activity_name</code>
@@ -152,6 +156,10 @@ classes:
           - equals_number: 600304
             title: 'API Activity: Delete'
             description: The API call in the event pertains to a 'delete' activity.
+          - equals_number: 600305
+            title: 'API Activity: List'
+            description: The API call in the event pertains to a 'list' activity, which returns
+              a collection of resources rather than one resource.
           - equals_number: 600399
             title: 'API Activity: Other'
   OcsfApplicationError:
@@ -172,7 +180,7 @@ classes:
       ocsf_key: application_error
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slot_usage:
       activity_id:
         any_of:
@@ -231,7 +239,7 @@ classes:
       ocsf_key: application_lifecycle
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["app", "application"]}'
     related_mappings:
       - d3f:ApplicationEvent
@@ -279,9 +287,12 @@ classes:
             title: Other
             description: The event activity is not mapped. See the <code>activity_name</code>
               attribute, which contains a data source specific value.
+      ai_agent:
+        description: The affected application, when it is itself an AI agent.
       app:
         description: The application that was affected by the lifecycle event.  This also
           applies to self-updating application systems.
+        recommended: true
         annotations:
           ocsf_group: context
           ocsf_deprecated_since: 1.9.0
@@ -345,7 +356,7 @@ classes:
       ocsf_key: datastore_activity
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["database", "databucket", "table"]}'
     any_of:
       - slot_conditions:
@@ -537,7 +548,7 @@ classes:
       ocsf_key: file_hosting
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - access_list
       - access_mask
@@ -761,7 +772,7 @@ classes:
       ocsf_key: scan_activity
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - command_uid
       - num_detections
@@ -958,7 +969,7 @@ classes:
       ocsf_key: web_resource_access_activity
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users network_proxy osint record_integrity security_control
+        macos/macos_users network_proxy osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.1.0
       ocsf_superseded_by: web_resources_activity
     slots:
@@ -1086,7 +1097,7 @@ classes:
       ocsf_key: web_resources_activity
       ocsf_category: application
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users network_proxy osint record_integrity security_control
+        macos/macos_users network_proxy osint physical_site record_integrity security_control
     slots:
       - dst_endpoint
       - http_request

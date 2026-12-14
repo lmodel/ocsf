@@ -4,12 +4,12 @@ name: ocsf_events_unmanned_systems
 title: 'OCSF event classes: Unmanned Systems'
 description: Unmanned Systems events report the activity, existence, and/or state of unmanned
   systems for tracking, mission planning, and other related activities.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -102,7 +102,7 @@ classes:
       ocsf_key: airborne_broadcast_activity
       ocsf_category: unmanned_systems
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["aircraft", "unmanned_aerial_system", "unmanned_system_operating_area"]}'
     any_of:
       - slot_conditions:
@@ -223,7 +223,7 @@ classes:
       ocsf_key: drone_flights_activity
       ocsf_category: unmanned_systems
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["src_endpoint", "unmanned_aerial_system", "unmanned_system_operator",
         "unmanned_system_operating_area"]}'
     any_of:
@@ -339,8 +339,6 @@ classes:
           E.g. <code>BLE</code>, <code>LTE</code>, <code>802.11</code>.
         annotations:
           ocsf_group: context
-      src_endpoint:
-        recommended: false
       status:
         title: Operational Status
         description: The normalized Operational status for the Unmanned Aerial System (UAS)

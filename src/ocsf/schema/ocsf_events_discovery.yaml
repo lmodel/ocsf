@@ -4,12 +4,12 @@ name: ocsf_events_discovery
 title: 'OCSF event classes: Discovery'
 description: Discovery events report the existence and state of devices, files, configurations,
   processes, registry keys, and other objects.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -95,7 +95,7 @@ classes:
       ocsf_key: admin_group_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -157,7 +157,7 @@ classes:
       ocsf_key: cloud_resources_inventory_info
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["cloud", "container", "database", "databucket",
         "idp", "resources", "table"]}'
     any_of:
@@ -287,7 +287,7 @@ classes:
       ocsf_key: config_state
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: compliance_finding
     slots:
@@ -362,7 +362,7 @@ classes:
       ocsf_key: device_config_state_change
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - prev_security_level
       - prev_security_level_id
@@ -484,7 +484,7 @@ classes:
       ocsf_key: evidence_info
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - query_evidence
     slot_usage:
@@ -545,7 +545,7 @@ classes:
       ocsf_key: file_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -598,7 +598,7 @@ classes:
       ocsf_key: folder_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -651,7 +651,7 @@ classes:
       ocsf_key: inventory_info
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slot_usage:
       activity_id:
         any_of:
@@ -710,7 +710,7 @@ classes:
       ocsf_key: job_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -761,7 +761,7 @@ classes:
       ocsf_key: kernel_object_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -814,7 +814,7 @@ classes:
       ocsf_key: module_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -871,7 +871,7 @@ classes:
       ocsf_key: network_connection_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -998,7 +998,7 @@ classes:
       ocsf_key: networks_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -1053,7 +1053,7 @@ classes:
       ocsf_key: osint_inventory_info
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slot_usage:
       activity_id:
         any_of:
@@ -1115,7 +1115,7 @@ classes:
       ocsf_key: patch_state
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["device.os.sp_name", "device.os.sp_ver", "device.os.version"]}'
     slots:
       - kb_article_list
@@ -1177,7 +1177,7 @@ classes:
       ocsf_key: peripheral_device_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -1229,7 +1229,7 @@ classes:
       ocsf_key: process_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -1280,7 +1280,7 @@ classes:
       ocsf_key: service_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -1331,7 +1331,7 @@ classes:
       ocsf_key: session_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -1384,7 +1384,7 @@ classes:
       ocsf_key: software_info
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - package
       - product
@@ -1467,7 +1467,7 @@ classes:
       ocsf_key: startup_item_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:
@@ -1520,7 +1520,7 @@ classes:
       ocsf_key: user_inventory
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - user
     slot_usage:
@@ -1586,7 +1586,7 @@ classes:
       ocsf_key: user_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
     slots:

@@ -3,12 +3,12 @@ id: https://w3id.org/lmodel/ocsf/ocsf_events_network
 name: ocsf_events_network
 title: 'OCSF event classes: Network Activity'
 description: Network Activity events.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -177,7 +177,8 @@ classes:
       ocsf_key: dhcp_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:DHCPEvent
@@ -370,7 +371,8 @@ classes:
       ocsf_key: dns_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:DNSEvent
@@ -687,6 +689,357 @@ classes:
             description: Bidirectional DNS request and response traffic.
           - equals_number: 400399
             title: 'DNS Activity: Other'
+  OcsfDnsZoneTransferActivity:
+    title: DNS Zone Transfer Activity
+    description: 'DNS Zone Transfer Activity events report the bulk replication of a DNS zone
+      between name servers, as seen on the network. This includes full transfers (AXFR), incremental
+      transfers (IXFR), and change notifications (NOTIFY). Unlike <code>DNS Activity</code>,
+      which reports per-name queries and answers, this class captures whole-zone semantics:
+      SOA serials, the records that make up the zone, and the multi-message streams that carry
+      them.'
+    class_uri: ocsf:OcsfDnsZoneTransferActivity
+    see_also:
+      - https://www.rfc-editor.org/rfc/rfc5936
+      - https://www.rfc-editor.org/rfc/rfc1995
+      - https://www.rfc-editor.org/rfc/rfc1996
+      - https://www.rfc-editor.org/rfc/rfc1035
+      - https://www.rfc-editor.org/rfc/rfc2845
+      - https://www.rfc-editor.org/rfc/rfc6895
+    is_a: OcsfNetworkEvent
+    in_subset:
+      - ocsf_category_network
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_key: dns_zone_transfer_activity
+      ocsf_category: network
+      ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
+      ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
+    any_of:
+      - slot_conditions:
+          dst_endpoint:
+            required: true
+      - slot_conditions:
+          src_endpoint:
+            required: true
+    slots:
+      - authority
+      - dns_additional
+      - dns_zone
+      - num_records
+      - rcode
+      - rcode_id
+      - records
+      - soa
+      - transaction_id
+      - transfer_type
+      - transfer_type_id
+      - updated_soa
+    slot_usage:
+      activity_id:
+        any_of:
+          - equals_number: 0
+            title: Unknown
+            description: The event activity is unknown.
+          - equals_number: 1
+            title: Transfer Request
+            description: A request from a secondary name server to transfer a zone. Whether
+              a full (AXFR) or incremental (IXFR) transfer was requested is conveyed by <code>transfer_type_id</code>.
+          - equals_number: 2
+            title: Transfer Response
+            description: A zone transfer response message from the primary name server. A
+              single transfer may be delivered as a stream of multiple response messages.
+              Whether the delivered data is a full (AXFR) or incremental (IXFR) transfer is
+              conveyed by <code>transfer_type_id</code>; note that a server may answer an
+              IXFR request with a full transfer when it cannot produce a delta.
+          - equals_number: 3
+            title: Notify
+            description: A NOTIFY exchange, comprising the primary name server's notification
+              that the zone has changed and the secondary's acknowledgement, reported as a
+              single record rather than as separate messages. NOTIFY has no transfer type;
+              the outcome of the acknowledgement is conveyed by <code>status_id</code>.
+          - equals_number: 4
+            title: Transfer
+            description: A zone transfer reported as a single summary record rather than as
+              separate request and response messages. Used by sources, such as name server
+              logs, that emit one event per transfer with the zone, record count, byte count,
+              duration, and peer. Whether the transfer was full (AXFR) or incremental (IXFR)
+              is conveyed by <code>transfer_type_id</code>; whether it succeeded is conveyed
+              by <code>status_id</code>.
+          - equals_number: 99
+            title: Other
+            description: The event activity is not mapped. See the <code>activity_name</code>
+              attribute, which contains a data source specific value.
+      authority:
+        annotations:
+          ocsf_group: context
+      category_name:
+        description: 'The event category name, as defined by category_uid value: <code>Network
+          Activity</code>.'
+      class_name:
+        description: 'The event class name, as defined by class_uid value: <code>DNS Zone
+          Transfer Activity</code>.'
+      class_uid:
+        equals_number: 4015
+      dns_additional:
+        description: The Additional section of this DNS message, carrying any supplementary
+          resource records (such as an EDNS OPT pseudo-record) and an optional TSIG record.
+          Because <code>activity_id</code> distinguishes the request from the response, each
+          event represents a single DNS message with a single Additional section. The TSIG
+          record authenticating the message is available via <code>dns_additional.tsig</code>;
+          a <code>BADKEY</code> or <code>BADSIG</code> error commonly indicates an unauthorized
+          transfer attempt.
+        annotations:
+          ocsf_group: context
+          ocsf_source_note: Additional
+      dns_zone:
+        description: 'The DNS zone being transferred, i.e., the zone apex. This is the QNAME
+          present in every message of the transfer or NOTIFY. The message role is conveyed
+          by <code>activity_id</code> and the transfer type (AXFR or IXFR) by <code>transfer_type_id</code>.
+          For example: <code>example.com</code>.'
+        recommended: true
+        annotations:
+          ocsf_group: primary
+      load_balancer:
+        annotations:
+          ocsf_group: primary
+          ocsf_profiles: load_balancer
+      num_records:
+        description: The number of resource records transferred. Useful when the event source
+          reports a count without shipping every record.
+        annotations:
+          ocsf_group: context
+      observation_point_id:
+        any_of:
+          - equals_number: 0
+            title: Unknown
+            description: The observation point is unknown.
+          - equals_number: 1
+            title: Source
+            description: The source network endpoint is the observation point.
+          - equals_number: 2
+            title: Destination
+            description: The destination network endpoint is the observation point.
+          - equals_number: 3
+            title: Neither
+            description: Neither the source nor destination network endpoint is the observation
+              point. Refer to the <code>network_observation_point</code> attribute for details.
+          - equals_number: 4
+            title: Both
+            description: Both the source and destination network endpoint are the observation
+              point. This typically occurs in localhost or internal communications where the
+              source and destination are the same endpoint, often resulting in a <code>connection_info.direction</code>
+              of <code>Local</code>.
+          - equals_number: 99
+            title: Other
+            description: The observation point is not mapped. See the <code>observation_point</code>
+              attribute for a data source specific value.
+      proxy:
+        annotations:
+          ocsf_group: primary
+          ocsf_deprecated_since: 1.1.0
+          ocsf_superseded_by: proxy_endpoint
+      proxy_connection_info:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: network_proxy
+      proxy_endpoint:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: network_proxy
+      proxy_http_request:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: network_proxy
+      proxy_http_response:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: network_proxy
+      proxy_tls:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: network_proxy
+      proxy_traffic:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: network_proxy
+      rcode:
+        description: The DNS server response code, normalized to the caption of the <code>rcode_id</code>
+          value. In the case of 'Other', it is defined by the event source. A <code>Refused</code>
+          code typically indicates a blocked or unauthorized transfer.
+        recommended: true
+        annotations:
+          ocsf_group: primary
+      rcode_id:
+        description: The normalized identifier of the DNS server response code. See RFC 6895.
+        any_of:
+          - equals_number: 0
+            title: NoError
+            description: No Error.
+          - equals_number: 1
+            title: FormError
+            description: Format Error.
+          - equals_number: 2
+            title: ServError
+            description: Server Failure.
+          - equals_number: 3
+            title: NXDomain
+            description: Non-Existent Domain.
+          - equals_number: 4
+            title: NotImp
+            description: Not Implemented.
+          - equals_number: 5
+            title: Refused
+            description: Query Refused. For a zone transfer, this typically indicates the
+              transfer was blocked because the requesting client is not authorized.
+          - equals_number: 6
+            title: YXDomain
+            description: Name Exists when it should not.
+          - equals_number: 7
+            title: YXRRSet
+            description: RR Set Exists when it should not.
+          - equals_number: 8
+            title: NXRRSet
+            description: RR Set that should exist does not.
+          - equals_number: 9
+            title: NotAuth
+            description: Not Authorized or Server Not Authoritative for zone.
+          - equals_number: 10
+            title: NotZone
+            description: Name not contained in zone.
+          - equals_number: 11
+            title: DSOTYPENI
+            description: DSO-TYPE Not Implemented.
+          - equals_number: 16
+            title: BADVERS
+            description: Bad EDNS OPT Version. Indicates that the client requested an EDNS
+              version that the server does not support.
+          - equals_number: 17
+            title: BADKEY
+            description: Key not recognized.
+          - equals_number: 18
+            title: BADTIME
+            description: Signature out of time window.
+          - equals_number: 19
+            title: BADMODE
+            description: Bad TKEY Mode.
+          - equals_number: 20
+            title: BADNAME
+            description: Duplicate key name.
+          - equals_number: 21
+            title: BADALG
+            description: Algorithm not supported.
+          - equals_number: 22
+            title: BADTRUNC
+            description: Bad Truncation.
+          - equals_number: 23
+            title: BADCOOKIE
+            description: Bad/missing Server Cookie.
+          - equals_number: 24
+            title: Unassigned
+            description: 'The codes deemed to be unassigned by the RFC (unassigned codes:
+              12-15, 24-3840, 4096-65534).'
+          - equals_number: 25
+            title: Reserved
+            description: 'The codes deemed to be reserved by the RFC (codes: 3841-4095, 65535).'
+          - equals_number: 99
+            title: Other
+            description: The dns response code is not defined by the RFC.
+        recommended: true
+        annotations:
+          ocsf_group: primary
+          ocsf_sibling: rcode
+      records:
+        description: The resource records transferred for the zone. For an AXFR this is the
+          complete set of zone records; for an IXFR this is the changed records that make
+          up the delta.
+        recommended: true
+        annotations:
+          ocsf_group: primary
+      soa:
+        description: The current Start of Authority (SOA) record for the zone. For an IXFR
+          request, this is the SOA the secondary already holds, i.e., the "from" serial that
+          bounds the requested delta.
+        annotations:
+          ocsf_group: context
+      transaction_id:
+        title: DNS Transaction ID
+        description: The 16-bit DNS transaction identifier assigned by the client and echoed
+          unchanged in the server response. This value is the same for both the request and
+          response messages.
+        recommended: true
+        annotations:
+          ocsf_group: primary
+      transfer_type:
+        description: The zone transfer type, normalized to the caption of the <code>transfer_type_id</code>
+          value. In the case of 'Other', it is defined by the event source.
+        recommended: true
+        annotations:
+          ocsf_group: primary
+      transfer_type_id:
+        description: The normalized identifier of the zone transfer type. On a <code>Transfer
+          Request</code> this is the type requested; on a <code>Transfer Response</code> or
+          <code>Transfer</code> activity this is the type actually delivered.
+        any_of:
+          - equals_number: 0
+            title: Unknown
+            description: The transfer type is unknown. For example, the event source reports
+              a transfer without indicating whether it was full or incremental, or the message
+              has no transfer type (such as a NOTIFY).
+          - equals_number: 1
+            title: Full Transfer (AXFR)
+            description: A full zone transfer, in which the primary name server sends the
+              complete contents of the zone.
+          - equals_number: 2
+            title: Incremental Transfer (IXFR)
+            description: An incremental zone transfer, in which the primary name server sends
+              only the changes since the secondary's known SOA serial.
+          - equals_number: 99
+            title: Other
+            description: The transfer type is not mapped. See the <code>transfer_type</code>
+              attribute, which contains a data source specific value.
+        recommended: true
+        annotations:
+          ocsf_group: primary
+          ocsf_sibling: transfer_type
+      type_uid:
+        any_of:
+          - equals_number: 401500
+            title: 'DNS Zone Transfer Activity: Unknown'
+          - equals_number: 401501
+            title: 'DNS Zone Transfer Activity: Transfer Request'
+            description: A request from a secondary name server to transfer a zone. Whether
+              a full (AXFR) or incremental (IXFR) transfer was requested is conveyed by <code>transfer_type_id</code>.
+          - equals_number: 401502
+            title: 'DNS Zone Transfer Activity: Transfer Response'
+            description: A zone transfer response message from the primary name server. A
+              single transfer may be delivered as a stream of multiple response messages.
+              Whether the delivered data is a full (AXFR) or incremental (IXFR) transfer is
+              conveyed by <code>transfer_type_id</code>; note that a server may answer an
+              IXFR request with a full transfer when it cannot produce a delta.
+          - equals_number: 401503
+            title: 'DNS Zone Transfer Activity: Notify'
+            description: A NOTIFY exchange, comprising the primary name server's notification
+              that the zone has changed and the secondary's acknowledgement, reported as a
+              single record rather than as separate messages. NOTIFY has no transfer type;
+              the outcome of the acknowledgement is conveyed by <code>status_id</code>.
+          - equals_number: 401504
+            title: 'DNS Zone Transfer Activity: Transfer'
+            description: A zone transfer reported as a single summary record rather than as
+              separate request and response messages. Used by sources, such as name server
+              logs, that emit one event per transfer with the zone, record count, byte count,
+              duration, and peer. Whether the transfer was full (AXFR) or incremental (IXFR)
+              is conveyed by <code>transfer_type_id</code>; whether it succeeded is conveyed
+              by <code>status_id</code>.
+          - equals_number: 401599
+            title: 'DNS Zone Transfer Activity: Other'
+      updated_soa:
+        description: The new Start of Authority (SOA) record for the zone after the transfer,
+          i.e., the "to" serial. Present when the transfer advances the zone to a newer serial.
+        annotations:
+          ocsf_group: context
   OcsfEmailActivity:
     title: Email Activity
     description: Email Activity events report SMTP protocol and email activities including
@@ -705,7 +1058,7 @@ classes:
       ocsf_key: email_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     related_mappings:
       - d3f:EmailEvent
     slots:
@@ -896,7 +1249,7 @@ classes:
       ocsf_key: email_file_activity
       ocsf_category: network
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.3.0
       ocsf_superseded_by: email_activity
     slots:
@@ -968,7 +1321,7 @@ classes:
       ocsf_key: email_url_activity
       ocsf_category: network
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.3.0
       ocsf_superseded_by: email_activity
     slots:
@@ -1041,7 +1394,8 @@ classes:
       ocsf_key: ftp_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:FTPEvent
@@ -1230,8 +1584,8 @@ classes:
       ocsf_key: http_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
-        trace
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control trace
       ocsf_constraints: '{"at_least_one": ["http_request", "http_response"]}'
     related_mappings:
       - d3f:HTTPEvent
@@ -1658,7 +2012,8 @@ classes:
       ocsf_key: network_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:NetworkConnectionEvent
@@ -1868,7 +2223,8 @@ classes:
       ocsf_key: network_file_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
       ocsf_deprecated_since: 1.1.0
       ocsf_superseded_by: file_hosting
@@ -2108,7 +2464,8 @@ classes:
       ocsf_key: ntp_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:NTPEvent
@@ -2293,7 +2650,8 @@ classes:
       ocsf_key: rdp_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:RDPEvent
@@ -2511,7 +2869,8 @@ classes:
       ocsf_key: smb_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:SMBEvent
@@ -2731,7 +3090,8 @@ classes:
       ocsf_key: ssh_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["dst_endpoint", "src_endpoint"]}'
     related_mappings:
       - d3f:SSHEvent
@@ -2950,7 +3310,8 @@ classes:
       ocsf_key: tunnel_activity
       ocsf_category: network
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        load_balancer macos/macos_users network_proxy osint record_integrity security_control
+        load_balancer macos/macos_users network_proxy osint physical_site record_integrity
+        security_control
       ocsf_constraints: '{"at_least_one": ["connection_info", "session", "src_endpoint", "traffic",
         "tunnel_interface", "tunnel_type_id"]}'
       ocsf_associations: '{"src_endpoint": ["user"], "user": ["src_endpoint"]}'
@@ -3010,7 +3371,6 @@ classes:
         equals_number: 4014
       connection_info:
         description: The tunnel connection information.
-        recommended: false
         annotations:
           ocsf_group: context
       device:
@@ -3094,7 +3454,6 @@ classes:
       traffic:
         description: 'Traffic refers to the amount of data moving across the tunnel at a given
           point of time. Ex: <code>bytes_in</code> and <code>bytes_out</code>.'
-        recommended: false
         annotations:
           ocsf_group: context
       tunnel_interface:

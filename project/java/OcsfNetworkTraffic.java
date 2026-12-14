@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,6 +23,9 @@ public class OcsfNetworkTraffic extends OcsfObjectBase {
   private Integer chunks;
   private Integer chunksIn;
   private Integer chunksOut;
+  private Integer dataBytes;
+  private Integer dataBytesIn;
+  private Integer dataBytesOut;
   private Integer endTime;
   private String endTimeDt;
   private Integer packets;

@@ -4,12 +4,12 @@ name: ocsf_events_remediation
 title: 'OCSF event classes: Remediation'
 description: Remediation events report the results of remediation commands targeting files,
   processes, and other objects.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -45,7 +45,7 @@ classes:
       ocsf_key: remediation_activity
       ocsf_category: remediation
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - command_uid
       - countermeasures
@@ -226,7 +226,7 @@ classes:
       ocsf_key: file_remediation_activity
       ocsf_category: remediation
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - file
     slot_usage:
@@ -297,7 +297,7 @@ classes:
       ocsf_key: network_remediation_activity
       ocsf_category: remediation
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - connection_info
     slot_usage:
@@ -368,7 +368,7 @@ classes:
       ocsf_key: process_remediation_activity
       ocsf_category: remediation
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - process
     slot_usage:

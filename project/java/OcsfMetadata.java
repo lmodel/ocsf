@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,6 +23,8 @@ public class OcsfMetadata extends OcsfObjectBase {
   private List<OcsfExtension> extensions;
   private Boolean isTruncated;
   private List<String> labels;
+  private String logFacility;
+  private Integer logFacilityId;
   private String logFormat;
   private String logLevel;
   private String logName;
@@ -40,6 +42,8 @@ public class OcsfMetadata extends OcsfObjectBase {
   private String processedTimeDt;
   private OcsfProduct product;
   private List<String> profiles;
+  private Integer receivedTime;
+  private String receivedTimeDt;
   private OcsfReporter reporter;
   private Integer sequence;
   private String source;

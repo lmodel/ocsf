@@ -181,8 +181,12 @@ export interface OcsfObjectBase {
 export interface OcsfAiOperationProfile {
     /** The autonomous AI agent that performed this operation. Carries model identity via <code>ai_agent.ai_model</code>. Populate when the action was performed by an agent rather than a direct model call. */
     ai_agent?: OcsfAiAgent,
+    /** The AI capability invoked in this operation: a tool, resource, or prompt, in the sense of the MCP primitives. Records the capability's identity, kind, provenance, declared contracts, and declared safety hints. Transport details remain on the event's transport attributes (e.g., <code>api</code>, <code>http_request</code>), and affected objects remain in <code>resources</code>. Producers deriving <code>activity_id</code> from the capability's declared hints (e.g., mapping a declared read-only tool to <code>Read</code>) should note the hints are self-declared and unverified; when the observed operation contradicts the declaration, classify by observed behavior. */
+    ai_capability?: OcsfAiCapability,
     /** The AI model involved in this operation. Use for direct model invocations where no autonomous agent is involved. For agent-mediated operations, model identity is carried within <code>ai_agent.ai_model</code> instead. */
     ai_model?: OcsfAiModel,
+    /** Per-operation outcome scalars for this operation, such as the stop reason and the permission check result, grouped in the <code>ai_status</code> object so they do not proliferate as discrete attributes at the event root. Additional outcome attributes may be added to the object in later versions. */
+    ai_status?: OcsfAiStatus,
     /** The delegation under whose authority this AI operation was performed. Links the event to a durable authorization context independent of traces and sessions, enabling correlation of all events executed under the same delegated authority. */
     delegation?: OcsfDelegation,
     /** Communication context for AI system interactions including protocols, roles, clients, and session information for MCP and other AI communication systems. */
@@ -259,6 +263,8 @@ export interface OcsfIncidentProfile {
     impact_id?: number,
     /** The impact as an integer value of the finding, valid range 0-100. */
     impact_score?: number,
+    /** Indicates that the Finding (or Incident Finding) is declared to be an incident, subject to the meaning of incident to an organization. */
+    is_declared_incident?: boolean,
     /** A determination based on analytics as to whether a potential breach was found. */
     is_suspected_breach?: boolean,
     /** The priority, normalized to the caption of the priority_id value. In the case of 'Other', it is defined by the event source. */
@@ -342,6 +348,15 @@ export interface OcsfOsintProfile {
 
 
 /**
+ * Adds physical site context through the <code>physical_site</code> object: the site identity (<code>physical_site.uid</code>, <code>physical_site.name</code>) and the location within the site (<code>building</code>, <code>floor</code>, <code>site_zone</code>). The profile is attached where the event itself takes place at a site the producer can name: the Identity &amp; Access Management classes (an access decision at a reader, or the administration of access rights to a site's doors, correlated with logical access at the same site) and the Findings classes (findings raised about, or aggregated by, a site). It is also applied to the <code>location</code> object, so a device, endpoint, or person in any class carries physical site context through its <code>location</code>; when the profile is applied, <code>physical_site</code> alone satisfies that object's at-least-one constraint, so an indoor reader or device need not carry geographic attributes. Further categories can be added as producers appear.
+ */
+export interface OcsfPhysicalSiteProfile {
+    /** The physical site where the activity occurred, and the location within it. */
+    physical_site?: OcsfPhysicalSite,
+}
+
+
+/**
  * The Record Integrity profile adds one or more cryptographic attestations over the event itself, providing integrity, authenticity, and non-repudiation independent of any domain-specific content. It is domain-agnostic and may be applied to any event class. Each attestation is computed over a canonical serialization of the event; independent attesters over the same event each contribute a separate entry in <code>attestation_list</code>, while multiple signers of a single attestation, such as a producer plus a co-signature, notary, or witness, are carried in that attestation's <code>signatures</code> array, and a sequence of events may form a tamper-evident hash chain.
  */
 export interface OcsfRecordIntegrityProfile {
@@ -351,13 +366,15 @@ export interface OcsfRecordIntegrityProfile {
 
 
 /**
- * The attributes including disposition that represent the outcome of a security control including but not limited to access control, malware or policy violation, network proxy, intrusion detection, firewall, or data control.  The profile is intended to augment activities or findings with an outcome when a security control has observed or intervened. If the control detected a security violation, and the <code>disposition_id</code> or <code>action_id</code> is an alertable outcome or action, the <code>is_alert</code> flag may be set to <code>true</code>.
+ * The Security Control profile describes the action and disposition reported by a security control for the activity or finding represented by an event. It applies when a control observes or intervenes, including access control, malware detection, policy enforcement, network proxy, intrusion detection, firewall, and data protection. Event-level action and disposition describe the reported outcome. The <code>firewall_rule</code> attribute identifies the rule associated with that outcome, when known, and <code>additional_firewall_rules</code> records other rule evaluations with their own actions and dispositions. If the control detected a security violation and the action or disposition is alertable, the <code>is_alert</code> flag may be set to <code>true</code>.
  */
 export interface OcsfSecurityControlProfile {
-    /** The normalized caption of <code>action_id</code>. */
+    /** The normalized caption of the event-level <code>action_id</code>. When <code>action_id</code> is <code>99</code> (Other), this attribute contains the source-specific action. */
     action?: string,
-    /** The action taken by a control or other policy-based system leading to an outcome or disposition. An unknown action may still correspond to a known disposition. Refer to <code>disposition_id</code> for the outcome of the action. */
+    /** The normalized action taken by the security control for the activity or finding represented by this event. An unknown action may still correspond to a known disposition. Refer to the event-level <code>disposition_id</code> for the outcome of the action. */
     action_id?: number,
+    /** Additional security control rule evaluations associated with the activity represented by the event. Excludes the evaluation represented by <code>firewall_rule</code>, when present. This array may be populated when <code>firewall_rule</code> is absent. Entries may represent separate evaluations of the same rule. The array does not imply evaluation order, a parent-child relationship, or a complete record of all evaluated rules. */
+    additional_firewall_rules?: OcsfFirewallRuleEvaluation[],
     /** An array of MITRE ATT&CK® objects describing identified tactics, techniques & sub-techniques. The objects are compatible with MITRE ATLAS™ tactics, techniques & sub-techniques. */
     attacks?: OcsfAttack[],
     /** Provides details about an authorization, such as authorization outcome, and any associated policies related to the activity/event. */
@@ -366,13 +383,13 @@ export interface OcsfSecurityControlProfile {
     confidence?: string,
     /** The normalized confidence refers to the accuracy of the security control or alert. An analytic with a low confidence means that the alerts may be noisy or may not be malicious in nature. */
     confidence_id?: number,
-    /** The confidence score as reported by the event source. If <code>confidence_id</code> is 99 'Other', it should be the same as <code>confidence</code> if both are populated. */
+    /** The confidence score as reported by the source or assigned by the analyst expressed on a source-specific numeric scale. This score provides finer-grained confidence information than the categorical <code>confidence_id</code> value. If <code>confidence_id</code> is 99 'Other', it should reflect the the same assessment as <code>confidence</code> if both are populated. */
     confidence_score?: number,
-    /** The disposition name, normalized to the caption of the disposition_id value. In the case of 'Other', it is defined by the event source. */
+    /** The normalized caption of the event-level <code>disposition_id</code>. When <code>disposition_id</code> is <code>99</code> (Other), this attribute contains the source-specific disposition. */
     disposition?: string,
-    /** Describes the outcome or action taken by a security control, such as access control checks, malware detections or various types of policy violations. */
+    /** The normalized outcome reported by the security control for the activity or finding represented by this event. Dispositions in <code>additional_firewall_rules</code> describe the individual rule evaluations and do not imply this event-level outcome. */
     disposition_id?: number,
-    /** The firewall rule that pertains to the control that triggered the event, if applicable. */
+    /** The security control rule to which the event-level action or disposition is attributed, when that attribution is known. The rule may be evaluated by a firewall, intrusion detection or prevention system, network proxy, endpoint protection system, or another security control. Other reported rule evaluations are recorded in <code>additional_firewall_rules</code>. */
     firewall_rule?: OcsfFirewallRule,
     /** Indicates that the event is considered to be an alertable signal. Should be set to <code>true</code> if <code>disposition_id = Alert</code> among other dispositions, and/or <code>risk_level_id</code> or <code>severity_id</code> of the event is elevated. Not all control events will be alertable, for example if <code>disposition_id = Exonerated</code> or <code>disposition_id = Allowed</code>. */
     is_alert?: boolean,
@@ -677,7 +694,64 @@ export interface OcsfAiAgent extends OcsfEntity {
     type?: string,
     /** The normalized identifier for the agent framework. Different agent frameworks have different identity, tool-call, and delegation semantics, so recording the framework enables cross-framework normalization. Communication protocols (e.g., MCP, A2A) are a property of individual operations rather than the agent itself, and are surfaced on the relevant operation rather than here. */
     type_id?: number,
+    /** The universally unique identifier for the agent. Unlike <code>uid</code>, which is only guaranteed to be unique within the agent's authoritative source, <code>uuid</code> is unique across sources, enabling correlation of the same agent across tenants, organizations, identity providers, or registries that do not share an authoritative source for <code>uid</code>. The value may be assigned by the agent's authoritative source or by a downstream system, and should remain stable for the lifetime of the agent. */
+    uuid?: string,
     /** The version of the agent: the agent's own code or configuration revision (e.g., <code>1.4.2</code>), distinct from the version of the model backing it (carried on <code>ai_model.version</code>). Enables correlation of behavioral changes with charter or configuration revisions across agent versions. */
+    version?: string,
+}
+
+
+/**
+ * The AI Capability object describes a callable capability invoked by or on behalf of an AI system: a tool, a resource, or a prompt, in the sense of the Model Context Protocol (MCP) primitives. It records the invariant, advertised description of the capability - its identity, kind, provenance, declared contracts, and declared safety hints - not the per-call argument values or results, which are carried by the transport objects (e.g., <code>api.request.data</code> / <code>api.response.data</code>). The object is protocol-neutral: MCP is the motivating binding, but a framework-native function tool or a model provider's built-in tool populates the same shape, omitting the MCP-specific attributes. Distinguished from the <code>product</code> object, which describes the security product that generated the telemetry.
+ */
+export interface OcsfAiCapability extends OcsfEntity {
+    /** A fingerprint of the capability's declared contract as recorded at registration or approval time, identifying the approved contract version without embedding the contract body in the event. Compared against the contract fingerprints presented at invocation to detect a declared contract that changed after approval, such as supply-chain "rug pull" changes. Carries the approved value rather than a match verdict; consumers diff, the object does not assess. */
+    baseline_fingerprint?: OcsfFingerprint,
+    /** The declared cache scope, normalized to the caption of <code>cache_scope_id</code>. In the case of <code>Other</code>, it is defined by the event source. */
+    cache_scope?: string,
+    /** The normalized identifier of the cache scope the serving system declared for this capability's results, modeled on the MCP <code>cacheScope</code> field (itself modeled on HTTP Cache-Control). Determines whether shared intermediaries may cache the result - a data-exposure signal: a <code>Private</code> result cached in a shared scope is a cross-user exposure. Note this is declared caching metadata observed on the serving response, not an invariant property of the capability itself. */
+    cache_scope_id?: number,
+    /** The declared freshness window for this capability's results, in milliseconds, per the MCP <code>ttlMs</code> field. Bounds how long a cached result was treated as valid by the consuming system. */
+    cache_ttl?: number,
+    /** A fingerprint of the capability's declared natural-language description or instructions (e.g., the tool docstring or manifest description presented at discovery), identifying the description version without embedding the description body in the event. The object carries no <code>desc</code> attribute; this fingerprints the model-visible description by reference. Enables detecting description poisoning, where the description is altered without any schema change. */
+    desc_fingerprint?: OcsfFingerprint,
+    /** A fingerprint of the capability's declared input contract (e.g., its JSON Schema), identifying the contract version without embedding the schema body in the event. Enables grouping by tool-contract version and detecting contract drift, including "rug pull" changes where a tool's schema changes after initial approval. Use <code>serialization_id: JCS</code> when the fingerprint is computed over canonicalized JSON. */
+    input_schema_fingerprint?: OcsfFingerprint,
+    /** Indicates the capability declared that it may perform destructive updates, per the MCP <code>destructiveHint</code> tool annotation. This is a self-declared, unverified hint from the serving system: it supports triage and pivoting but must not be treated as an enforced property. */
+    is_destructive?: boolean,
+    /** Indicates the capability declared that repeated calls with the same arguments have no additional effect, per the MCP <code>idempotentHint</code> tool annotation. This is a self-declared, unverified hint from the serving system. */
+    is_idempotent?: boolean,
+    /** Indicates the capability declared that it may interact with an open world of external entities (e.g., the web), rather than a closed domain, per the MCP <code>openWorldHint</code> tool annotation. This is a self-declared, unverified hint from the serving system. */
+    is_open_world?: boolean,
+    /** Indicates the capability declared that it does not modify its environment, per the MCP <code>readOnlyHint</code> tool annotation. This is a self-declared, unverified hint from the serving system: it supports triage and pivoting (e.g., "every write-capable tool an agent invoked") but must not be treated as an enforced property, and a mismatch between this hint and observed behavior is itself a signal. */
+    is_readonly?: boolean,
+    /** The declared MIME type of the capability's content. Primarily for <code>Resource</code> primitives, e.g. <code>text/markdown</code> or <code>application/json</code>. */
+    mime_type?: string,
+    /** The namespace or grouping the capability belongs to, when the provider organizes capabilities into named collections. For example: <code>weather</code>. */
+    namespace?: string,
+    /** A fingerprint of the capability's declared structured-output contract, identifying the contract version without embedding the schema body in the event. Use <code>serialization_id: JCS</code> when the fingerprint is computed over canonicalized JSON. */
+    output_schema_fingerprint?: OcsfFingerprint,
+    /** The logical serving system that advertised and served the capability - for MCP, the MCP server. This is provenance, not a network endpoint: when a gateway or proxy sits in the path, <code>dst_endpoint</code> identifies the gateway that was contacted, while this attribute identifies the logical server that actually served the primitive behind it. For <code>stdio</code>-transported servers there is no network endpoint at all, and this attribute is the only record of the serving system. */
+    service?: OcsfService,
+    /** The tool source, normalized to the caption of <code>source_id</code>. In the case of <code>Other</code>, it is defined by the event source. */
+    source?: string,
+    /** The normalized identifier of the mechanism through which the capability was provided to the AI system. Orthogonal to <code>type_id</code>, which is the kind of primitive: a <code>Tool</code> may be sourced via MCP, via framework-native function calling, or as a model provider's built-in. In the case of 'Other', it is defined by the event source and carried by the <code>source</code> attribute. */
+    source_id?: number,
+    /** The task handle returned for a long-running invocation, per the MCP Tasks extension. Correlates the originating call with subsequent task lifecycle events (get, update, cancel) so an asynchronous tool invocation remains a single thread of activity across events. */
+    task_uid?: string,
+    /** The capability-layer invocation identifier that correlates a request with its result across events - for MCP, the JSON-RPC request id of the call. Distinct from <code>api.request.uid</code>, which is transport-scoped, and from <code>uid</code>, which identifies the capability itself rather than an invocation of it. */
+    transaction_uid?: string,
+    /** The transport, normalized to the caption of <code>transport_id</code>. In the case of <code>Other</code>, it is defined by the event source. */
+    transport?: string,
+    /** The normalized identifier of the transport binding the client used to reach the serving system. Distinguishes a local subprocess server from a remote networked server - a real trust boundary, and the reason an event's network endpoint attributes may legitimately be absent (a <code>stdio</code> server has no network endpoint). Not an IP-layer protocol: <code>protocol_name</code> does not apply, and <code>stdio</code> is not a network protocol at all. */
+    transport_id?: number,
+    /** The kind of capability primitive, normalized to the caption of the <code>type_id</code> value. In the case of 'Other', it is defined by the event source. */
+    type?: string,
+    /** The normalized identifier of the kind of capability primitive, per the Model Context Protocol primitive taxonomy. The three primitives carry different risk profiles; a first-class discriminator makes questions like "resource reads vs. tool calls" queryable rather than buried in free-text operation names. */
+    type_id?: number,
+    /** The URI of the capability. For <code>Resource</code> primitives this is the resource URI that was read, e.g. <code>file:///project/README.md</code>. */
+    uri?: string,
+    /** The version of the capability as advertised by its provider, when versioned. */
     version?: string,
 }
 
@@ -690,6 +764,21 @@ export interface OcsfAiModel extends OcsfEntity {
     ai_provider: string,
     /** Model version identifier. For example: <code>2024-05-13</code>, <code>v2.1.0</code>, or <code>beta</code>. */
     version?: string,
+}
+
+
+/**
+ * Container for per-operation outcome scalars contributed by the <code>ai_operation</code> profile. Holds outcomes reported by the model or agent runtime, such as why a completion stopped or the result of a permission check, so they do not proliferate as discrete attributes at the event root. Additional outcome attributes may be added to this object in later versions.
+ */
+export interface OcsfAiStatus extends OcsfObjectBase {
+    /** The outcome of the agent runtime's permission check for this operation, as reported by the runtime. Normalized to the caption of the <code>permission_result_id</code> value; when the value is 'Other', this carries the runtime's native label. */
+    permission_result?: string,
+    /** The normalized outcome of the agent runtime's permission check for this operation, as reported by the runtime. Producers map their runtime's native value into this set; when the value is 'Other', set <code>permission_result</code> to the runtime's native label. */
+    permission_result_id?: number,
+    /** The reason the model completion ended, as reported by the event source. Normalized to the caption of the <code>stop_reason_id</code> value (e.g. <code>Token Limit</code>); when the value is 'Other', this carries the event source's native label (e.g. <code>recitation</code>, <code>malformed_function_call</code>). */
+    stop_reason?: string,
+    /** The normalized reason the model completion ended. Producers map their runtime's native value into this set. Populate on completion events; when the value is 'Other', set <code>stop_reason</code> to the event source's native label. Because completion behavior is bound to the configuration that produced it, a shift in this attribute's distribution is more meaningful when weighed against that configuration: <code>ai_model.version</code> for direct model invocations, and <code>ai_agent.version</code>, <code>ai_agent.charter</code>, and <code>ai_agent.instance_uid</code> for agent-mediated operations. */
+    stop_reason_id?: number,
 }
 
 
@@ -719,7 +808,7 @@ export interface OcsfAircraft extends OcsfEntity {
 /**
  * The analysis target defines the scope of monitored activities, specifying what entity, system or process is analyzed for activity patterns.
  */
-export interface OcsfAnalysisTarget {
+export interface OcsfAnalysisTarget extends OcsfObjectBase {
     /** The specific name or identifier of the analysis target, such as the username of a User Account, the name of a Kubernetes Cluster, the identifier of a Network Namespace, or the name of an Application Component. */
     name: string,
     /** The category of the analysis target, such as User Account, Kubernetes Cluster, Network Namespace, or Application Component. */
@@ -772,7 +861,7 @@ export interface OcsfAnomaly extends OcsfObjectBase {
 /**
  * Describes the analysis of activity patterns and anomalies of target entities to identify potential security threats, performance issues, or other deviations from established baselines. This includes monitoring and analyzing user interactions, API usage, resource utilization, access patterns and other measured indicators.
  */
-export interface OcsfAnomalyAnalysis {
+export interface OcsfAnomalyAnalysis extends OcsfObjectBase {
     /** The analysis targets define the scope of monitored activities, specifying what entities, systems or processes are analyzed for activity patterns. */
     analysis_targets: OcsfAnalysisTarget[],
     /** List of detected activities that significantly deviate from the established baselines. This can include unusual access patterns, unexpected user-agents, abnormal API usage, suspicious traffic spikes, unauthorized access attempts, and other activities that may indicate potential security threats or system issues. */
@@ -807,18 +896,36 @@ export interface OcsfApi extends OcsfObjectBase {
  * An Application describes the details for an inventoried application as reported by an Application Security tool or other Developer-centric tooling. Applications can be defined as Kubernetes resources, Containerized resources, or application hosting-specific cloud sources such as AWS Elastic BeanStalk, AWS Lightsail, or Azure Logic Apps.
  */
 export interface OcsfApplication extends OcsfObjectBase {
-    /** The criticality of the application as defined by the event source. */
+    /** The time when the application was known to have been created. */
+    created_time?: number,
+    /** The time when the application was known to have been created. */
+    created_time_dt?: string,
+    /** Criticality or relative importance of a resource/object in question, normalized to the caption of <code>criticality_id</code>. In the case of Other, the value is defined by the event source. */
     criticality?: string,
+    /** Criticality or relative importance of a resource/object in question. */
+    criticality_id?: number,
     /** Additional data describing the application. */
     data?: string,
     /** A description or commentary for an application, usually retrieved from an upstream system. */
     desc?: string,
+    /** The initial discovery time of the application. */
+    first_seen_time?: number,
+    /** The initial discovery time of the application. */
+    first_seen_time_dt?: string,
     /** The name of the related application or associated resource group. */
     group?: OcsfGroup,
     /** The fully qualified name of the application. */
     hostname?: string,
     /** The list of labels associated to the application. */
     labels?: string[],
+    /** The most recent discovery time of the application. */
+    last_seen_time?: number,
+    /** The most recent discovery time of the application. */
+    last_seen_time_dt?: string,
+    /** The time when the application was last known to have been modified. */
+    modified_time?: number,
+    /** The time when the application was last known to have been modified. */
+    modified_time_dt?: string,
     /** The name of the application. */
     name?: string,
     /** The identity of the service or user account that owns the application. */
@@ -837,6 +944,8 @@ export interface OcsfApplication extends OcsfObjectBase {
     risk_score?: number,
     /** The Software Bill of Materials (SBOM) associated with the application */
     sbom?: OcsfSbom,
+    /** The URL to the application's record or detail page within the reporting event source (e.g., a link to the application in the security tool's UI). */
+    src_url?: string,
     /** The list of tags; <code>{key:value}</code> pairs associated to the application. */
     tags?: OcsfKeyValueObject[],
     /** The type of application as defined by the event source, e.g., <code>GitHub</code>, <code>Azure Logic App</code>, or <code>Amazon Elastic BeanStalk</code>. */
@@ -971,6 +1080,12 @@ export interface OcsfAuthenticationToken extends OcsfToken {
     encryption_details?: OcsfEncryptionDetails,
     /** A bitmask, either in hexadecimal or decimal form, which encodes various attributes or permissions associated with a Kerberos ticket. These flags delineate specific characteristics of the ticket, such as its renewability or forwardability. */
     kerberos_flags?: string,
+    /** The method the client used to pre-authenticate to the authentication service before a ticket was issued, normalized to the caption of the <code>preauth_type_id</code> value. In the case of 'Other', it is defined by the event source. */
+    preauth_type?: string,
+    /** The normalized identifier of the method the client used to pre-authenticate to the authentication service before a ticket was issued. For Kerberos, this is the pre-authentication data (PA-DATA) type of the initial authentication request. */
+    preauth_type_id?: number,
+    /** The encryption details of the session key that is issued with the authentication token. For a Kerberos ticket, this is the encryption type of the ticket session key, which can differ from the encryption type of the ticket itself in <code>encryption_details</code>. */
+    session_key_encryption_details?: OcsfEncryptionDetails,
 }
 
 
@@ -1235,6 +1350,8 @@ export interface OcsfContainer extends OcsfObjectBase {
     hash?: OcsfFingerprint,
     /** The container image used as a template to run the container. */
     image?: OcsfImage,
+    /** Indicates that the container runs in privileged mode. A privileged container gets all kernel capabilities and access to the host devices, and the runtime does not apply its default system call filter, AppArmor or SELinux confinement, so it is not isolated from the host in a meaningful way. */
+    is_privileged?: boolean,
     /** The list of labels associated to the container. */
     labels?: string[],
     /** The container name. */
@@ -1542,14 +1659,22 @@ export interface OcsfDceRpc extends OcsfObjectBase {
  * A durable authorization context that a principal issues to a delegate (e.g., an application, automated process, service account, or AI agent), representing delegated authority to act on the principal's behalf. Persists independently of any single trace, session, or workflow instance, so the same delegation can be referenced across many events. The principal and delegate themselves are identified by the other objects on the event carrying this delegation, such as <code>actor.user</code> or <code>actor.iam_role</code> for the principal and <code>ai_operation.ai_agent</code> for an AI delegate. The <code>delegation</code> object itself only carries the durable identifiers used to correlate across those events. Delegations reference a parent via <code>parent_uid</code>, forming a directed acyclic graph (DAG) of re-delegations that supports lineage queries across the chain of authority. This authority graph is distinct from any agent instantiation or orchestration hierarchy, which may or may not coincide with it.
  */
 export interface OcsfDelegation extends OcsfObjectBase {
+    /** The service or resource this delegation may be exercised against - the relying party that should accept it, and that should reject it if presented anywhere else. When the delegation is carried by an issued token, this is the audience the token names, typically a URI or service identifier for the relying party. The issuer populates it at delegation time from the grant it minted, so an issuer that scopes a delegation to a particular relying party already holds the value; issuers that mint unscoped delegations omit it, which is why the attribute is optional. Note this is the party the authority is <em>exercised on</em>, not the party that later reads or audits the record - a delegation restricted to one payments API keeps that restriction on record regardless of who consumes the event afterwards. */
+    audience?: string,
     /** The time when the delegation was issued by the issuing authority. */
     created_time?: number,
     /** The time when the delegation was issued by the issuing authority. */
     created_time_dt?: string,
+    /** The time when this delegation's granted authority expires. After this time the delegation no longer conveys authority, independent of any revocation. */
+    expiration_time?: number,
+    /** The time when this delegation's granted authority expires. After this time the delegation no longer conveys authority, independent of any revocation. */
+    expiration_time_dt?: string,
     /** The unique identifier of the trusted issuing authority (e.g., an OAuth authorization server, cloud STS, IAM broker, orchestration gateway, or SDK wrapper) that generated this delegation. Enables verification that delegation IDs were issued by an authorized component rather than self-asserted by the delegate. */
     issuer_uid?: string,
     /** The delegation identifier of the parent delegation, if this delegation was created by re-delegating authority to another party (e.g., a downstream service or automated process). This creates a parent-child relationship that enables tracking the complete chain of delegation ancestry. Does not indicate that the delegate was instantiated or spawned by the parent's delegate; that relationship, if any, is tracked separately. */
     parent_uid?: string,
+    /** The authorization scopes granted at this delegation node, bounding what the delegate is authorized to do on the principal's behalf (e.g., OAuth scope labels). Comparing a delegation's scopes with its parent's scopes reveals scope attenuation across the chain. */
+    scopes?: string[],
     /** Unique identifier for this delegation context. Must be stable across the lifetime of the delegation and generated by a trusted issuing authority (e.g., an OAuth authorization server, cloud STS, IAM broker, or orchestration gateway) rather than self-asserted by the delegate. All events executed under this delegation share this identifier. */
     uid: string,
 }
@@ -1768,6 +1893,8 @@ export interface OcsfDigitalSignature extends OcsfObjectBase {
     state?: string,
     /** The normalized identifier of the signature state. */
     state_id?: number,
+    /** The signature bytes, encoded using standard Base64 (RFC 4648, Section 4, with padding): the raw signature output of the algorithm in <code>algorithm_id</code>, not a container or envelope format such as a CMS/PKCS#7 structure or a complete JWS. A verifier decodes this value, reproduces the signing input per <code>serialization_id</code>, and checks the result using <code>algorithm_id</code> and the key in <code>certificate</code>. Present only when the event producer holds the raw signature bytes; omit when only descriptive metadata (algorithm, state, certificate) is available. */
+    value?: string,
 }
 
 
@@ -1868,6 +1995,27 @@ export interface OcsfDnsSection extends OcsfObjectBase {
 
 
 /**
+ * The DNS SOA (Start of Authority) object represents the RDATA of a Start of Authority resource record. It carries the authoritative parameters of a DNS zone, including the serial number used to coordinate zone transfers between primary and secondary name servers.
+ */
+export interface OcsfDnsSoa extends OcsfObjectBase {
+    /** The DNS SOA EXPIRE field: the time interval after which a secondary name server that has been unable to refresh the zone stops answering authoritatively for it. Populate <code>duration_secs</code>, as the wire value is always a count of seconds. */
+    expire_interval?: OcsfTimespan,
+    /** The DNS SOA MINIMUM field: the time interval that defines the TTL for negative caching of records from this zone. Populate <code>duration_secs</code>, as the wire value is always a count of seconds. */
+    minimum_ttl?: OcsfTimespan,
+    /** The DNS SOA MNAME field: the fully qualified domain name of the primary name server that is the original source of data for the zone. For example: <code>ns1.example.com</code>. */
+    primary_server?: string,
+    /** The DNS SOA REFRESH field: the time interval before a secondary name server should query the primary to check for zone updates. Populate <code>duration_secs</code>, as the wire value is always a count of seconds. */
+    refresh_interval?: OcsfTimespan,
+    /** The DNS SOA RNAME field: the email address of the party responsible for the zone, encoded as a domain name (the first label is the local part of the address). For example: <code>hostmaster.example.com</code> represents <code>hostmaster@example.com</code>. */
+    responsible_party?: string,
+    /** The DNS SOA RETRY field: the time interval before a secondary name server should retry a failed zone refresh. Populate <code>duration_secs</code>, as the wire value is always a count of seconds. */
+    retry_interval?: OcsfTimespan,
+    /** The DNS SOA SERIAL field: the unsigned 32-bit version number of the zone, incremented when the zone contents change. Secondary name servers compare this value to decide whether a zone transfer is needed. */
+    sequence_number?: number,
+}
+
+
+/**
  * The contact information related to a domain registration, e.g., registrant, administrator, abuse, billing, or technical contact.
  */
 export interface OcsfDomainContact extends OcsfObjectBase {
@@ -1913,6 +2061,8 @@ export interface OcsfEdge extends OcsfEntity {
     data?: string,
     /** Indicates whether the edge is (<code>true</code>) or undirected (<code>false</code>). */
     is_directed?: boolean,
+    /** The list of labels attached to this edge. Labels can be used to categorize, filter, and group edges within a graph. */
+    labels?: string[],
     /** The type of relationship between nodes (e.g. is-attached-to , depends-on, etc). */
     relation?: string,
     /** The unique identifier of the node where the edge originates. */
@@ -2224,6 +2374,8 @@ export interface OcsfFile extends OcsfEntity, OcsfDataClassificationProfile {
     is_deleted?: boolean,
     /** Indicates if the file is encrypted. */
     is_encrypted?: boolean,
+    /** Indicates that the file or directory is hidden from ordinary directory listings and default user interfaces. The value is <code>true</code> when the hidden file attribute is set (on a Windows endpoint), when the file is a dot file (on a Unix-like OS), or when the user hidden file flag is set. */
+    is_hidden?: boolean,
     /** Indicates if the file is publicly accessible. For example in an object's public access in AWS S3 */
     is_public?: boolean,
     /** Indicates that the file cannot be modified. */
@@ -2248,6 +2400,8 @@ export interface OcsfFile extends OcsfEntity, OcsfDataClassificationProfile {
     product?: OcsfProduct,
     /** The object security descriptor. */
     security_descriptor?: string,
+    /** The Shannon entropy of the full file content, measured in bits per byte over the distribution of byte values, ranging from <code>0.0</code> to <code>8.0</code>. Values close to <code>8.0</code> indicate content that is compressed, encrypted, or packed, while plain text and uncompressed data typically score lower. */
+    shannon_entropy?: number,
     /** The digital signature of the file. */
     signature?: OcsfDigitalSignature,
     /** A collection of <code>Digital Signature</code> objects. */
@@ -2319,7 +2473,7 @@ export interface OcsfFinding extends OcsfObjectBase {
 
 
 /**
- * The Finding Information object describes metadata related to a security finding generated by a security tool or system.
+ * The Finding Information object describes metadata for a security finding generated by a security tool, analytic, or system. The <code>analytic</code> identifies the rule, detection logic, model, or algorithm used to produce the finding. The <code>related_events</code> contain metadata about events, activities, or other findings associated with this finding, including inputs that contributed to the analytic result or results identified through <code>query_info</code>.
  */
 export interface OcsfFindingInfo extends OcsfObjectBase {
     /** The analytic technique used to analyze and derive insights from the data or information that led to the finding or conclusion. */
@@ -2354,12 +2508,18 @@ export interface OcsfFindingInfo extends OcsfObjectBase {
     product?: OcsfProduct,
     /** The unique identifier of the product that reported the finding. */
     product_uid?: string,
+    /** Query information for related_events. Populate <code>query_info.query_string</code> with the search criteria used to identify events, activities, or observables related to the finding.<p><b>Note:</b>The query does not need to be limited to events that directly contributed to the finding's <code>analytic</code> result. It may also describe a broader relevant result set, such as related observables, follow-up activity, or other events that can be investigated or tracked after the finding is created. */
+    query_info?: OcsfQueryInfo,
     /** Other analytics related to this finding. */
     related_analytics?: OcsfAnalytic[],
     /** Describes events and/or other findings related to the finding as identified by the security product. Note that these events may or may not be in OCSF. */
     related_events?: OcsfRelatedEvent[],
     /** Number of related events or findings. */
     related_events_count?: number,
+    /** The time when the finding was resolved. Populate when the finding's <code>status_id</code> is 4 (Resolved). */
+    resolved_time?: number,
+    /** The time when the finding was resolved. Populate when the finding's <code>status_id</code> is 4 (Resolved). */
+    resolved_time_dt?: string,
     /** The URL pointing to the source of the finding. */
     src_url?: string,
     /** The list of tags; <code>{key:value}</code> pairs associated with the finding. */
@@ -2414,7 +2574,7 @@ export interface OcsfRule extends OcsfEntity {
 
 
 /**
- * The Firewall Rule object represents a specific rule within a firewall policy or event. It contains information about a rule's configuration, properties, and associated actions that define how network traffic is handled by the firewall.
+ * The Security Control Rule object describes a rule used by a security control to observe activity, detect threats or policy violations, or enforce security policy. It includes the rule's identity, configuration, and match context. Examples of security controls include firewalls, intrusion detection and prevention systems, network proxies, and endpoint protection systems.
  */
 export interface OcsfFirewallRule extends OcsfRule {
     /** The rule trigger condition for the rule. For example: SQL_INJECTION. */
@@ -2429,6 +2589,21 @@ export interface OcsfFirewallRule extends OcsfRule {
     rate_limit?: number,
     /** The sensitivity of the firewall rule in the matched event. For example: HIGH. */
     sensitivity?: string,
+}
+
+
+/**
+ * The Security Control Rule Evaluation object describes a reported evaluation of a security control rule, including its properties, match context, and action and disposition. The action and disposition apply to this evaluation and do not imply the event-level outcome.
+ */
+export interface OcsfFirewallRuleEvaluation extends OcsfFirewallRule {
+    /** The normalized caption of <code>action_id</code>. When <code>action_id</code> is <code>99</code> (Other), this attribute contains the source-specific action. */
+    action?: string,
+    /** The normalized action reported for this security control rule evaluation. An unknown action may still correspond to a known disposition. Refer to <code>disposition_id</code> for the outcome of this evaluation. */
+    action_id?: number,
+    /** The normalized caption of <code>disposition_id</code>. When <code>disposition_id</code> is <code>99</code> (Other), this attribute contains the source-specific disposition. */
+    disposition?: string,
+    /** The normalized outcome reported for this security control rule evaluation. This disposition does not imply the event-level disposition. */
+    disposition_id?: number,
 }
 
 
@@ -2726,6 +2901,10 @@ export interface OcsfJa4Fingerprint extends OcsfObjectBase {
  * The Job object provides information about a scheduled job or task, including its name, command line, and state. It encompasses attributes that describe the properties and status of the scheduled job.
  */
 export interface OcsfJob extends OcsfObjectBase {
+    /** The number of bytes the job read or examined while performing its work. */
+    bytes_processed?: number,
+    /** The number of bytes the job committed to the destination, after any compression or deduplication was applied. */
+    bytes_written?: number,
     /** The job command line. */
     cmd_line?: string,
     /** The time when the job was created. */
@@ -2750,10 +2929,22 @@ export interface OcsfJob extends OcsfObjectBase {
     next_run_time?: number,
     /** The time when the job will next be run. */
     next_run_time_dt?: string,
+    /** The units of work the job has completed so far, counted in <code>progress_unit</code>. */
+    progress_current?: number,
+    /** The total units of work the job is expected to perform, counted in <code>progress_unit</code>. */
+    progress_total?: number,
+    /** The unit that the job's <code>progress_current</code> and <code>progress_total</code> are counted in, normalized to the caption of the <code>progress_unit_id</code> value. In the case of 'Other', it is defined by the event source. */
+    progress_unit?: string,
+    /** The normalized identifier of the unit that the job's <code>progress_current</code> and <code>progress_total</code> are counted in. */
+    progress_unit_id?: number,
+    /** The name of the queue that the job was dispatched to. */
+    queue_name?: string,
     /** The run state of the job. */
     run_state?: string,
     /** The run state ID of the job. */
     run_state_id?: number,
+    /** The rate at which the job processed data, in bytes per second. */
+    throughput?: number,
     /** The job type, normalized to the caption of the <code>type_id</code> value. In the case of 'Other', it is defined by the event source. */
     type?: string,
     /** The job type, i.e. the mechanism that executes the job. */
@@ -3010,7 +3201,7 @@ export interface OcsfLoadBalancer extends OcsfEntity {
 /**
  * The Geo Location object describes a geographical location, usually associated with an IP address.
  */
-export interface OcsfLocation extends OcsfObjectBase {
+export interface OcsfLocation extends OcsfObjectBase, OcsfPhysicalSiteProfile {
     /** Expressed as either height above takeoff location or height above ground level (AGL) for a UAS current location. This value is provided in meters and must have a minimum resolution of 1 m. Special Values: <code>Invalid</code>, <code>No Value</code>, or <code>Unknown: -1000 m</code>. */
     aerial_height?: string,
     /** The name of the city. */
@@ -3060,6 +3251,10 @@ export interface OcsfLogger extends OcsfEntity {
     event_uid?: string,
     /** Indicates whether the OCSF event data has been truncated due to size limitations. When <code>true</code>, some event data may have been omitted to fit within system constraints. */
     is_truncated?: boolean,
+    /** The syslog facility, normalized to the caption of the <code>log_facility_id</code> value. In the case of 'Other', it is defined by the event source. */
+    log_facility?: string,
+    /** The facility of the source syslog message, identifying the originating subsystem that generated it. The facility is independent of severity and is not recoverable from <code>severity_id</code>. A relay may rewrite or regenerate a message, so this reflects the source (original) facility rather than a value guaranteed to be stable across hops, and it should be populated only when the source is syslog or an equivalent facility mapping is unambiguous. There is no <code>Unknown</code> value: <code>0</code> is the kernel (<code>kern</code>) facility, so an absent or malformed PRI must not be mapped to <code>0</code>; use <code>99</code> (Other) for a known nonstandard or source-defined facility. */
+    log_facility_id?: number,
     /** The format of data in the log. For example JSON, syslog or CSV. */
     log_format?: string,
     /** The level at which an event was logged. This can be log provider specific. For example the audit level. */
@@ -3070,12 +3265,16 @@ export interface OcsfLogger extends OcsfEntity {
     log_provider?: string,
     /** The event log schema version of the original event. For example the syslog version or the Cisco Log Schema version */
     log_version?: string,
-    /** The time when this logger received and logged the event. For the last logger in the pipeline, this value should match <code>metadata.logged_time</code>. */
+    /** The time when this logger received and logged the event (assuming no internal processing delay). If processing occurred, provide a distinct <code>received_time</code> value. For the final logger in the pipeline, this should match <code>metadata.logged_time</code>. */
     logged_time?: number,
-    /** The time when this logger received and logged the event. For the last logger in the pipeline, this value should match <code>metadata.logged_time</code>. */
+    /** The time when this logger received and logged the event (assuming no internal processing delay). If processing occurred, provide a distinct <code>received_time</code> value. For the final logger in the pipeline, this should match <code>metadata.logged_time</code>. */
     logged_time_dt?: string,
     /** The product logging the event.  This may be the event source product, a management server product, a scanning product, a SIEM, etc. */
     product?: OcsfProduct,
+    /** The time when this logger first received the event. This matches <code>logged_time</code> if received and logged simultaneously. If the logger uses a multi-stage processing pipeline, this records the time the event entered the first stage. */
+    received_time?: number,
+    /** The time when this logger first received the event. This matches <code>logged_time</code> if received and logged simultaneously. If the logger uses a multi-stage processing pipeline, this records the time the event entered the first stage. */
+    received_time_dt?: string,
     /** The time when the event was transmitted from the logging device to it's next destination. */
     transmit_time?: number,
     /** The time when the event was transmitted from the logging device to it's next destination. */
@@ -3233,6 +3432,10 @@ export interface OcsfMetadata extends OcsfObjectBase, OcsfDataClassificationProf
     is_truncated?: boolean,
     /** The list of labels attached to the event. For example: <code>["sample", "dev"]</code> */
     labels?: string[],
+    /** The syslog facility, normalized to the caption of the <code>log_facility_id</code> value. In the case of 'Other', it is defined by the event source. */
+    log_facility?: string,
+    /** The facility of the source syslog message, identifying the originating subsystem that generated it. The facility is independent of severity and is not recoverable from <code>severity_id</code>. A relay may rewrite or regenerate a message, so this reflects the source (original) facility rather than a value guaranteed to be stable across hops, and it should be populated only when the source is syslog or an equivalent facility mapping is unambiguous. There is no <code>Unknown</code> value: <code>0</code> is the kernel (<code>kern</code>) facility, so an absent or malformed PRI must not be mapped to <code>0</code>; use <code>99</code> (Other) for a known nonstandard or source-defined facility. */
+    log_facility_id?: number,
     /** The format of data in the log where the data originated. For example CSV, XML, Windows Multiline, JSON, syslog or Cisco Log Schema. */
     log_format?: string,
     /** The level at which an event was logged. This can be log provider specific. For example the audit level. */
@@ -3267,6 +3470,10 @@ export interface OcsfMetadata extends OcsfObjectBase, OcsfDataClassificationProf
     product: OcsfProduct,
     /** The list of profiles used to create the event.  Profiles should be referenced by their <code>name</code> attribute for core profiles, or <code>extension/name</code> for profiles from extensions. */
     profiles?: string[],
+    /** The time when the event was first received in the event pipeline, i.e. by the first logger. In a single-hop pipeline where the event is received and logged simultaneously, this matches logged_time. If loggers is populated, this value should match loggers[0].received_time, or loggers[0].logged_time when the first logger does not record a separate received_time; per-hop received times are recorded in loggers[].received_time. */
+    received_time?: number,
+    /** The time when the event was first received in the event pipeline, i.e. by the first logger. In a single-hop pipeline where the event is received and logged simultaneously, this matches logged_time. If loggers is populated, this value should match loggers[0].received_time, or loggers[0].logged_time when the first logger does not record a separate received_time; per-hop received times are recorded in loggers[].received_time. */
+    received_time_dt?: string,
     /** The entity from which the event or finding was first reported. */
     reporter?: OcsfReporter,
     /** Sequence number of the event. The sequence number is a value available in some events, to make the exact ordering of events unambiguous, regardless of the event time precision. */
@@ -3277,7 +3484,7 @@ export interface OcsfMetadata extends OcsfObjectBase, OcsfDataClassificationProf
     tags?: OcsfKeyValueObject[],
     /** The unique tenant identifier. */
     tenant_uid?: string,
-    /** The amount of time an event spent in a queue awaiting processing. In this case, the value is the difference between <code>processed_time</code> and <code>logged_time</code>. This duration is inclusive of all queues between the originator of the event and the intended long-term storage destination of the event. */
+    /** The amount of time an event spent in a queue awaiting processing. In this case, the value is <code>logged_time</code> minus <code>processed_time</code>. This duration is inclusive of all queues between the originator of the event and the intended long-term storage destination of the event. */
     total_queued_duration?: OcsfTimespan,
     /** An array of transformation info that describes the mappings or transforms applied to the data. */
     transformation_info_list?: OcsfTransformationInfo[],
@@ -3342,7 +3549,7 @@ export interface OcsfModule extends OcsfObjectBase {
 
 
 /**
- * The Network Connection Information object describes characteristics of an OSI Transport Layer communication, including TCP and UDP.
+ * The Network Connection Information object describes characteristics of a network communication at the OSI Network Layer, such as ICMP and ICMPv6, or the OSI Transport Layer, such as TCP and UDP. Despite its name, the object is not limited to connection-oriented protocols: it also describes connectionless exchanges such as UDP and ICMP.
  */
 export interface OcsfNetworkConnectionInfo extends OcsfObjectBase {
     /** The boundary of the connection, normalized to the caption of 'boundary_id'. In the case of 'Other', it is defined by the event source. <p> For cloud connections, this translates to the traffic-boundary(same VPC, through IGW, etc.). For traditional networks, this is described as Local, Internal, or External.</p> */
@@ -3357,6 +3564,12 @@ export interface OcsfNetworkConnectionInfo extends OcsfObjectBase {
     direction_id: number,
     /** The Connection Flag History summarizes events in a network connection. For example flags <code> ShAD </code> representing SYN, SYN/ACK, ACK and Data exchange. */
     flag_history?: string,
+    /** The control message code, which qualifies <code>icmp_type</code>. Applies to both ICMP and ICMPv6 and, like <code>icmp_type</code>, is interpreted against the Internet Assigned Numbers Authority (IANA) registry for the protocol in use (IP protocol number <code>1</code> for ICMP, <code>58</code> for ICMPv6). */
+    icmp_code?: number,
+    /** The control message type. Applies to both ICMP and ICMPv6, which the Internet Assigned Numbers Authority (IANA) numbers in separate registries, so the same value can identify different messages: interpret it against the registry for the protocol in use (IP protocol number <code>1</code> for ICMP, <code>58</code> for ICMPv6). For example: <code>8</code> for an ICMP Echo Request, or <code>128</code> for an ICMPv6 Echo Request. */
+    icmp_type?: number,
+    /** The identifier carried in an ICMP query message or an ICMPv6 informational message, such as an Echo Request or a Timestamp message, and repeated in the matching reply, used to correlate the request with its reply. */
+    icmp_uid?: number,
     /** The IP protocol name in lowercase, as defined by the Internet Assigned Numbers Authority (IANA). For example: <code>tcp</code> or <code>udp</code>. */
     protocol_name?: string,
     /** The IP protocol number, as defined by the Internet Assigned Numbers Authority (IANA). For example: <code>6</code> for TCP and <code>17</code> for UDP. */
@@ -3398,6 +3611,8 @@ export interface OcsfNetworkEndpoint extends OcsfEndpoint {
     proxy_endpoint?: OcsfNetworkProxy,
     /** The service name in service-to-service connections. For example, AWS VPC logs the pkt-src-aws-service and pkt-dst-aws-service fields identify the connection is coming from or going to an AWS service. */
     svc_name?: string,
+    /** The wireless network that this endpoint is associated with, or that this endpoint advertises when it is an access point. */
+    wifi?: OcsfWifi,
 }
 
 
@@ -3421,6 +3636,8 @@ export interface OcsfNetworkInterface extends OcsfEntity {
     type?: string,
     /** The network interface type identifier. */
     type_id?: number,
+    /** The wireless network that this interface is associated with, or that it advertises when the device is an access point. */
+    wifi?: OcsfWifi,
 }
 
 
@@ -3435,13 +3652,13 @@ export interface OcsfNetworkProxy extends OcsfNetworkEndpoint {
  * The Network Traffic object describes characteristics of network traffic over a time period. The metrics represent network data transferred between source and destination during an observation window.
  */
 export interface OcsfNetworkTraffic extends OcsfObjectBase {
-    /** The total number of bytes transferred in both directions (sum of bytes_in and bytes_out). */
+    /** The total number of bytes transferred in both directions (sum of <code>bytes_in</code> and <code>bytes_out</code>). Counts bytes in Layer 3 (Network Layer) packets, including IP header and payload. */
     bytes?: number,
-    /** The number of bytes sent from the destination to the source (inbound direction). */
+    /** The number of bytes sent from the destination to the source. Counts bytes in Layer 3 (Network Layer) packets, including IP header and payload. */
     bytes_in?: number,
-    /** The number of bytes that were missed during observation, typically due to packet loss or sampling limitations. */
+    /** The number of bytes that were missed during observation, typically due to packet loss or sampling limitations. Counts bytes in Layer 3 (Network Layer) packets, including IP header and payload. */
     bytes_missed?: number,
-    /** The number of bytes sent from the source to the destination (outbound direction). */
+    /** The number of bytes sent from the source to the destination. Counts bytes in Layer 3 (Network Layer) packets, including IP header and payload. */
     bytes_out?: number,
     /** The total number of chunks transferred in both directions (sum of chunks_in and chunks_out). */
     chunks?: number,
@@ -3449,6 +3666,12 @@ export interface OcsfNetworkTraffic extends OcsfObjectBase {
     chunks_in?: number,
     /** The number of chunks sent from the source to the destination (outbound direction). */
     chunks_out?: number,
+    /** The total number of data bytes transferred in both directions (sum of <code>data_bytes_in</code> and <code>data_bytes_out</code>). Counts the data carried by the Layer 4 (Transport Layer) protocol, excluding the IP header and the transport header (such as TCP, UDP, etc.). Not applicable to protocols carried directly over IP without a transport header, such as ICMP, ICMPv6, IGMP, GRE, ESP and OSPF: leave it unset for those flows, whose bytes are counted by <code>bytes</code>, <code>bytes_in</code> and <code>bytes_out</code>. */
+    data_bytes?: number,
+    /** The number of data bytes sent from the destination to the source. Counts the data carried by the Layer 4 (Transport Layer) protocol, excluding the IP header and the transport header (such as TCP, UDP, etc.). Not applicable to protocols carried directly over IP without a transport header, such as ICMP, ICMPv6, IGMP, GRE, ESP and OSPF: leave it unset for those flows, whose bytes are counted by <code>bytes</code>, <code>bytes_in</code> and <code>bytes_out</code>. */
+    data_bytes_in?: number,
+    /** The number of data bytes sent from the source to the destination. Counts the data carried by the Layer 4 (Transport Layer) protocol, excluding the IP header and the transport header (such as TCP, UDP, etc.). Not applicable to protocols carried directly over IP without a transport header, such as ICMP, ICMPv6, IGMP, GRE, ESP and OSPF: leave it unset for those flows, whose bytes are counted by <code>bytes</code>, <code>bytes_in</code> and <code>bytes_out</code>. */
+    data_bytes_out?: number,
     /** The end time of the observation or reporting period. */
     end_time?: number,
     /** The end time of the observation or reporting period. */
@@ -3476,6 +3699,8 @@ export interface OcsfNode extends OcsfObjectBase {
     data?: string,
     /** A human-readable description of the node's purpose or meaning in the graph. */
     desc?: string,
+    /** The list of labels attached to this node. Labels can be used to categorize, filter, and group nodes within a graph. */
+    labels?: string[],
     /** A human-readable name or label for the node. Should be descriptive and unique within the graph context. */
     name?: string,
     /** Categorizes the node into a specific class or type. Useful for grouping and filtering nodes. */
@@ -3522,7 +3747,7 @@ export interface OcsfObservable extends OcsfObjectBase {
     type?: string,
     /** The observable value type identifier. */
     type_id: number,
-    /** The OCSF event type UID (<code>type_uid</code>) of the source event that this observable was extracted from. This field enables filtering and categorizing observables by their originating event type. For example: <code>300101</code> for Network Activity (class_uid 3001) with activity_id 1. */
+    /** The OCSF event type UID (<code>type_uid</code>) of the source event that this observable was extracted from. This field enables filtering and categorizing observables by their originating event type. For example: <code>400101</code> for Network Activity (class_uid 4001) with activity_id 1. */
     type_uid?: number,
     /** The value associated with the observable attribute. The meaning of the value depends on the observable type.<br/>If the <code>name</code> refers to a scalar attribute, then the <code>value</code> is the value of the attribute.<br/>If the <code>name</code> refers to an object attribute, then the <code>value</code> is not populated. */
     value?: string,
@@ -3805,6 +4030,19 @@ export interface OcsfPermissionAnalysisResult extends OcsfObjectBase {
 
 
 /**
+ * The Physical Site object describes a physical site, such as a campus, facility, or property, as defined by the reporting organization, and the location within it where the activity occurred: the building, the floor, and the site zone.
+ */
+export interface OcsfPhysicalSite extends OcsfEntity {
+    /** The building within the physical site. */
+    building?: string,
+    /** The floor or level within the building. */
+    floor?: string,
+    /** The site zone within the physical site where the activity occurred. */
+    site_zone?: OcsfSiteZone,
+}
+
+
+/**
  * The Policy object describes the policies that are applicable. <p>Policy attributes provide traceability to the operational state of the security product at the time that the event was captured, facilitating forensics, troubleshooting, and policy tuning/adjustments.</p>
  */
 export interface OcsfPolicy extends OcsfEntity {
@@ -3906,6 +4144,8 @@ export interface OcsfProcess extends OcsfProcessEntity, OcsfContainerProfile, Oc
     ai_agent?: OcsfAiAgent,
     /** An array of Process Entities describing the extended parentage of this process object. Direct parent information should be expressed through the <code>parent_process</code> attribute. The first array element is the direct parent of this process object. Subsequent list elements go up the process parentage hierarchy. That is, the array is sorted from newest to oldest process. It is recommended to only populate this field for the top-level process object. */
     ancestry?: OcsfProcessEntity[],
+    /** The call stack of the thread identified by <code>ptid</code>, captured at the time of the activity, as an ordered list of frames starting with the most recent call. Each frame is a return address written as the module path, followed by <code>!</code> and the symbol name when the symbol is known, then <code>+</code> and the offset. Numbers are decimal unless they end with <code>h</code>, which marks them as hexadecimal. For example: <code>C:\Windows\System32\ntdll.dll+9d4c4h</code>, <code>C:\Windows\System32\ntdll.dll!NtOpenProcess+14h</code> or <code>/usr/lib/x86_64-linux-gnu/libc.so.6!malloc+141</code>. A frame that is not backed by a loaded module is written as the address alone, for example <code>00000216A4C10F2Bh</code>. */
+    call_stack?: string[],
     /** Environment variables associated with the process. */
     environment_variables?: OcsfEnvironmentVariable[],
     /** The process file object. */
@@ -3936,6 +4176,10 @@ export interface OcsfProcess extends OcsfProcessEntity, OcsfContainerProfile, Oc
     terminated_time_dt?: string,
     /** The identifier of the thread associated with the event, as returned by the operating system. */
     tid?: number,
+    /** The User Account Control elevation type of the access token that the process runs with, normalized to the caption of the <code>token_elevation_type_id</code> value. In the case of 'Other', it is defined by the event source. */
+    token_elevation_type?: string,
+    /** The normalized identifier of the User Account Control elevation type of the access token that the process runs with. The values match the Windows <code>TOKEN_ELEVATION_TYPE</code> enumeration. */
+    token_elevation_type_id?: number,
     /** The user under which this process is running. */
     user?: OcsfUser,
     /** The working directory of a process. */
@@ -3984,7 +4228,7 @@ export interface OcsfProgrammaticCredential extends OcsfObjectBase {
 /**
  * The specific resulting evidence information that was queried or discovered. When mapping raw telemetry data users should select the appropriate child object that best matches the evidence type as defined by query_type_id.
  */
-export interface OcsfQueryEvidence {
+export interface OcsfQueryEvidence extends OcsfObjectBase {
     /** The network connection information related to a Network Connection query type. */
     connection_info?: OcsfNetworkConnectionInfo,
     /** The file that is the target of the query when query_type_id indicates a File query. */
@@ -4048,7 +4292,7 @@ export interface OcsfQueryInfo extends OcsfEntity {
 
 
 /**
- * The Related Event object describes an event or another finding related to a finding. It may or may not be an OCSF event.
+ * The Related Event object describes an event or another finding related to a finding. It may or may not be an OCSF event. Using this class, a hierarchy of findings can be expressed when intermediate findings are themselves analyzed into a higher level finding. Typically these events or intermediate findings contribute to the parent finding via this finding's <code>analytic</code>. The full event or finding is referenced by the <code>uid</code> attribute, and summarized by other attributes of this object. The <code>observables</code> attribute can carry just the observables of the related event or finding, and the full event can be included in the <code>raw_data</code> attribute.<p><b>Note:</b> If the related event is a finding, <code>finding_info</code> should be populated with its <code>finding_info.uid</code> attribute equal to <code>uid</code>. That finding may also have related events.
  */
 export interface OcsfRelatedEvent extends OcsfObjectBase {
     /** An array of MITRE ATT&CK® objects describing identified tactics, techniques & sub-techniques. The objects are compatible with MITRE ATLAS™ tactics, techniques & sub-techniques. */
@@ -4061,6 +4305,8 @@ export interface OcsfRelatedEvent extends OcsfObjectBase {
     created_time_dt?: string,
     /** A description of the related event/finding. */
     desc?: string,
+    /** Describes the supporting information about a related finding which itself may contain its own related events or findings. */
+    finding_info?: OcsfFindingInfo,
     /** The time when the finding was first observed. e.g. The time when a vulnerability was first observed.<br>It can differ from the <code>created_time</code> timestamp, which reflects the time this finding was created. */
     first_seen_time?: number,
     /** The time when the finding was first observed. e.g. The time when a vulnerability was first observed.<br>It can differ from the <code>created_time</code> timestamp, which reflects the time this finding was created. */
@@ -4081,6 +4327,16 @@ export interface OcsfRelatedEvent extends OcsfObjectBase {
     product?: OcsfProduct,
     /** The unique identifier of the product that reported the related event. */
     product_uid?: string,
+    /** The content of the related event or finding. This is the data pointed to by the <code>uid</code> attribute. Populate when the entire related event is carried with the finding. */
+    raw_data?: string,
+    /** Describes the risk associated with a related finding. */
+    risk_details?: string,
+    /** The risk level, normalized to the caption of the risk_level_id value. */
+    risk_level?: string,
+    /** The normalized risk level id. */
+    risk_level_id?: number,
+    /** The risk score as reported by the event source. */
+    risk_score?: number,
     /** The event/finding severity label, normalized to the caption of the <code>severity_id</code> value. When <code>severity_id</code> is <code>99</code> (Other), this attribute <b>must</b> contain the source-specific severity label. For all other values, this should match the caption defined for that <code>severity_id</code> enum value (e.g., <code>"High"</code> for <code>severity_id: 4</code>). */
     severity?: string,
     /** <p>The normalized identifier of the event/finding severity.</p>The normalized severity is a measurement the effort and expense required to manage and resolve an event or incident. Smaller numerical values represent lower impact events, and larger numerical values represent higher impact events. */
@@ -4093,8 +4349,10 @@ export interface OcsfRelatedEvent extends OcsfObjectBase {
     title?: string,
     /** The list of key traits or characteristics extracted from the related event/finding that influenced or contributed to the overall finding's outcome. */
     traits?: OcsfTrait[],
-    /** <p>The type of the related event/finding.</p>Populate if the related event/finding is <code>NOT</code> in OCSF. If it is in OCSF, then utilize <code>type_name, type_uid</code> instead. */
+    /** <p>The type of the related event/finding.</p>Populate if the related event/finding is <code>NOT</code> in OCSF and <code>type_id</code> is 99 (Other). If it is in OCSF, then utilize <code>type_name, type_uid</code> for a type-specific value. */
     type?: string,
+    /** The normalized identifier of the related event type. */
+    type_id?: number,
     /** The type of the related OCSF event, as defined by <code>type_uid</code>.<p>For example: <code>Process Activity: Launch.</code></p>Populate if the related event/finding is in OCSF. */
     type_name?: string,
     /** The unique identifier of the related OCSF event type. <p>For example: <code>100701.</code></p>Populate if the related event/finding is in OCSF. */
@@ -4441,6 +4699,8 @@ export interface OcsfSession extends OcsfObjectBase {
     expiration_time?: number,
     /** The session expiration time. */
     expiration_time_dt?: string,
+    /** Indicates whether the session runs with elevated privileges, for example a logon session that holds full administrative rights instead of a filtered set of rights. */
+    is_elevated?: boolean,
     /** Indicates whether Multi Factor Authentication was used during authentication. */
     is_mfa?: boolean,
     /** The indication of whether the session is remote. */
@@ -4457,6 +4717,19 @@ export interface OcsfSession extends OcsfObjectBase {
     uid_alt?: string,
     /** The universally unique identifier of the session. */
     uuid?: string,
+}
+
+
+/**
+ * The Site Zone object describes a site zone: a defined area within a physical site that shares a common security posture, such as a perimeter, a public lobby, or a restricted area. It is distinct from the <code>zone</code> attribute, which describes a network zone.
+ */
+export interface OcsfSiteZone extends OcsfEntity {
+    /** Indicates whether the intrusion detection or alarm system protecting the site zone was armed (active) at the time of the event. <code>false</code> means it was disarmed. */
+    is_armed?: boolean,
+    /** The site zone type, normalized to the caption of the <code>type_id</code> value. In the case of 'Other', it is defined by the event source. */
+    type?: string,
+    /** The normalized classification of the site zone by security posture. These are generic tiers by security posture. Regime-specific tiers map onto them rather than extending the list: for example, a controlled, limited, or protected area maps to Restricted, and an exclusion, vital, or material access area maps to Critical. Carry the native tier name in <code>type</code>. */
+    type_id?: number,
 }
 
 
@@ -4562,7 +4835,7 @@ export interface OcsfSso extends OcsfObjectBase {
 /**
  * The startup item object describes an application component that has associated startup criteria and configurations.
  */
-export interface OcsfStartupItem {
+export interface OcsfStartupItem extends OcsfObjectBase {
     /** The startup item kernel driver resource. */
     driver?: OcsfKernelDriver,
     /** The startup item job resource. */
@@ -4792,6 +5065,8 @@ export interface OcsfTrace extends OcsfObjectBase {
 export interface OcsfTrait extends OcsfEntity {
     /** The high-level grouping or classification this trait belongs to. */
     category?: string,
+    /** A human-readable explanation of the trait, such as what characteristic it represents and how it was observed. */
+    desc?: string,
     /** The type of the trait. For example, this can be used to indicate if the trait acts as a contributing factor (increases risk/severity) or a mitigating factor (decreases risk/severity), in the context of the related finding. */
     type?: string,
     /** The values of the trait. */
@@ -5088,6 +5363,47 @@ export interface OcsfWhois extends OcsfObjectBase {
 
 
 /**
+ * The Wireless Network object describes an IEEE 802.11 wireless link: the identity of the network, the radio parameters it operates on, and the security negotiated for it.
+ */
+export interface OcsfWifi extends OcsfObjectBase {
+    /** The access point classification, normalized to the caption of the <code>access_point_status_id</code> value. In the case of 'Other', it is defined by the event source. */
+    access_point_status?: string,
+    /** The classification assigned to an observed access point by a wireless intrusion detection or prevention system. */
+    access_point_status_id?: number,
+    /** The radio frequency band that the wireless link operates in, normalized to the caption of the <code>band_id</code> value. In the case of <code>Other</code>, it is defined by the event source. */
+    band?: string,
+    /** The radio frequency band that the wireless link operates in. */
+    band_id?: number,
+    /** The Basic Service Set Identifier, the address of the access point radio that serves a wireless network. */
+    bssid?: string,
+    /** The channel number that the wireless link operates on. */
+    channel_number?: number,
+    /** The negotiated encryption cipher. For example: <code>AES-CCMP</code>, <code>GCMP-256</code> or <code>TKIP</code>. */
+    cipher?: string,
+    /** The negotiated physical layer data rate, in megabits per second. For example: <code>5.5</code> or <code>866.7</code>. */
+    data_rate?: number,
+    /** Indicates that the observed access point was also detected on the monitored wired network, for example by a wireless intrusion detection or prevention system. It applies to an observed access point, not to a client, and distinguishes an access point attached to the monitored infrastructure from a neighboring one. */
+    is_access_point_on_wired_network?: boolean,
+    /** The measured background noise power, in decibel-milliwatts. */
+    noise_floor?: number,
+    /** The Received Signal Strength Indicator reported for the wireless link, on the reporting vendor's own scale, which may be a relative index or a power level. For the received power in decibel-milliwatts, see <code>signal_strength</code>. */
+    rssi?: number,
+    /** The Wi-Fi security protocol, normalized to the caption of the <code>security_protocol_id</code> value. In the case of <code>Other</code>, it is defined by the event source. */
+    security_protocol?: string,
+    /** The authentication and key management suite that protects the wireless link. */
+    security_protocol_id?: number,
+    /** The power of the received radio signal relative to the noise floor, in decibels (dB). */
+    signal_noise_ratio?: number,
+    /** The measured power of the received radio signal, in decibel-milliwatts. */
+    signal_strength?: number,
+    /** The Service Set Identifier, the advertised name of a wireless network. */
+    ssid?: string,
+    /** The IEEE 802.11 amendment that the link operates under. For example: <code>802.11ax</code> or <code>802.11ac</code>. */
+    standard?: string,
+}
+
+
+/**
  * The registry key object describes a Windows registry key.
  */
 export interface OcsfWinRegKey extends OcsfObjectBase {
@@ -5268,7 +5584,7 @@ export interface OcsfApplicationEvent extends OcsfBaseEvent, OcsfAiOperationProf
 
 
 /**
- * API events describe general CRUD (Create, Read, Update, Delete) API activities, e.g. (AWS Cloudtrail)
+ * API events describe general API activities: create, read, update, delete and list.
  */
 export interface OcsfApiActivity extends OcsfApplicationEvent, OcsfTraceProfile {
     /** The network destination endpoint. */
@@ -5709,7 +6025,7 @@ export interface OcsfUserQuery extends OcsfDiscoveryResultEvent {
 /**
  * The Finding event is a generic event that defines a set of attributes available in the Findings category.
  */
-export interface OcsfFindingEvent extends OcsfBaseEvent, OcsfIncidentProfile {
+export interface OcsfFindingEvent extends OcsfBaseEvent, OcsfIncidentProfile, OcsfPhysicalSiteProfile {
     /** A user provided comment about the finding. */
     comment?: string,
     /** Describes the supporting information about a generated finding. */
@@ -5782,6 +6098,12 @@ export interface OcsfDetectionFinding extends OcsfFindingEvent {
     anomaly_analyses?: OcsfAnomalyAnalysis[],
     /** Describes various evidence artifacts associated to the activity/activities that triggered a security detection. */
     evidences?: OcsfEvidences[],
+    /** The likelihood, normalized to the caption of the <code>likelihood_id</code> value. In the case of 'Other', it is defined by the event source. */
+    likelihood?: string,
+    /** The normalized likelihood of the finding, representing a subjective assessment of the probability that the reported threat activity will occur or succeed. */
+    likelihood_id?: number,
+    /** The likelihood score as reported by the event source. */
+    likelihood_score?: number,
     /** Describes the recommended remediation steps to address identified issue(s). */
     remediation?: OcsfRemediation,
     /** Describes vulnerabilities reported in a Detection Finding. */
@@ -5811,7 +6133,7 @@ export interface OcsfIamAnalysisFinding extends OcsfFindingEvent {
 /**
  * An Incident Finding reports the creation, update, or closure of security incidents as a result of detections and/or analytics. <br><strong>Note: </strong><code>Incident Finding</code> implicitly includes the <code>incident</code> profile and it should be added to the <code>metadata.profiles[]</code> array.
  */
-export interface OcsfIncidentFinding extends OcsfBaseEvent {
+export interface OcsfIncidentFinding extends OcsfBaseEvent, OcsfPhysicalSiteProfile {
     /** The details of the user assigned to an Incident. */
     assignee?: OcsfUser,
     /** The details of the group assigned to an Incident. */
@@ -5828,6 +6150,8 @@ export interface OcsfIncidentFinding extends OcsfBaseEvent {
     impact_id?: number,
     /** The impact as an integer value of the finding, valid range 0-100. */
     impact_score?: number,
+    /** Indicates that the Finding (or Incident Finding) is declared to be an incident, subject to the meaning of incident to an organization. */
+    is_declared_incident?: boolean,
     /** A determination based on analytics as to whether a potential breach was found. */
     is_suspected_breach?: boolean,
     /** Additional notes related to the finding. Each note in the array can include a comment, the user who made the comment, the time when the note was created, and the time when the note was last modified (typically by the same user). Notes can be used to provide additional context, explanations, or observations by analysts related to the incident over time. */
@@ -5836,6 +6160,10 @@ export interface OcsfIncidentFinding extends OcsfBaseEvent {
     priority?: string,
     /** The normalized priority. Priority identifies the relative importance of the incident or finding. It is a measurement of urgency. */
     priority_id?: number,
+    /** The time when the incident was resolved. Populate when <code>status_id</code> is 4 (Resolved). */
+    resolved_time?: number,
+    /** The time when the incident was resolved. Populate when <code>status_id</code> is 4 (Resolved). */
+    resolved_time_dt?: string,
     /** A Url link used to access the original incident. */
     src_url?: string,
     /** The linked ticket in the ticketing system. */
@@ -5904,7 +6232,7 @@ export interface OcsfVulnerabilityFinding extends OcsfFindingEvent {
 /**
  * The Identity & Access Management event is a generic event that defines a set of attributes available in the access control events. As a generic event, it could be used to log events that are not otherwise defined by the IAM category.
  */
-export interface OcsfIamEvent extends OcsfBaseEvent, OcsfAiOperationProfile {
+export interface OcsfIamEvent extends OcsfBaseEvent, OcsfAiOperationProfile, OcsfPhysicalSiteProfile {
     /** Details about the underlying HTTP request. */
     http_request?: OcsfHttpRequest,
     /** Details about the underlying HTTP response. */
@@ -6040,7 +6368,7 @@ export interface OcsfGroupManagement extends OcsfIamEvent {
 
 
 /**
- * Role Management events report lifecycle management of a role, as well as privileges, policies, credentials, and resources associated with the role. There are two ways updates to the state of a role may be expressed: Using the <code>Update</code> activity, for example when updating multiple items at one time, the <code>updated_role</code> reflects the changes made to <code>iam_role</code>. Using discrete activities, such as <code>Assign Privileges</code> the state change is expressed by the <code>privileges</code> attribute. Optionally, on success, the <code>updated_role</code> reflects the new state of the role. Roles assigned or removed from users and groups are expressed by the <code>User Management</code> and <code>Group Management</code> classes.
+ * Role Management events report lifecycle management of a role, as well as privileges, policies, credentials, and resources associated with the role. There are two ways updates to the state of a role may be expressed: Using the <code>Update</code> activity, for example when updating multiple items at one time, the <code>updated_role</code> reflects the changes made to <code>iam_role</code>. Using discrete activities, such as <code>Assign Privileges</code> the state change is expressed by the <code>privileges</code> attribute. Optionally, on success, the <code>updated_role</code> reflects the new state of the role. Roles assigned or removed from users and groups are expressed by the <code>User Management</code> and <code>Group Management</code> classes. Role Management events also cover roles bound to AI agents, e.g., an agent's role being created, updated, or having privileges, resources, policies, or credentials granted, revoked, attached, detached, added, or removed. The <code>ai_agent</code> attribute identifies the agent associated with <code>iam_role</code>.
  */
 export interface OcsfRoleManagement extends OcsfIamEvent {
     /** The target role. */
@@ -6184,6 +6512,37 @@ export interface OcsfDnsActivity extends OcsfNetworkEvent {
     response_time_dt?: string,
     /** The 16-bit DNS transaction identifier assigned by the client and echoed unchanged in the server response. This value is the same for both the query and response messages. */
     transaction_id?: number,
+}
+
+
+/**
+ * DNS Zone Transfer Activity events report the bulk replication of a DNS zone between name servers, as seen on the network. This includes full transfers (AXFR), incremental transfers (IXFR), and change notifications (NOTIFY). Unlike <code>DNS Activity</code>, which reports per-name queries and answers, this class captures whole-zone semantics: SOA serials, the records that make up the zone, and the multi-message streams that carry them.
+ */
+export interface OcsfDnsZoneTransferActivity extends OcsfNetworkEvent {
+    /** The DNS Authority section resource records. Contains NS records pointing to authoritative name servers, or a SOA record for negative responses (NXDOMAIN). */
+    authority?: OcsfDnsResourceRecord[],
+    /** The Additional section of this DNS message, carrying any supplementary resource records (such as an EDNS OPT pseudo-record) and an optional TSIG record. Because <code>activity_id</code> distinguishes the request from the response, each event represents a single DNS message with a single Additional section. The TSIG record authenticating the message is available via <code>dns_additional.tsig</code>; a <code>BADKEY</code> or <code>BADSIG</code> error commonly indicates an unauthorized transfer attempt. */
+    dns_additional?: OcsfDnsSection,
+    /** The DNS zone being transferred, i.e., the zone apex. This is the QNAME present in every message of the transfer or NOTIFY. The message role is conveyed by <code>activity_id</code> and the transfer type (AXFR or IXFR) by <code>transfer_type_id</code>. For example: <code>example.com</code>. */
+    dns_zone?: string,
+    /** The number of resource records transferred. Useful when the event source reports a count without shipping every record. */
+    num_records?: number,
+    /** The DNS server response code, normalized to the caption of the <code>rcode_id</code> value. In the case of 'Other', it is defined by the event source. A <code>Refused</code> code typically indicates a blocked or unauthorized transfer. */
+    rcode?: string,
+    /** The normalized identifier of the DNS server response code. See RFC 6895. */
+    rcode_id?: number,
+    /** The resource records transferred for the zone. For an AXFR this is the complete set of zone records; for an IXFR this is the changed records that make up the delta. */
+    records?: OcsfDnsResourceRecord[],
+    /** The current Start of Authority (SOA) record for the zone. For an IXFR request, this is the SOA the secondary already holds, i.e., the "from" serial that bounds the requested delta. */
+    soa?: OcsfDnsSoa,
+    /** The 16-bit DNS transaction identifier assigned by the client and echoed unchanged in the server response. This value is the same for both the request and response messages. */
+    transaction_id?: number,
+    /** The zone transfer type, normalized to the caption of the <code>transfer_type_id</code> value. In the case of 'Other', it is defined by the event source. */
+    transfer_type?: string,
+    /** The normalized identifier of the zone transfer type. On a <code>Transfer Request</code> this is the type requested; on a <code>Transfer Response</code> or <code>Transfer</code> activity this is the type actually delivered. */
+    transfer_type_id?: number,
+    /** The new Start of Authority (SOA) record for the zone after the transfer, i.e., the "to" serial. Present when the transfer advances the zone to a newer serial. */
+    updated_soa?: OcsfDnsSoa,
 }
 
 
@@ -6607,6 +6966,10 @@ export interface OcsfProcessActivity extends OcsfSystemEvent {
     process: OcsfProcess,
     /** The permissions mask that was requested by the process. */
     requested_permissions?: number,
+    /** The name of the signal that terminated the process, or that was sent to terminate it, normalized to the caption of the <code>terminating_signal_id</code> value. In the case of 'Other', it is defined by the event source. */
+    terminating_signal?: string,
+    /** The normalized identifier of the signal that terminated the process, or that was sent to terminate it. Signals are defined by POSIX and are used on Unix-like operating systems. The values follow the Linux signal numbers on x86 and ARM processors. Signal numbers differ between processor architectures and operating systems, so on other platforms the signal is mapped by its name. Only the POSIX signals whose default action is to terminate the process are listed; any other signal maps to 'Other'. */
+    terminating_signal_id?: number,
 }
 
 

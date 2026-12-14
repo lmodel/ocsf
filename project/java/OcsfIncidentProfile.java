@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,6 +23,7 @@ public class OcsfIncidentProfile  {
   private String impact;
   private Integer impactId;
   private Integer impactScore;
+  private Boolean isDeclaredIncident;
   private Boolean isSuspectedBreach;
   private String priority;
   private Integer priorityId;

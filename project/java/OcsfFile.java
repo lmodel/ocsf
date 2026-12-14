@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -37,6 +37,7 @@ public class OcsfFile extends OcsfEntity {
   private String internalName;
   private Boolean isDeleted;
   private Boolean isEncrypted;
+  private Boolean isHidden;
   private Boolean isPublic;
   private Boolean isReadonly;
   private Boolean isSystem;
@@ -49,6 +50,7 @@ public class OcsfFile extends OcsfEntity {
   private String path;
   private OcsfProduct product;
   private String securityDescriptor;
+  private Float shannonEntropy;
   private OcsfDigitalSignature signature;
   private List<OcsfDigitalSignature> signatures;
   private Integer size;

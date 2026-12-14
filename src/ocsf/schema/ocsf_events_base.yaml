@@ -3,12 +3,12 @@ id: https://w3id.org/lmodel/ocsf/ocsf_events_base
 name: ocsf_events_base
 title: OCSF base event
 description: The base event, the parent of every OCSF event class.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -48,7 +48,7 @@ classes:
       ocsf_key: base_event
       ocsf_category: other
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
     slots:
       - activity_id
       - activity_name
@@ -136,6 +136,10 @@ classes:
         annotations:
           ocsf_group: primary
           ocsf_profiles: host
+      additional_firewall_rules:
+        annotations:
+          ocsf_group: primary
+          ocsf_profiles: security_control
       attacks:
         annotations:
           ocsf_group: primary
@@ -395,7 +399,11 @@ classes:
               change is expressed by the <code>privileges</code> attribute. Optionally, on
               success, the <code>updated_role</code> reflects the new state of the role. Roles
               assigned or removed from users and groups are expressed by the <code>User Management</code>
-              and <code>Group Management</code> classes.'
+              and <code>Group Management</code> classes. Role Management events also cover
+              roles bound to AI agents, e.g., an agent''s role being created, updated, or
+              having privileges, resources, policies, or credentials granted, revoked, attached,
+              detached, added, or removed. The <code>ai_agent</code> attribute identifies
+              the agent associated with <code>iam_role</code>.'
           - equals_number: 4001
             title: Network Activity
             description: Network Activity events report network connection and traffic activity.
@@ -450,6 +458,14 @@ classes:
             title: Tunnel Activity
             description: Tunnel Activity events report secure tunnel establishment (such as
               VPN), teardowns, renewals, and other network tunnel specific actions.
+          - equals_number: 4015
+            title: DNS Zone Transfer Activity
+            description: 'DNS Zone Transfer Activity events report the bulk replication of
+              a DNS zone between name servers, as seen on the network. This includes full
+              transfers (AXFR), incremental transfers (IXFR), and change notifications (NOTIFY).
+              Unlike <code>DNS Activity</code>, which reports per-name queries and answers,
+              this class captures whole-zone semantics: SOA serials, the records that make
+              up the zone, and the multi-message streams that carry them.'
           - equals_number: 5001
             title: Device Inventory Info
             description: Device Inventory Info events report device inventory data that is
@@ -563,8 +579,8 @@ classes:
               stop of an application or service.
           - equals_number: 6003
             title: API Activity
-            description: API events describe general CRUD (Create, Read, Update, Delete) API
-              activities, e.g. (AWS Cloudtrail)
+            description: 'API events describe general API activities: create, read, update,
+              delete and list.'
           - equals_number: 6004
             title: Web Resource Access Activity
             description: Web Resource Access Activity events describe successful/failed attempts
