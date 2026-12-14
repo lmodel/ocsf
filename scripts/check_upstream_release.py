@@ -45,8 +45,8 @@ USER_AGENT = "lmodel-ocsf-upstream-check"
 
 # The release and the commit its tag names. Move them together when the copy is
 # replaced from a newer release, with the blob list and the schema header.
-PINNED_TAG = "1.9.0"
-PINNED_COMMIT = "856d462bd20dc46cc1ffed2dfffe3b91ef0fbeba"
+PINNED_TAG = "1.10"
+PINNED_COMMIT = "2d209039d9c476ab76e83fb58b6f99374d40a994"
 
 # Each copied file, by its path in ocsf/ocsf-schema and in the copy, and its git object
 # hash at PINNED_COMMIT. tests/test_upstream.py checks the hashes offline.
@@ -58,8 +58,9 @@ PINNED_BLOBS = dict(
 WATCHED = ("events/", "objects/", "profiles/", "extensions/", "metaschema/")
 
 # Files of those folders the copy leaves out on purpose: none. The tag's other files
-# stay out of the copy because nothing reads them: the repository's workflow and editor
-# settings, its contributing guide and its logo.
+# stay out of the copy because nothing reads them: the repository's workflow, editor
+# and pre-commit settings, its contributing guide, its changelog fragments under
+# changelog.d/ and its logo.
 LEFT_OUT = re.compile(r"^$")
 
 

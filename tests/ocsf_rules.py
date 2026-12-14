@@ -16,10 +16,9 @@ Errors, where OCSF's validator reports an error:
 - ``type_uid_incorrect``: ``type_uid`` is not ``class_uid * 100 + activity_id``.
 - ``observable_name_invalid_reference``: an observable's ``name`` names no attribute.
 - ``constraint_failed``: an ``at_least_one`` that a slot condition cannot state, since
-  a member is a path, such as ``device.os.sp_name``, or no attribute of the class, as
-  ``log_file`` is of ``event_log_actvity``. OCSF's validator looks a path up as one key,
-  so it fails every such event; this check follows the path, which is what the
-  constraint says.
+  a member is a path, such as ``device.os.sp_name``, or no attribute of the class.
+  OCSF's validator looks a path up as one key, so it fails every such event; this check
+  follows the path, which is what the constraint says.
 - ``attribute_enum_array_sibling_missing`` and ``..._incorrect``: a label of an
   enumerated array that is absent or differs from its caption, other than for 99.
 - ``attribute_wrong_type``: a value of OCSF's open ``object`` that is not an object.
@@ -51,7 +50,7 @@ from pathlib import Path
 from linkml_runtime import SchemaView
 
 SCHEMA = Path(__file__).parent.parent / "src" / "ocsf" / "schema" / "ocsf.yaml"
-EDITION = (1, 9, 0)
+EDITION = (1, 10, 0)
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$")
 OTHER = 99
 UNCATEGORIZED = "Uncategorized"

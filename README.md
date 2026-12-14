@@ -5,7 +5,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lmodel/ocsf/badge)](https://scorecard.dev/viewer/?uri=github.com/lmodel/ocsf)
 [![KTL scorecard](https://img.shields.io/endpoint?url=https://lmodel.github.io/ocsf/badge.json)](https://lmodel.github.io/ocsf/health/)
 
-Open Cybersecurity Schema Framework (OCSF) 1.9.0 (LinkML)
+Open Cybersecurity Schema Framework (OCSF) 1.10.0 (LinkML)
 
 > **Only want to ask?** Install `ktl-docent` into any agent you use, by a route from [the install page](https://w3id.org/ktl/docs/install/), and ask it about this project. It answers from the bundle and says how far each answer has been checked.
 >
@@ -17,7 +17,7 @@ Open Cybersecurity Schema Framework (OCSF) 1.9.0 (LinkML)
 
 ## What it models
 
-The schema renders the [Open Cybersecurity Schema Framework](https://schema.ocsf.io/), version 1.9.0 of 3 August 2026: the event classes, the objects they hold, the attribute dictionary, the profiles and the Linux, macOS and Windows extensions. It keeps OCSF's own keys and integer values, so a real event validates unchanged against the class its `class_uid` names.
+The schema renders the [Open Cybersecurity Schema Framework](https://schema.ocsf.io/), version 1.10.0 of 20 November 2026: the event classes, the objects they hold, the attribute dictionary, the profiles and the Linux, macOS and Windows extensions. It keeps OCSF's own keys and integer values, so a real event validates unchanged against the class its `class_uid` names.
 
 A script writes the schema from `upstream/`, which holds the tag's files and what OCSF's own compiler makes of them. `tests/test_coverage.py` holds the schema to the compiled form in both directions, and `just test-real-events` compares the verdict on each event of [ocsf/examples](https://github.com/ocsf/examples) with what OCSF's validator found. A weekly workflow opens an issue when a new release appears or a pinned file moves.
 
@@ -65,12 +65,12 @@ OcsfAuthentication, OcsfAuthorizeSession, OcsfBaseEvent, OcsfClipboardActivity,
 OcsfCloudResourcesInventoryInfo, OcsfComplianceFinding, OcsfConfigState,
 OcsfDataSecurityFinding, OcsfDatastoreActivity, OcsfDetectionFinding,
 OcsfDeviceConfigStateChange, OcsfDevicePowerStateActivity, OcsfDhcpActivity,
-OcsfDnsActivity, OcsfDroneFlightsActivity, OcsfEmailActivity, OcsfEmailFileActivity,
-OcsfEmailUrlActivity, OcsfEntityManagement, OcsfEventLogActvity, OcsfEvidenceInfo,
-OcsfFileActivity, OcsfFileHosting, OcsfFileQuery, OcsfFileRemediationActivity,
-OcsfFolderQuery, OcsfFtpActivity, OcsfGroupManagement, OcsfHttpActivity,
-OcsfIamAnalysisFinding, OcsfIncidentFinding, OcsfInventoryInfo, OcsfJobQuery,
-OcsfKernelActivity, OcsfKernelExtensionActivity, OcsfKernelObjectQuery,
+OcsfDnsActivity, OcsfDnsZoneTransferActivity, OcsfDroneFlightsActivity,
+OcsfEmailActivity, OcsfEmailFileActivity, OcsfEmailUrlActivity, OcsfEntityManagement,
+OcsfEventLogActvity, OcsfEvidenceInfo, OcsfFileActivity, OcsfFileHosting, OcsfFileQuery,
+OcsfFileRemediationActivity, OcsfFolderQuery, OcsfFtpActivity, OcsfGroupManagement,
+OcsfHttpActivity, OcsfIamAnalysisFinding, OcsfIncidentFinding, OcsfInventoryInfo,
+OcsfJobQuery, OcsfKernelActivity, OcsfKernelExtensionActivity, OcsfKernelObjectQuery,
 OcsfMemoryActivity, OcsfModuleActivity, OcsfModuleQuery, OcsfNetworkActivity,
 OcsfNetworkConnectionQuery, OcsfNetworkFileActivity, OcsfNetworkRemediationActivity,
 OcsfNetworksQuery, OcsfNtpActivity, OcsfOsintInventoryInfo, OcsfPatchState,
@@ -86,7 +86,7 @@ OcsfWinRegistryKeyQuery, OcsfWinRegistryValueActivity, OcsfWinRegistryValueQuery
 OcsfWinResourceActivity, OcsfWinServiceActivity
 ```
 
-OCSF has no identifier, so the copy drops none, and a concept writes LOKF's `id`, `title` and `description` beside the event's keys. It renames the 20 keys LOKF also defines with an `ocsf_` prefix, such as `ocsf_name`, `ocsf_type` and `ocsf_status`, keeping their IRIs. `tests/test_schema_rules.py` holds all this, and the keys OCSF's plain words share with other released copies: 51 with lmodel/uco and 40 with lmodel/stix and lmodel/attack among them. A host importing this copy beside another writes each shared key under one IRI, until `lokf adapt` can rename what a neighbour copy defines (lokf #169).
+OCSF has no identifier, so the copy drops none, and a concept writes LOKF's `id`, `title` and `description` beside the event's keys. It renames the 21 keys LOKF also defines with an `ocsf_` prefix, such as `ocsf_name`, `ocsf_type` and `ocsf_status`, keeping their IRIs. `tests/test_schema_rules.py` holds all this, and the keys OCSF's plain words share with other released copies: 52 with lmodel/uco and 42 with lmodel/stix and lmodel/attack among them. A host importing this copy beside another writes each shared key under one IRI, until `lokf adapt` can rename what a neighbour copy defines (lokf #169).
 
 ## License
 

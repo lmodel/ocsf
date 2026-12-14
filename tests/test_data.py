@@ -220,7 +220,7 @@ CONSTANTS = [(name, slot) for name in concrete() for slot in _constants(name)]
 
 
 def test_every_event_class_has_its_two_constants():
-    assert len(CONSTANTS) == 2 * 87
+    assert len(CONSTANTS) == 2 * 88
 
 
 @pytest.mark.parametrize(("name", "slot"), CONSTANTS)
@@ -240,7 +240,7 @@ CONSTRAINED = [name for name in concrete() if _constrained(name)]
 
 
 def test_the_constraints_are_there():
-    """OCSF states 107 constraints, and two of them no slot condition can state."""
+    """OCSF states 113 constraints, and one of them no slot condition can state."""
     assert len(CONSTRAINED) >= 100, len(CONSTRAINED)
 
 

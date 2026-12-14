@@ -67,6 +67,7 @@ ROOTS = {"OcsfBaseEvent"}
 # OcsfFacts could not be renamed, so none of those keys may be one of these.
 RENAMED = {
     "algorithm",
+    "audience",
     "author",
     "email",
     "from",
@@ -275,7 +276,7 @@ def _as_concept(value):
 
 
 def test_there_is_a_concept_type_per_event_class():
-    assert len(_concept_types()) == 87
+    assert len(_concept_types()) == 88
 
 
 @pytest.mark.parametrize("class_name", _concept_types())

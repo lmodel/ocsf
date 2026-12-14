@@ -24,7 +24,7 @@ OCSF's `object`, which `unmapped` and `xattributes` hold, takes any keys, so `Oc
 
 ## A data type's regex
 
-Each data type carries OCSF's regex as its `pattern` and OCSF's bounds as `minimum_value` and `maximum_value`, so the JSON Schema refuses a value outside them. OCSF's dictionary says that implementers should abide by these constraints, and its validator reports a regex mismatch as a warning. A LinkML pattern cannot warn, so this schema keeps the stricter reading. So 5 of the 93 events in ocsf/examples pass OCSF's validator and fail here: an `ip` of `12.000.22.33`, and a `*_dt` value with a space in place of the `T`. The `datetime_t` description gives that last form as an example, although its regex refuses it.
+Each data type carries OCSF's regex as its `pattern` and OCSF's bounds as `minimum_value` and `maximum_value`, so the JSON Schema refuses a value outside them. OCSF's dictionary says that implementers should abide by these constraints, and its validator reports a regex mismatch as a warning. A LinkML pattern cannot warn, so this schema keeps the stricter reading. So 3 of the 93 events in ocsf/examples pass OCSF's validator and fail here, each for an `ip` of `12.000.22.33`.
 
 ## Modules
 
@@ -48,13 +48,11 @@ The Pydantic models load every valid example. The dataclasses have two gaps in L
 
 ## What OCSF's files get wrong
 
-Five things in OCSF 1.9.0 needed a decision, and `tests/test_coverage.py` holds each, so a new edition that clears one fails a test:
+Three things in OCSF 1.10.0 needed a decision, and `tests/test_coverage.py` holds each, so a new edition that clears one fails a test:
 
 - `event_log_activity.json` spells its class's name `event_log_actvity`, so the class is `OcsfEventLogActvity`.
-- That class's `at_least_one` names `log_file`, which it does not have. The rule stays in `tests/ocsf_rules.py`, with the attributes it does have.
 - `patch_state`'s `at_least_one` names paths, such as `device.os.sp_name`. OCSF's validator looks each up as one key, so it fails every such event. The rule here follows the path.
 - `email_activity.json` writes one reference address with a stray `href='`, which the converter leaves off.
-- `dictionary.json` gives `2024-09-10 23:20:50.520789Z` as an example of a `datetime_t`, and that type's regex refuses it. The schema keeps the regex.
 
 ## What is left out
 

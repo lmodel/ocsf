@@ -4,7 +4,7 @@
 
 ## What this project is
 
-A LinkML schema of the Open Cybersecurity Schema Framework (OCSF) 1.9.0, written by a script from OCSF's own files, so that a real event validates with its keys and values unchanged. [NOTICE](NOTICE) says whose work each part is.
+A LinkML schema of the Open Cybersecurity Schema Framework (OCSF) 1.10.0, written by a script from OCSF's own files, so that a real event validates with its keys and values unchanged. [NOTICE](NOTICE) says whose work each part is.
 
 | Path | Holds |
 | --- | --- |

@@ -16,10 +16,12 @@ import yaml
 
 ROOT = Path(__file__).parent.parent
 COPY = ROOT / "upstream" / "ocsf-schema"
-COMPILED = ROOT / "upstream" / "ocsf-compiled-1.9.0.json"
+COMPILED = ROOT / "upstream" / "ocsf-compiled-1.10.0.json"
 SCHEMA_DIR = ROOT / "src" / "ocsf" / "schema"
 WATCH_SCRIPT = ROOT / "scripts" / "check_upstream_release.py"
-EDITION = "1.9.0"
+EDITION = "1.10.0"
+# The git tag OCSF released that edition under.
+TAG = "1.10"
 COMPILER = "ocsf-schema-compiler"
 COMPILER_VERSION = "1.1.1"
 
@@ -58,7 +60,8 @@ def test_the_copy_says_it_is_the_pinned_edition():
         json.loads((COPY / "version.json").read_text(encoding="utf-8"))["version"]
         == EDITION
     )
-    assert WATCH.PINNED_TAG == EDITION
+    assert WATCH.PINNED_TAG == TAG
+    assert WATCH._version_key(TAG) == WATCH._version_key(EDITION)
 
 
 def test_the_copy_keeps_its_licence_and_notice():
@@ -120,7 +123,7 @@ def test_every_module_states_the_edition_and_its_source():
     for path in SCHEMA_DIR.glob("*.yaml"):
         header = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert header["version"] == EDITION, path.name
-        assert (
-            header["source"] == f"https://github.com/ocsf/ocsf-schema/tree/{EDITION}"
-        ), path.name
+        assert header["source"] == f"https://github.com/ocsf/ocsf-schema/tree/{TAG}", (
+            path.name
+        )
         assert header["license"] == "Apache-2.0", path.name
