@@ -4,6 +4,9 @@
   "description": "The Process object describes a running instance of a launched program.",
   "extends": "process_entity",
   "name": "process",
+  "profiles": [
+    "container"
+  ],
   "attributes": {
     "$include": [
       "profiles/container.json"
@@ -14,6 +17,9 @@
       "requirement": "optional"
     },
     "ancestry": {
+      "requirement": "optional"
+    },
+    "call_stack": {
       "requirement": "optional"
     },
     "environment_variables": {
@@ -87,9 +93,6 @@
       "cpid"
     ]
   },
-  "profiles": [
-    "container"
-  ],
   "references": [
     {
       "description": "D3FEND™ Ontology d3f:Process",
