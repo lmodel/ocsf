@@ -6,6 +6,8 @@ The `v0.0.0` tag is a baseline, not a release: it marks where versioning starts 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
 ### Changed
 
 - **The schema renders OCSF [1.10.0](https://github.com/ocsf/ocsf-schema/releases/tag/1.10)**, with its DNS Zone Transfer Activity class, seven new objects, the `physical_site` profile and 91 new attributes.
