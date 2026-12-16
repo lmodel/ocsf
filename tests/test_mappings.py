@@ -14,6 +14,7 @@ import json
 import re
 from functools import cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 import yaml
@@ -187,4 +188,5 @@ def test_the_old_prefixes_are_gone():
         prefixes = doc["prefixes"]
         assert "core" not in prefixes
         assert "uco_master" not in prefixes
-        assert not [iri for iri in prefixes.values() if "lmodel.github.io" in iri]
+        hosts = {urlsplit(iri).hostname for iri in prefixes.values()}
+        assert "lmodel.github.io" not in hosts
