@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -18,6 +18,7 @@ public class OcsfProcess extends OcsfProcessEntity {
 
   private OcsfAiAgent aiAgent;
   private List<OcsfProcessEntity> ancestry;
+  private List<String> callStack;
   private List<OcsfEnvironmentVariable> environmentVariables;
   private OcsfFile file;
   private List<OcsfAiAgent> hostedAiAgentList;
@@ -33,6 +34,8 @@ public class OcsfProcess extends OcsfProcessEntity {
   private Integer terminatedTime;
   private String terminatedTimeDt;
   private Integer tid;
+  private String tokenElevationType;
+  private Integer tokenElevationTypeId;
   private OcsfUser user;
   private String workingDirectory;
   private Object xattributes;

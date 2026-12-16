@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -16,6 +16,8 @@ import lombok.*;
 @EqualsAndHashCode(callSuper=false)
 public class OcsfJob extends OcsfObjectBase {
 
+  private Integer bytesProcessed;
+  private Integer bytesWritten;
   private String cmdLine;
   private Integer createdTime;
   private String createdTimeDt;
@@ -28,8 +30,14 @@ public class OcsfJob extends OcsfObjectBase {
   private String name;
   private Integer nextRunTime;
   private String nextRunTimeDt;
+  private Integer progressCurrent;
+  private Integer progressTotal;
+  private String progressUnit;
+  private Integer progressUnitId;
+  private String queueName;
   private String runState;
   private Integer runStateId;
+  private Integer throughput;
   private String type;
   private Integer typeId;
   private String uid;

@@ -1,5 +1,5 @@
 # metamodel_version: 1.12.0
-# version: 1.9.0
+# version: 1.10.0
 enum OcsfDepth
   {
     Base
@@ -114,6 +114,7 @@ type OcsfAccountChange
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -140,7 +141,9 @@ type OcsfAccountChange
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     authFactors: [OcsfAuthFactor]
@@ -151,6 +154,7 @@ type OcsfAccountChange
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     policy: OcsfPolicy
     typeUid: OcsfLongT!
   }
@@ -206,6 +210,7 @@ type OcsfAdminGroupQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -320,8 +325,40 @@ type OcsfAiAgent
     instanceUid: OcsfStringT
     type: OcsfStringT
     typeId: OcsfIntegerT
+    uuid: OcsfUuidT
     version: OcsfStringT
     name: OcsfStringT
+    uid: OcsfStringT
+  }
+
+type OcsfAiCapability
+  {
+    uidNumeric: OcsfLongT
+    baselineFingerprint: OcsfFingerprint
+    cacheScope: OcsfStringT
+    cacheScopeId: OcsfIntegerT
+    cacheTtl: OcsfLongT
+    descFingerprint: OcsfFingerprint
+    inputSchemaFingerprint: OcsfFingerprint
+    isDestructive: OcsfBooleanT
+    isIdempotent: OcsfBooleanT
+    isOpenWorld: OcsfBooleanT
+    isReadonly: OcsfBooleanT
+    mimeType: OcsfStringT
+    namespace: OcsfStringT
+    outputSchemaFingerprint: OcsfFingerprint
+    service: OcsfService
+    source: OcsfStringT
+    sourceId: OcsfIntegerT
+    taskUid: OcsfStringT
+    transactionUid: OcsfStringT
+    transport: OcsfStringT
+    transportId: OcsfIntegerT
+    type: OcsfStringT
+    typeId: OcsfIntegerT
+    uri: OcsfUrlT
+    version: OcsfStringT
+    name: OcsfStringT!
     uid: OcsfStringT
   }
 
@@ -337,7 +374,9 @@ type OcsfAiModel
 interface OcsfAiOperationProfile
   {
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
   }
@@ -372,6 +411,7 @@ type OcsfAirborneBroadcastActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -426,6 +466,14 @@ type OcsfAircraft
     verticalSpeed: OcsfStringT
     name: OcsfStringT
     uid: OcsfStringT
+  }
+
+type OcsfAiStatus
+  {
+    permissionResult: OcsfStringT
+    permissionResultId: OcsfIntegerT
+    stopReason: OcsfStringT
+    stopReasonId: OcsfIntegerT
   }
 
 type OcsfAnalysisTarget
@@ -506,6 +554,7 @@ type OcsfApiActivity implements OcsfTraceProfile
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -528,7 +577,9 @@ type OcsfApiActivity implements OcsfTraceProfile
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     dstEndpoint: OcsfNetworkEndpoint
@@ -548,12 +599,21 @@ type OcsfApiActivity implements OcsfTraceProfile
 
 type OcsfApplication
   {
+    createdTime: OcsfTimestampT
+    createdTimeDt: OcsfDatetimeT
     criticality: OcsfStringT
+    criticalityId: OcsfIntegerT
     data: String
     desc: OcsfStringT
+    firstSeenTime: OcsfTimestampT
+    firstSeenTimeDt: OcsfDatetimeT
     group: OcsfGroup
     hostname: OcsfHostnameT
     labels: [OcsfStringT]
+    lastSeenTime: OcsfTimestampT
+    lastSeenTimeDt: OcsfDatetimeT
+    modifiedTime: OcsfTimestampT
+    modifiedTimeDt: OcsfDatetimeT
     name: OcsfStringT
     owner: OcsfUser
     product: OcsfProduct
@@ -563,6 +623,7 @@ type OcsfApplication
     riskLevelId: OcsfIntegerT
     riskScore: OcsfIntegerT
     sbom: OcsfSbom
+    srcUrl: OcsfUrlT
     tags: [OcsfKeyValueObject]
     type: OcsfStringT
     uid: OcsfStringT
@@ -600,6 +661,7 @@ type OcsfApplicationError
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -623,7 +685,9 @@ type OcsfApplicationError
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     activityId: OcsfIntegerT
@@ -669,6 +733,7 @@ type OcsfApplicationEvent implements OcsfAiOperationProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -692,7 +757,9 @@ type OcsfApplicationEvent implements OcsfAiOperationProfile
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
   }
@@ -727,6 +794,7 @@ type OcsfApplicationLifecycle
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -749,13 +817,15 @@ type OcsfApplicationLifecycle
     riskLevelId: OcsfIntegerT
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
-    aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     app: OcsfProduct
     application: OcsfApplication
     activityId: OcsfIntegerT
+    aiAgent: OcsfAiAgent
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT
@@ -783,6 +853,7 @@ type OcsfApplicationSecurityPostureFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -796,10 +867,6 @@ type OcsfApplicationSecurityPostureFinding
     cloud: OcsfCloud
     osint: [OcsfOsint]
     attestationList: [OcsfAttestation]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
     findingInfo: OcsfFindingInfo!
     notes: [OcsfNote]
     vendorAttributes: OcsfVendorAttributes
@@ -810,6 +877,10 @@ type OcsfApplicationSecurityPostureFinding
     confidenceScore: OcsfIntegerT
     device: OcsfDevice
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     time: OcsfTimestampT!
@@ -818,6 +889,7 @@ type OcsfApplicationSecurityPostureFinding
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -836,6 +908,7 @@ type OcsfApplicationSecurityPostureFinding
     classUid: OcsfIntegerT!
     comment: OcsfStringT
     endTimeDt: OcsfDatetimeT
+    physicalSite: OcsfPhysicalSite
     resources: [OcsfResourceDetails]
     startTimeDt: OcsfDatetimeT
     statusId: OcsfIntegerT
@@ -902,6 +975,7 @@ type OcsfAuthentication
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -929,7 +1003,9 @@ type OcsfAuthentication
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     accountSwitchType: OcsfStringT
@@ -954,6 +1030,7 @@ type OcsfAuthentication
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     statusDetail: OcsfStringT
     typeUid: OcsfLongT!
   }
@@ -968,6 +1045,9 @@ type OcsfAuthenticationToken
     zone: OcsfStringT
     encryptionDetails: OcsfEncryptionDetails
     kerberosFlags: OcsfStringT
+    preauthType: OcsfStringT
+    preauthTypeId: OcsfIntegerT
+    sessionKeyEncryptionDetails: OcsfEncryptionDetails
     createdTime: OcsfTimestampT
     createdTimeDt: OcsfDatetimeT
     expirationTime: OcsfTimestampT
@@ -1025,6 +1105,7 @@ type OcsfAuthorizeSession
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -1052,7 +1133,9 @@ type OcsfAuthorizeSession
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     dstEndpoint: OcsfNetworkEndpoint
@@ -1066,6 +1149,7 @@ type OcsfAuthorizeSession
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     typeUid: OcsfLongT!
   }
 
@@ -1111,6 +1195,7 @@ type OcsfBaseEvent implements OcsfCloudProfile, OcsfDatetimeProfile, OcsfHostPro
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -1247,6 +1332,7 @@ type OcsfClipboardActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -1271,7 +1357,9 @@ type OcsfClipboardActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     clipboard: OcsfClipboard!
@@ -1338,6 +1426,7 @@ type OcsfCloudResourcesInventoryInfo
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -1414,6 +1503,7 @@ type OcsfComplianceFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -1427,10 +1517,6 @@ type OcsfComplianceFinding
     cloud: OcsfCloud
     osint: [OcsfOsint]
     attestationList: [OcsfAttestation]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
     findingInfo: OcsfFindingInfo!
     notes: [OcsfNote]
     vendorAttributes: OcsfVendorAttributes
@@ -1441,6 +1527,10 @@ type OcsfComplianceFinding
     confidenceScore: OcsfIntegerT
     device: OcsfDevice
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     time: OcsfTimestampT!
@@ -1449,6 +1539,7 @@ type OcsfComplianceFinding
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -1467,6 +1558,7 @@ type OcsfComplianceFinding
     classUid: OcsfIntegerT!
     comment: OcsfStringT
     endTimeDt: OcsfDatetimeT
+    physicalSite: OcsfPhysicalSite
     resources: [OcsfResourceDetails]
     startTimeDt: OcsfDatetimeT
     statusId: OcsfIntegerT
@@ -1503,6 +1595,7 @@ type OcsfConfigState
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -1539,6 +1632,7 @@ type OcsfContainer
   {
     hash: OcsfFingerprint
     image: OcsfImage
+    isPrivileged: OcsfBooleanT
     labels: [OcsfStringT]
     name: OcsfStringT
     networkDriver: OcsfStringT
@@ -1757,6 +1851,7 @@ type OcsfDataSecurityFinding
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -1777,11 +1872,16 @@ type OcsfDataSecurityFinding
     confidenceId: OcsfIntegerT
     confidenceScore: OcsfIntegerT
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     time: OcsfTimestampT!
     assignee: OcsfUser
     assigneeGroup: OcsfGroup
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -1810,11 +1910,8 @@ type OcsfDataSecurityFinding
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
     isAlert: OcsfBooleanT
+    physicalSite: OcsfPhysicalSite
     resources: [OcsfResourceDetails]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
     startTimeDt: OcsfDatetimeT
     statusId: OcsfIntegerT
     timeDt: OcsfDatetimeT
@@ -1850,6 +1947,7 @@ type OcsfDatastoreActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -1873,7 +1971,9 @@ type OcsfDatastoreActivity
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     database: OcsfDatabase
@@ -1909,10 +2009,14 @@ type OcsfDceRpc
 
 type OcsfDelegation
   {
+    audience: OcsfStringT
     createdTime: OcsfTimestampT
     createdTimeDt: OcsfDatetimeT
+    expirationTime: OcsfTimestampT
+    expirationTimeDt: OcsfDatetimeT
     issuerUid: OcsfStringT
     parentUid: OcsfStringT
+    scopes: [OcsfStringT]
     uid: OcsfStringT!
   }
 
@@ -1937,6 +2041,7 @@ type OcsfDetectionFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -1949,6 +2054,7 @@ type OcsfDetectionFinding
     attestationList: [OcsfAttestation]
     findingInfo: OcsfFindingInfo!
     notes: [OcsfNote]
+    resources: [OcsfResourceDetails]
     vendorAttributes: OcsfVendorAttributes
     activityName: OcsfStringT
     categoryUid: OcsfIntegerT!
@@ -1957,11 +2063,16 @@ type OcsfDetectionFinding
     confidenceScore: OcsfIntegerT
     device: OcsfDevice
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     time: OcsfTimestampT!
     assignee: OcsfUser
     assigneeGroup: OcsfGroup
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -1972,6 +2083,9 @@ type OcsfDetectionFinding
     verdictId: OcsfIntegerT
     anomalyAnalyses: [OcsfAnomalyAnalysis]
     evidences: [OcsfEvidences]
+    likelihood: OcsfStringT
+    likelihoodId: OcsfIntegerT
+    likelihoodScore: OcsfIntegerT
     remediation: OcsfRemediation
     vulnerabilities: [OcsfVulnerability]
     activityId: OcsfIntegerT!
@@ -1986,11 +2100,7 @@ type OcsfDetectionFinding
     isAlert: OcsfBooleanT
     malware: [OcsfMalware]
     malwareScanInfo: OcsfMalwareScanInfo
-    resources: [OcsfResourceDetails]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
+    physicalSite: OcsfPhysicalSite
     startTimeDt: OcsfDatetimeT
     statusId: OcsfIntegerT
     timeDt: OcsfDatetimeT
@@ -2097,6 +2207,7 @@ type OcsfDeviceConfigStateChange
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -2189,6 +2300,7 @@ type OcsfDevicePowerStateActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -2211,7 +2323,9 @@ type OcsfDevicePowerStateActivity
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     activityId: OcsfIntegerT!
@@ -2253,6 +2367,7 @@ type OcsfDhcpActivity implements OcsfCloudProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2286,7 +2401,9 @@ type OcsfDhcpActivity implements OcsfCloudProfile
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     isRenewal: OcsfBooleanT
@@ -2324,6 +2441,7 @@ type OcsfDigitalSignature
     serializationId: OcsfIntegerT
     state: OcsfStringT
     stateId: OcsfIntegerT
+    value: OcsfStringT
   }
 
 type OcsfDiscoveryDetails
@@ -2371,6 +2489,7 @@ interface OcsfDiscoveryEvent
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2430,6 +2549,7 @@ interface OcsfDiscoveryResultEvent
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2496,6 +2616,7 @@ type OcsfDnsActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2529,7 +2650,9 @@ type OcsfDnsActivity
     tls: OcsfTls
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     answers: [OcsfDnsAnswer]
@@ -2603,6 +2726,116 @@ type OcsfDnsSection
     tsig: OcsfTsig
   }
 
+type OcsfDnsSoa
+  {
+    expireInterval: OcsfTimespan
+    minimumTtl: OcsfTimespan
+    primaryServer: OcsfStringT
+    refreshInterval: OcsfTimespan
+    responsibleParty: OcsfStringT
+    retryInterval: OcsfTimespan
+    sequenceNumber: OcsfLongT
+  }
+
+type OcsfDnsZoneTransferActivity
+  {
+    activityName: OcsfStringT
+    count: OcsfIntegerT
+    duration: OcsfLongT
+    endTime: OcsfTimestampT
+    endTimeDt: OcsfDatetimeT
+    enrichments: [OcsfEnrichment]
+    message: OcsfStringT
+    metadata: OcsfMetadata!
+    observables: [OcsfObservable]
+    rawData: OcsfStringT
+    rawDataHash: OcsfFingerprint
+    rawDataSize: OcsfLongT
+    severity: OcsfStringT
+    severityId: OcsfIntegerT!
+    startTime: OcsfTimestampT
+    startTimeDt: OcsfDatetimeT
+    status: OcsfStringT
+    statusCode: OcsfStringT
+    statusDetail: OcsfStringT
+    statusId: OcsfIntegerT
+    time: OcsfTimestampT!
+    timeDt: OcsfDatetimeT
+    timezoneOffset: OcsfIntegerT
+    typeName: OcsfStringT
+    unmapped: OcsfObject
+    action: OcsfStringT
+    actionId: OcsfIntegerT
+    actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
+    attacks: [OcsfAttack]
+    authorizations: [OcsfAuthorization]
+    device: OcsfDevice
+    disposition: OcsfStringT
+    dispositionId: OcsfIntegerT
+    firewallRule: OcsfFirewallRule
+    isAlert: OcsfBooleanT
+    malware: [OcsfMalware]
+    malwareScanInfo: OcsfMalwareScanInfo
+    policy: OcsfPolicy
+    api: OcsfApi
+    cloud: OcsfCloud
+    osint: [OcsfOsint]
+    attestationList: [OcsfAttestation]
+    confidence: OcsfStringT
+    confidenceId: OcsfIntegerT
+    confidenceScore: OcsfIntegerT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
+    appName: OcsfStringT
+    appProtocolName: OcsfStringT
+    connectionInfo: OcsfNetworkConnectionInfo
+    cumulativeTraffic: OcsfNetworkTraffic
+    dstEndpoint: OcsfNetworkEndpoint
+    ja4FingerprintList: [OcsfJa4Fingerprint]
+    networkObservationPoint: OcsfNetworkEndpoint
+    observationPoint: OcsfStringT
+    packetList: [OcsfPacket]
+    srcEndpoint: OcsfNetworkEndpoint
+    tls: OcsfTls
+    traffic: OcsfNetworkTraffic
+    categoryUid: OcsfIntegerT!
+    aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
+    aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
+    delegation: OcsfDelegation
+    messageContext: OcsfMessageContext
+    authority: [OcsfDnsResourceRecord]
+    dnsAdditional: OcsfDnsSection
+    dnsZone: OcsfHostnameT
+    numRecords: OcsfIntegerT
+    rcode: OcsfStringT
+    rcodeId: OcsfIntegerT
+    records: [OcsfDnsResourceRecord]
+    soa: OcsfDnsSoa
+    transactionId: OcsfIntegerT
+    transferType: OcsfStringT
+    transferTypeId: OcsfIntegerT
+    updatedSoa: OcsfDnsSoa
+    activityId: OcsfIntegerT!
+    categoryName: OcsfStringT
+    className: OcsfStringT
+    classUid: OcsfIntegerT!
+    loadBalancer: OcsfLoadBalancer
+    observationPointId: OcsfIntegerT
+    proxy: OcsfNetworkProxy
+    proxyConnectionInfo: OcsfNetworkConnectionInfo
+    proxyEndpoint: OcsfNetworkProxy
+    proxyHttpRequest: OcsfHttpRequest
+    proxyHttpResponse: OcsfHttpResponse
+    proxyTls: OcsfTls
+    proxyTraffic: OcsfNetworkTraffic
+    typeUid: OcsfLongT!
+  }
+
 type OcsfDomainContact
   {
     emailAddr: OcsfEmailT
@@ -2651,6 +2884,7 @@ type OcsfDroneFlightsActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2675,6 +2909,7 @@ type OcsfDroneFlightsActivity
     connectionInfo: OcsfNetworkConnectionInfo
     dstEndpoint: OcsfNetworkEndpoint!
     proxyEndpoint: OcsfNetworkProxy
+    srcEndpoint: OcsfNetworkEndpoint
     tls: OcsfTls
     categoryUid: OcsfIntegerT!
     authProtocol: OcsfStringT
@@ -2689,7 +2924,6 @@ type OcsfDroneFlightsActivity
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
-    srcEndpoint: OcsfNetworkEndpoint
     status: OcsfStringT
     statusId: OcsfIntegerT
     traffic: OcsfNetworkTraffic
@@ -2701,6 +2935,7 @@ type OcsfEdge
     uidNumeric: OcsfLongT
     data: String
     isDirected: OcsfBooleanT
+    labels: [OcsfStringT]
     relation: OcsfStringT
     source: OcsfStringT!
     target: OcsfStringT!
@@ -2774,6 +3009,7 @@ type OcsfEmailActivity implements OcsfAiOperationProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2816,7 +3052,9 @@ type OcsfEmailActivity implements OcsfAiOperationProfile
     classUid: OcsfIntegerT!
     typeUid: OcsfLongT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
   }
@@ -2862,6 +3100,7 @@ type OcsfEmailFileActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -2923,6 +3162,7 @@ type OcsfEmailUrlActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3049,6 +3289,7 @@ type OcsfEntityManagement
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3076,7 +3317,9 @@ type OcsfEntityManagement
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     accessList: [OcsfStringT]
@@ -3089,6 +3332,7 @@ type OcsfEntityManagement
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     typeUid: OcsfLongT!
   }
 
@@ -3134,6 +3378,7 @@ type OcsfEventLogActvity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -3156,7 +3401,9 @@ type OcsfEventLogActvity
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     dstEndpoint: OcsfNetworkEndpoint
@@ -3207,6 +3454,7 @@ type OcsfEvidenceInfo
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -3337,6 +3585,7 @@ type OcsfFile implements OcsfDataClassificationProfile
     internalName: OcsfStringT
     isDeleted: OcsfBooleanT
     isEncrypted: OcsfBooleanT
+    isHidden: OcsfBooleanT
     isPublic: OcsfBooleanT
     isReadonly: OcsfBooleanT
     isSystem: OcsfBooleanT
@@ -3349,6 +3598,7 @@ type OcsfFile implements OcsfDataClassificationProfile
     path: OcsfFilePathT
     product: OcsfProduct
     securityDescriptor: OcsfStringT
+    shannonEntropy: OcsfFloatT
     signature: OcsfDigitalSignature
     signatures: [OcsfDigitalSignature]
     size: OcsfLongT
@@ -3396,6 +3646,7 @@ type OcsfFileActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -3419,7 +3670,9 @@ type OcsfFileActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     accessMask: OcsfIntegerT
@@ -3466,6 +3719,7 @@ type OcsfFileHosting
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3489,7 +3743,9 @@ type OcsfFileHosting
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     accessList: [OcsfStringT]
@@ -3545,6 +3801,7 @@ type OcsfFileQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3607,6 +3864,7 @@ type OcsfFileRemediationActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3664,7 +3922,7 @@ type OcsfFinding
     uid: OcsfStringT!
   }
 
-type OcsfFindingEvent implements OcsfIncidentProfile
+type OcsfFindingEvent implements OcsfIncidentProfile, OcsfPhysicalSiteProfile
   {
     categoryName: OcsfStringT
     className: OcsfStringT
@@ -3692,6 +3950,7 @@ type OcsfFindingEvent implements OcsfIncidentProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -3705,10 +3964,6 @@ type OcsfFindingEvent implements OcsfIncidentProfile
     cloud: OcsfCloud
     osint: [OcsfOsint]
     attestationList: [OcsfAttestation]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
     comment: OcsfStringT
     findingInfo: OcsfFindingInfo!
     notes: [OcsfNote]
@@ -3722,6 +3977,10 @@ type OcsfFindingEvent implements OcsfIncidentProfile
     confidenceScore: OcsfIntegerT
     device: OcsfDevice
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     statusId: OcsfIntegerT
@@ -3731,6 +3990,7 @@ type OcsfFindingEvent implements OcsfIncidentProfile
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -3739,6 +3999,7 @@ type OcsfFindingEvent implements OcsfIncidentProfile
     tickets: [OcsfTicket]
     verdict: OcsfStringT
     verdictId: OcsfIntegerT
+    physicalSite: OcsfPhysicalSite
   }
 
 type OcsfFindingInfo
@@ -3759,9 +4020,12 @@ type OcsfFindingInfo
     modifiedTimeDt: OcsfDatetimeT
     product: OcsfProduct
     productUid: OcsfStringT
+    queryInfo: OcsfQueryInfo
     relatedAnalytics: [OcsfAnalytic]
     relatedEvents: [OcsfRelatedEvent]
     relatedEventsCount: OcsfIntegerT
+    resolvedTime: OcsfTimestampT
+    resolvedTimeDt: OcsfDatetimeT
     srcUrl: OcsfUrlT
     tags: [OcsfKeyValueObject]
     title: OcsfStringT
@@ -3786,17 +4050,38 @@ type OcsfFirewallRule
   {
     uidNumeric: OcsfLongT
     category: OcsfStringT
-    desc: OcsfStringT
     type: OcsfStringT
     version: OcsfStringT
-    name: OcsfStringT
-    uid: OcsfStringT
     condition: OcsfStringT
     duration: OcsfLongT
     matchDetails: [OcsfStringT]
     matchLocation: OcsfStringT
     rateLimit: OcsfIntegerT
     sensitivity: OcsfStringT
+    desc: OcsfStringT
+    name: OcsfStringT
+    uid: OcsfStringT
+  }
+
+type OcsfFirewallRuleEvaluation
+  {
+    uidNumeric: OcsfLongT
+    category: OcsfStringT
+    type: OcsfStringT
+    version: OcsfStringT
+    condition: OcsfStringT
+    duration: OcsfLongT
+    matchDetails: [OcsfStringT]
+    matchLocation: OcsfStringT
+    rateLimit: OcsfIntegerT
+    sensitivity: OcsfStringT
+    desc: OcsfStringT
+    name: OcsfStringT
+    uid: OcsfStringT
+    action: OcsfStringT
+    actionId: OcsfIntegerT
+    disposition: OcsfStringT
+    dispositionId: OcsfIntegerT
   }
 
 type OcsfFolderQuery
@@ -3829,6 +4114,7 @@ type OcsfFolderQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3892,6 +4178,7 @@ type OcsfFtpActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -3927,7 +4214,9 @@ type OcsfFtpActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     codes: [OcsfIntegerT]
@@ -4027,6 +4316,7 @@ type OcsfGroupManagement
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -4054,7 +4344,9 @@ type OcsfGroupManagement
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     group: OcsfGroup!
@@ -4071,6 +4363,7 @@ type OcsfGroupManagement
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     typeUid: OcsfLongT!
   }
 
@@ -4116,6 +4409,7 @@ type OcsfHttpActivity implements OcsfTraceProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -4151,7 +4445,9 @@ type OcsfHttpActivity implements OcsfTraceProfile
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     file: OcsfFile
@@ -4245,6 +4541,7 @@ type OcsfIamAnalysisFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -4258,10 +4555,6 @@ type OcsfIamAnalysisFinding
     cloud: OcsfCloud
     osint: [OcsfOsint]
     attestationList: [OcsfAttestation]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
     findingInfo: OcsfFindingInfo!
     notes: [OcsfNote]
     vendorAttributes: OcsfVendorAttributes
@@ -4272,6 +4565,10 @@ type OcsfIamAnalysisFinding
     confidenceScore: OcsfIntegerT
     device: OcsfDevice
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     time: OcsfTimestampT!
@@ -4280,6 +4577,7 @@ type OcsfIamAnalysisFinding
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -4300,6 +4598,7 @@ type OcsfIamAnalysisFinding
     classUid: OcsfIntegerT!
     comment: OcsfStringT
     endTimeDt: OcsfDatetimeT
+    physicalSite: OcsfPhysicalSite
     resources: [OcsfResourceDetails]
     startTimeDt: OcsfDatetimeT
     statusId: OcsfIntegerT
@@ -4307,7 +4606,7 @@ type OcsfIamAnalysisFinding
     typeUid: OcsfLongT!
   }
 
-type OcsfIamEvent implements OcsfAiOperationProfile
+type OcsfIamEvent implements OcsfAiOperationProfile, OcsfPhysicalSiteProfile
   {
     activityId: OcsfIntegerT!
     activityName: OcsfStringT
@@ -4341,6 +4640,7 @@ type OcsfIamEvent implements OcsfAiOperationProfile
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -4368,9 +4668,12 @@ type OcsfIamEvent implements OcsfAiOperationProfile
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
+    physicalSite: OcsfPhysicalSite
   }
 
 type OcsfIamRole
@@ -4430,7 +4733,7 @@ type OcsfImage
     uid: OcsfStringT!
   }
 
-type OcsfIncidentFinding
+type OcsfIncidentFinding implements OcsfPhysicalSiteProfile
   {
     count: OcsfIntegerT
     duration: OcsfLongT
@@ -4451,6 +4754,7 @@ type OcsfIncidentFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
     disposition: OcsfStringT
@@ -4476,10 +4780,13 @@ type OcsfIncidentFinding
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     notes: [OcsfNote]
     priority: OcsfStringT
     priorityId: OcsfIntegerT
+    resolvedTime: OcsfTimestampT
+    resolvedTimeDt: OcsfDatetimeT
     srcUrl: OcsfUrlT
     ticket: OcsfTicket
     tickets: [OcsfTicket]
@@ -4498,6 +4805,7 @@ type OcsfIncidentFinding
     confidenceScore: OcsfIntegerT
     endTime: OcsfTimestampT
     endTimeDt: OcsfDatetimeT
+    physicalSite: OcsfPhysicalSite
     startTime: OcsfTimestampT
     startTimeDt: OcsfDatetimeT
     status: OcsfStringT
@@ -4516,6 +4824,7 @@ interface OcsfIncidentProfile
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -4555,6 +4864,7 @@ type OcsfInventoryInfo
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -4598,6 +4908,8 @@ type OcsfJa4Fingerprint
 
 type OcsfJob
   {
+    bytesProcessed: OcsfLongT
+    bytesWritten: OcsfLongT
     cmdLine: OcsfStringT
     createdTime: OcsfTimestampT
     createdTimeDt: OcsfDatetimeT
@@ -4610,8 +4922,14 @@ type OcsfJob
     name: OcsfStringT
     nextRunTime: OcsfTimestampT
     nextRunTimeDt: OcsfDatetimeT
+    progressCurrent: OcsfLongT
+    progressTotal: OcsfLongT
+    progressUnit: OcsfStringT
+    progressUnitId: OcsfIntegerT
+    queueName: OcsfStringT
     runState: OcsfStringT
     runStateId: OcsfIntegerT
+    throughput: OcsfLongT
     type: OcsfStringT
     typeId: OcsfIntegerT
     uid: OcsfStringT
@@ -4659,6 +4977,7 @@ type OcsfJobQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -4766,6 +5085,7 @@ type OcsfKernelActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -4790,7 +5110,9 @@ type OcsfKernelActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     kernel: OcsfKernel!
@@ -4835,6 +5157,7 @@ type OcsfKernelExtensionActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -4858,7 +5181,9 @@ type OcsfKernelExtensionActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     driver: OcsfKernelDriver!
@@ -4900,6 +5225,7 @@ type OcsfKernelObjectQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5016,7 +5342,7 @@ interface OcsfLoadBalancerProfile
     loadBalancer: OcsfLoadBalancer
   }
 
-type OcsfLocation
+type OcsfLocation implements OcsfPhysicalSiteProfile
   {
     aerialHeight: OcsfStringT
     city: OcsfStringT
@@ -5036,6 +5362,7 @@ type OcsfLocation
     pressureAltitude: OcsfStringT
     provider: OcsfStringT
     region: OcsfStringT
+    physicalSite: OcsfPhysicalSite
   }
 
 type OcsfLogger
@@ -5044,6 +5371,8 @@ type OcsfLogger
     device: OcsfDevice
     eventUid: OcsfStringT
     isTruncated: OcsfBooleanT
+    logFacility: OcsfStringT
+    logFacilityId: OcsfIntegerT
     logFormat: OcsfStringT
     logLevel: OcsfStringT
     logName: OcsfStringT
@@ -5052,6 +5381,8 @@ type OcsfLogger
     loggedTime: OcsfTimestampT
     loggedTimeDt: OcsfDatetimeT
     product: OcsfProduct
+    receivedTime: OcsfTimestampT
+    receivedTimeDt: OcsfDatetimeT
     transmitTime: OcsfTimestampT
     transmitTimeDt: OcsfDatetimeT
     untruncatedSize: OcsfIntegerT
@@ -5154,6 +5485,7 @@ type OcsfMemoryActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -5178,7 +5510,9 @@ type OcsfMemoryActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     actualPermissions: OcsfIntegerT
@@ -5218,6 +5552,8 @@ type OcsfMetadata implements OcsfDataClassificationProfile
     extensions: [OcsfExtension]
     isTruncated: OcsfBooleanT
     labels: [OcsfStringT]
+    logFacility: OcsfStringT
+    logFacilityId: OcsfIntegerT
     logFormat: OcsfStringT
     logLevel: OcsfStringT
     logName: OcsfStringT
@@ -5235,6 +5571,8 @@ type OcsfMetadata implements OcsfDataClassificationProfile
     processedTimeDt: OcsfDatetimeT
     product: OcsfProduct!
     profiles: [OcsfStringT]
+    receivedTime: OcsfTimestampT
+    receivedTimeDt: OcsfDatetimeT
     reporter: OcsfReporter
     sequence: OcsfIntegerT
     source: OcsfStringT
@@ -5308,6 +5646,7 @@ type OcsfModuleActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -5331,7 +5670,9 @@ type OcsfModuleActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     module: OcsfModule!
@@ -5373,6 +5714,7 @@ type OcsfModuleQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5437,6 +5779,7 @@ type OcsfNetworkActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5470,7 +5813,9 @@ type OcsfNetworkActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     initiator: OcsfStringT
@@ -5503,6 +5848,9 @@ type OcsfNetworkConnectionInfo
     direction: OcsfStringT
     directionId: OcsfIntegerT!
     flagHistory: OcsfStringT
+    icmpCode: OcsfIntegerT
+    icmpType: OcsfIntegerT
+    icmpUid: OcsfIntegerT
     protocolName: OcsfStringT
     protocolNum: OcsfIntegerT
     protocolVer: OcsfStringT
@@ -5542,6 +5890,7 @@ type OcsfNetworkConnectionQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5582,7 +5931,6 @@ type OcsfNetworkEndpoint
   {
     uidNumeric: OcsfLongT
     agentList: [OcsfAgent]
-    domain: OcsfStringT
     hostname: OcsfHostnameT
     hwInfo: OcsfDeviceHwInfo
     instanceUid: OcsfStringT
@@ -5612,6 +5960,8 @@ type OcsfNetworkEndpoint
     port: OcsfPortT
     proxyEndpoint: OcsfNetworkProxy
     svcName: OcsfStringT
+    wifi: OcsfWifi
+    domain: OcsfStringT
     type: OcsfStringT
     typeId: OcsfIntegerT
     uid: OcsfStringT
@@ -5652,6 +6002,7 @@ type OcsfNetworkEvent implements OcsfNetworkProxyProfile, OcsfLoadBalancerProfil
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5696,7 +6047,9 @@ type OcsfNetworkEvent implements OcsfNetworkProxyProfile, OcsfLoadBalancerProfil
     proxyTraffic: OcsfNetworkTraffic
     loadBalancer: OcsfLoadBalancer
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
   }
@@ -5730,6 +6083,7 @@ type OcsfNetworkFileActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5762,7 +6116,9 @@ type OcsfNetworkFileActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     expirationTime: OcsfTimestampT
@@ -5799,6 +6155,7 @@ type OcsfNetworkInterface
     subnetPrefix: OcsfIntegerT
     type: OcsfStringT
     typeId: OcsfIntegerT
+    wifi: OcsfWifi
     name: OcsfStringT
     uid: OcsfStringT
   }
@@ -5807,7 +6164,6 @@ type OcsfNetworkProxy
   {
     uidNumeric: OcsfLongT
     agentList: [OcsfAgent]
-    domain: OcsfStringT
     hostname: OcsfHostnameT
     hwInfo: OcsfDeviceHwInfo
     instanceUid: OcsfStringT
@@ -5837,6 +6193,8 @@ type OcsfNetworkProxy
     port: OcsfPortT
     proxyEndpoint: OcsfNetworkProxy
     svcName: OcsfStringT
+    wifi: OcsfWifi
+    domain: OcsfStringT
     type: OcsfStringT
     typeId: OcsfIntegerT
     uid: OcsfStringT
@@ -5881,6 +6239,7 @@ type OcsfNetworkRemediationActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5946,6 +6305,7 @@ type OcsfNetworksQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -5988,6 +6348,9 @@ type OcsfNetworkTraffic
     chunks: OcsfLongT
     chunksIn: OcsfLongT
     chunksOut: OcsfLongT
+    dataBytes: OcsfLongT
+    dataBytesIn: OcsfLongT
+    dataBytesOut: OcsfLongT
     endTime: OcsfTimestampT
     endTimeDt: OcsfDatetimeT
     packets: OcsfLongT
@@ -6002,6 +6365,7 @@ type OcsfNode
   {
     data: String
     desc: OcsfStringT
+    labels: [OcsfStringT]
     name: OcsfStringT
     type: OcsfStringT
     uid: OcsfStringT!
@@ -6049,6 +6413,7 @@ type OcsfNtpActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -6084,7 +6449,9 @@ type OcsfNtpActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     delay: OcsfIntegerT
@@ -6256,6 +6623,7 @@ type OcsfOsintInventoryInfo
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -6363,6 +6731,7 @@ type OcsfPatchState
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -6422,6 +6791,7 @@ type OcsfPeripheralActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -6446,7 +6816,9 @@ type OcsfPeripheralActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     peripheralDevice: OcsfPeripheralDevice!
@@ -6501,6 +6873,7 @@ type OcsfPeripheralDeviceQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -6544,6 +6917,21 @@ type OcsfPermissionAnalysisResult
     totalPotentialAttacksCount: OcsfIntegerT
     unusedPrivilegesCount: OcsfIntegerT
     unusedServicesCount: OcsfIntegerT
+  }
+
+type OcsfPhysicalSite
+  {
+    uidNumeric: OcsfLongT
+    building: OcsfStringT
+    floor: OcsfStringT
+    siteZone: OcsfSiteZone
+    name: OcsfStringT
+    uid: OcsfStringT
+  }
+
+interface OcsfPhysicalSiteProfile
+  {
+    physicalSite: OcsfPhysicalSite
   }
 
 type OcsfPolicy
@@ -6602,6 +6990,7 @@ type OcsfProcess implements OcsfContainerProfile, OcsfLinuxUsersProfile, OcsfMac
     uid: OcsfStringT
     aiAgent: OcsfAiAgent
     ancestry: [OcsfProcessEntity]
+    callStack: [OcsfStringT]
     environmentVariables: [OcsfEnvironmentVariable]
     file: OcsfFile
     hostedAiAgentList: [OcsfAiAgent]
@@ -6617,6 +7006,8 @@ type OcsfProcess implements OcsfContainerProfile, OcsfLinuxUsersProfile, OcsfMac
     terminatedTime: OcsfTimestampT
     terminatedTimeDt: OcsfDatetimeT
     tid: OcsfIntegerT
+    tokenElevationType: OcsfStringT
+    tokenElevationTypeId: OcsfIntegerT
     user: OcsfUser
     workingDirectory: OcsfStringT
     xattributes: OcsfObject
@@ -6657,6 +7048,7 @@ type OcsfProcessActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -6680,7 +7072,9 @@ type OcsfProcessActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     actualPermissions: OcsfIntegerT
@@ -6692,6 +7086,8 @@ type OcsfProcessActivity
     module: OcsfModule
     process: OcsfProcess!
     requestedPermissions: OcsfIntegerT
+    terminatingSignal: OcsfStringT
+    terminatingSignalId: OcsfIntegerT
     activityId: OcsfIntegerT!
     actor: OcsfActor!
     categoryName: OcsfStringT
@@ -6743,6 +7139,7 @@ type OcsfProcessQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -6805,6 +7202,7 @@ type OcsfProcessRemediationActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -6931,6 +7329,7 @@ type OcsfRdpActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -6964,7 +7363,9 @@ type OcsfRdpActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     capabilities: [OcsfStringT]
@@ -7007,6 +7408,7 @@ type OcsfRelatedEvent
     createdTime: OcsfTimestampT
     createdTimeDt: OcsfDatetimeT
     desc: OcsfStringT
+    findingInfo: OcsfFindingInfo
     firstSeenTime: OcsfTimestampT
     firstSeenTimeDt: OcsfDatetimeT
     killChain: [OcsfKillChainPhase]
@@ -7017,6 +7419,11 @@ type OcsfRelatedEvent
     observables: [OcsfObservable]
     product: OcsfProduct
     productUid: OcsfStringT
+    rawData: OcsfStringT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     severity: OcsfStringT
     severityId: OcsfIntegerT
     status: OcsfStringT
@@ -7024,6 +7431,7 @@ type OcsfRelatedEvent
     title: OcsfStringT
     traits: [OcsfTrait]
     type: OcsfStringT
+    typeId: OcsfIntegerT
     typeName: OcsfStringT
     typeUid: OcsfLongT
     uid: OcsfStringT!
@@ -7067,6 +7475,7 @@ type OcsfRemediationActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -7220,6 +7629,7 @@ type OcsfRoleManagement
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -7246,8 +7656,9 @@ type OcsfRoleManagement
     srcEndpoint: OcsfNetworkEndpoint
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
-    aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     iamRole: OcsfIamRole!
@@ -7257,9 +7668,11 @@ type OcsfRoleManagement
     resources: [OcsfResourceDetails]
     updatedRole: OcsfIamRole
     activityId: OcsfIntegerT!
+    aiAgent: OcsfAiAgent
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     typeUid: OcsfLongT!
   }
 
@@ -7335,6 +7748,7 @@ type OcsfScanActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -7357,7 +7771,9 @@ type OcsfScanActivity
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     commandUid: OcsfStringT
@@ -7415,6 +7831,7 @@ type OcsfScheduledJobActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -7438,7 +7855,9 @@ type OcsfScheduledJobActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     job: OcsfJob!
@@ -7519,6 +7938,7 @@ type OcsfScriptActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -7543,7 +7963,9 @@ type OcsfScriptActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     script: OcsfScript!
@@ -7558,6 +7980,7 @@ interface OcsfSecurityControlProfile
   {
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     confidence: OcsfStringT
@@ -7606,6 +8029,7 @@ type OcsfSecurityFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
     disposition: OcsfStringT
@@ -7720,6 +8144,7 @@ type OcsfServiceQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -7762,6 +8187,7 @@ type OcsfSession
     expirationReason: OcsfStringT
     expirationTime: OcsfTimestampT
     expirationTimeDt: OcsfDatetimeT
+    isElevated: OcsfBooleanT
     isMfa: OcsfBooleanT
     isRemote: OcsfBooleanT
     isVpn: OcsfBooleanT
@@ -7802,6 +8228,7 @@ type OcsfSessionQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -7835,6 +8262,16 @@ type OcsfSessionQuery
     typeUid: OcsfLongT!
   }
 
+type OcsfSiteZone
+  {
+    name: OcsfStringT
+    uid: OcsfStringT
+    uidNumeric: OcsfLongT
+    isArmed: OcsfBooleanT
+    type: OcsfStringT
+    typeId: OcsfIntegerT
+  }
+
 type OcsfSmbActivity
   {
     activityName: OcsfStringT
@@ -7865,6 +8302,7 @@ type OcsfSmbActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -7900,7 +8338,9 @@ type OcsfSmbActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     clientDialects: [OcsfStringT]
@@ -7974,6 +8414,7 @@ type OcsfSoftwareInfo
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -8052,6 +8493,7 @@ type OcsfSshActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -8087,7 +8529,9 @@ type OcsfSshActivity
     traffic: OcsfNetworkTraffic
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     authType: OcsfStringT
@@ -8180,6 +8624,7 @@ type OcsfStartupItemQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -8255,6 +8700,7 @@ type OcsfSystemEvent implements OcsfAiOperationProfile
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -8279,7 +8725,9 @@ type OcsfSystemEvent implements OcsfAiOperationProfile
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
   }
@@ -8416,6 +8864,7 @@ type OcsfTrait
   {
     uidNumeric: OcsfLongT
     category: OcsfStringT
+    desc: OcsfStringT
     type: OcsfStringT
     values: [OcsfStringT]
     name: OcsfStringT
@@ -8472,6 +8921,7 @@ type OcsfTunnelActivity
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -8502,7 +8952,9 @@ type OcsfTunnelActivity
     tls: OcsfTls
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     protocolName: OcsfStringT
@@ -8571,6 +9023,7 @@ type OcsfUnmannedSystemOperatingArea
     pressureAltitude: OcsfStringT
     provider: OcsfStringT
     region: OcsfStringT
+    physicalSite: OcsfPhysicalSite
     altitudeCeiling: OcsfStringT
     altitudeFloor: OcsfStringT
     count: OcsfIntegerT
@@ -8619,6 +9072,7 @@ interface OcsfUnmannedSystemsEvent
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -8719,6 +9173,7 @@ type OcsfUserAccess
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -8746,7 +9201,9 @@ type OcsfUserAccess
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     iamRole: OcsfIamRole
@@ -8758,6 +9215,7 @@ type OcsfUserAccess
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     typeUid: OcsfLongT!
   }
 
@@ -8790,6 +9248,7 @@ type OcsfUserInventory
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -8850,6 +9309,7 @@ type OcsfUserManagement
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -8877,7 +9337,9 @@ type OcsfUserManagement
     actor: OcsfActor
     categoryUid: OcsfIntegerT!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     authFactors: [OcsfAuthFactor]
@@ -8891,6 +9353,7 @@ type OcsfUserManagement
     categoryName: OcsfStringT
     className: OcsfStringT
     classUid: OcsfIntegerT!
+    physicalSite: OcsfPhysicalSite
     typeUid: OcsfLongT!
   }
 
@@ -8924,6 +9387,7 @@ type OcsfUserQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -9019,6 +9483,7 @@ type OcsfVulnerabilityFinding
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -9032,10 +9497,6 @@ type OcsfVulnerabilityFinding
     cloud: OcsfCloud
     osint: [OcsfOsint]
     attestationList: [OcsfAttestation]
-    riskDetails: OcsfStringT
-    riskLevel: OcsfStringT
-    riskLevelId: OcsfIntegerT
-    riskScore: OcsfIntegerT
     findingInfo: OcsfFindingInfo!
     notes: [OcsfNote]
     vendorAttributes: OcsfVendorAttributes
@@ -9046,6 +9507,10 @@ type OcsfVulnerabilityFinding
     confidenceScore: OcsfIntegerT
     device: OcsfDevice
     endTime: OcsfTimestampT
+    riskDetails: OcsfStringT
+    riskLevel: OcsfStringT
+    riskLevelId: OcsfIntegerT
+    riskScore: OcsfIntegerT
     startTime: OcsfTimestampT
     status: OcsfStringT
     time: OcsfTimestampT!
@@ -9054,6 +9519,7 @@ type OcsfVulnerabilityFinding
     impact: OcsfStringT
     impactId: OcsfIntegerT
     impactScore: OcsfIntegerT
+    isDeclaredIncident: OcsfBooleanT
     isSuspectedBreach: OcsfBooleanT
     priority: OcsfStringT
     priorityId: OcsfIntegerT
@@ -9070,6 +9536,7 @@ type OcsfVulnerabilityFinding
     classUid: OcsfIntegerT!
     comment: OcsfStringT
     endTimeDt: OcsfDatetimeT
+    physicalSite: OcsfPhysicalSite
     resources: [OcsfResourceDetails]
     startTimeDt: OcsfDatetimeT
     statusId: OcsfIntegerT
@@ -9127,6 +9594,7 @@ type OcsfWebResourceAccessActivity implements OcsfNetworkProxyProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -9150,7 +9618,9 @@ type OcsfWebResourceAccessActivity implements OcsfNetworkProxyProfile
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     httpRequest: OcsfHttpRequest!
@@ -9202,6 +9672,7 @@ type OcsfWebResourcesActivity implements OcsfNetworkProxyProfile
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -9225,7 +9696,9 @@ type OcsfWebResourcesActivity implements OcsfNetworkProxyProfile
     riskScore: OcsfIntegerT
     categoryUid: OcsfIntegerT
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     dstEndpoint: OcsfNetworkEndpoint
@@ -9271,6 +9744,27 @@ type OcsfWhois
     subnet: OcsfSubnetT
   }
 
+type OcsfWifi
+  {
+    accessPointStatus: OcsfStringT
+    accessPointStatusId: OcsfIntegerT
+    band: OcsfStringT
+    bandId: OcsfIntegerT
+    bssid: OcsfMacT
+    channelNumber: OcsfIntegerT
+    cipher: OcsfStringT
+    dataRate: OcsfFloatT
+    isAccessPointOnWiredNetwork: OcsfBooleanT
+    noiseFloor: OcsfIntegerT
+    rssi: OcsfIntegerT
+    securityProtocol: OcsfStringT
+    securityProtocolId: OcsfIntegerT
+    signalNoiseRatio: OcsfIntegerT
+    signalStrength: OcsfIntegerT
+    ssid: OcsfStringT
+    standard: OcsfStringT
+  }
+
 type OcsfWinPrefetchQuery
   {
     activityName: OcsfStringT
@@ -9301,6 +9795,7 @@ type OcsfWinPrefetchQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -9366,6 +9861,7 @@ type OcsfWinRegistryKeyActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -9389,7 +9885,9 @@ type OcsfWinRegistryKeyActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     accessMask: OcsfIntegerT
@@ -9435,6 +9933,7 @@ type OcsfWinRegistryKeyQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -9497,6 +9996,7 @@ type OcsfWinRegistryValueActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -9520,7 +10020,9 @@ type OcsfWinRegistryValueActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     prevRegValue: OcsfWinRegValue
@@ -9563,6 +10065,7 @@ type OcsfWinRegistryValueQuery
     action: OcsfStringT
     actionId: OcsfIntegerT
     actor: OcsfActor
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     device: OcsfDevice
@@ -9672,6 +10175,7 @@ type OcsfWinResourceActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -9696,7 +10200,9 @@ type OcsfWinResourceActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     winResource: OcsfWinResource!
@@ -9761,6 +10267,7 @@ type OcsfWinServiceActivity
     unmapped: OcsfObject
     action: OcsfStringT
     actionId: OcsfIntegerT
+    additionalFirewallRules: [OcsfFirewallRuleEvaluation]
     attacks: [OcsfAttack]
     authorizations: [OcsfAuthorization]
     disposition: OcsfStringT
@@ -9785,7 +10292,9 @@ type OcsfWinServiceActivity
     categoryUid: OcsfIntegerT!
     device: OcsfDevice!
     aiAgent: OcsfAiAgent
+    aiCapability: OcsfAiCapability
     aiModel: OcsfAiModel
+    aiStatus: OcsfAiStatus
     delegation: OcsfDelegation
     messageContext: OcsfMessageContext
     prevWinService: OcsfWinService

@@ -1,5 +1,5 @@
 # metamodel_version: 1.12.0
-# version: 1.9.0
+# version: 1.10.0
 BASE <https://w3id.org/lmodel/ocsf/>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -132,6 +132,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <policy> @<OcsfPolicy> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
@@ -262,11 +263,46 @@ linkml:Sparqlpath xsd:string
           <instance_uid> @<OcsfStringT> ? ;
           <type> @<OcsfStringT> ? ;
           <type_id> @<OcsfIntegerT> ? ;
+          <uuid> @<OcsfUuidT> ? ;
           <version> @<OcsfStringT> ? ;
           <name> @<OcsfStringT> ? ;
           <uid> @<OcsfStringT> ?
        ) ;
        rdf:type [ <OcsfAiAgent> ] ?
+    )
+}
+
+<OcsfAiCapability> CLOSED {
+    (  $<OcsfAiCapability_tes> (  &<OcsfEntity_tes> ;
+          rdf:type [ <OcsfEntity> ] ? ;
+          <baseline_fingerprint> @<OcsfFingerprint> ? ;
+          <cache_scope> @<OcsfStringT> ? ;
+          <cache_scope_id> @<OcsfIntegerT> ? ;
+          <cache_ttl> @<OcsfLongT> ? ;
+          <desc_fingerprint> @<OcsfFingerprint> ? ;
+          <input_schema_fingerprint> @<OcsfFingerprint> ? ;
+          <is_destructive> @<OcsfBooleanT> ? ;
+          <is_idempotent> @<OcsfBooleanT> ? ;
+          <is_open_world> @<OcsfBooleanT> ? ;
+          <is_readonly> @<OcsfBooleanT> ? ;
+          <mime_type> @<OcsfStringT> ? ;
+          <namespace> @<OcsfStringT> ? ;
+          <output_schema_fingerprint> @<OcsfFingerprint> ? ;
+          <service> @<OcsfService> ? ;
+          <source> @<OcsfStringT> ? ;
+          <source_id> @<OcsfIntegerT> ? ;
+          <task_uid> @<OcsfStringT> ? ;
+          <transaction_uid> @<OcsfStringT> ? ;
+          <transport> @<OcsfStringT> ? ;
+          <transport_id> @<OcsfIntegerT> ? ;
+          <type> @<OcsfStringT> ? ;
+          <type_id> @<OcsfIntegerT> ? ;
+          <uri> @<OcsfUrlT> ? ;
+          <version> @<OcsfStringT> ? ;
+          <name> @<OcsfStringT> ;
+          <uid> @<OcsfStringT> ?
+       ) ;
+       rdf:type [ <OcsfAiCapability> ] ?
     )
 }
 
@@ -284,7 +320,9 @@ linkml:Sparqlpath xsd:string
 
 <OcsfAiOperationProfile> {
     (  $<OcsfAiOperationProfile_tes> (  <ai_agent> @<OcsfAiAgent> ? ;
+          <ai_capability> @<OcsfAiCapability> ? ;
           <ai_model> @<OcsfAiModel> ? ;
+          <ai_status> @<OcsfAiStatus> ? ;
           <delegation> @<OcsfDelegation> ? ;
           <message_context> @<OcsfMessageContext> ?
        ) ;
@@ -334,8 +372,22 @@ linkml:Sparqlpath xsd:string
     } OR @<OcsfUnmannedAerialSystem>
 )
 
+<OcsfAiStatus> CLOSED {
+    (  $<OcsfAiStatus_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <permission_result> @<OcsfStringT> ? ;
+          <permission_result_id> @<OcsfIntegerT> ? ;
+          <stop_reason> @<OcsfStringT> ? ;
+          <stop_reason_id> @<OcsfIntegerT> ?
+       ) ;
+       rdf:type [ <OcsfAiStatus> ] ?
+    )
+}
+
 <OcsfAnalysisTarget> CLOSED {
-    (  $<OcsfAnalysisTarget_tes> (  <name> @<OcsfStringT> ;
+    (  $<OcsfAnalysisTarget_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <name> @<OcsfStringT> ;
           <type> @<OcsfStringT> ?
        ) ;
        rdf:type [ <OcsfAnalysisTarget> ] ?
@@ -375,7 +427,9 @@ linkml:Sparqlpath xsd:string
 }
 
 <OcsfAnomalyAnalysis> CLOSED {
-    (  $<OcsfAnomalyAnalysis_tes> (  <analysis_targets> @<OcsfAnalysisTarget> + ;
+    (  $<OcsfAnomalyAnalysis_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <analysis_targets> @<OcsfAnalysisTarget> + ;
           <anomalies> @<OcsfAnomaly> + ;
           <baselines> @<OcsfBaseline> *
        ) ;
@@ -424,12 +478,21 @@ linkml:Sparqlpath xsd:string
 <OcsfApplication> CLOSED {
     (  $<OcsfApplication_tes> (  &<OcsfObjectBase_tes> ;
           rdf:type [ <OcsfObjectBase> ] ? ;
+          <created_time> @<OcsfTimestampT> ? ;
+          <created_time_dt> @<OcsfDatetimeT> ? ;
           <criticality> @<OcsfStringT> ? ;
+          <criticality_id> @<OcsfIntegerT> ? ;
           <data> @linkml:String ? ;
           <desc> @<OcsfStringT> ? ;
+          <first_seen_time> @<OcsfTimestampT> ? ;
+          <first_seen_time_dt> @<OcsfDatetimeT> ? ;
           <group> @<OcsfGroup> ? ;
           <hostname> @<OcsfHostnameT> ? ;
           <labels> @<OcsfStringT> * ;
+          <last_seen_time> @<OcsfTimestampT> ? ;
+          <last_seen_time_dt> @<OcsfDatetimeT> ? ;
+          <modified_time> @<OcsfTimestampT> ? ;
+          <modified_time_dt> @<OcsfDatetimeT> ? ;
           <name> @<OcsfStringT> ? ;
           <owner> @<OcsfUser> ? ;
           <product> @<OcsfProduct> ? ;
@@ -439,6 +502,7 @@ linkml:Sparqlpath xsd:string
           <risk_level_id> @<OcsfIntegerT> ? ;
           <risk_score> @<OcsfIntegerT> ? ;
           <sbom> @<OcsfSbom> ? ;
+          <src_url> @<OcsfUrlT> ? ;
           <tags> @<OcsfKeyValueObject> * ;
           <type> @<OcsfStringT> ? ;
           <uid> @<OcsfStringT> ? ;
@@ -476,7 +540,9 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfAiOperationProfile> ] ? ;
           <category_uid> @<OcsfIntegerT> ? ;
           <ai_agent> @<OcsfAiAgent> ? ;
+          <ai_capability> @<OcsfAiCapability> ? ;
           <ai_model> @<OcsfAiModel> ? ;
+          <ai_status> @<OcsfAiStatus> ? ;
           <delegation> @<OcsfDelegation> ? ;
           <message_context> @<OcsfMessageContext> ?
        ) ;
@@ -490,6 +556,7 @@ linkml:Sparqlpath xsd:string
           <app> @<OcsfProduct> ? ;
           <application> @<OcsfApplication> ? ;
           <activity_id> @<OcsfIntegerT> ? ;
+          <ai_agent> @<OcsfAiAgent> ? ;
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ? ;
@@ -512,6 +579,7 @@ linkml:Sparqlpath xsd:string
           <class_uid> @<OcsfIntegerT> ;
           <comment> @<OcsfStringT> ? ;
           <end_time_dt> @<OcsfDatetimeT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <resources> @<OcsfResourceDetails> * ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
@@ -589,6 +657,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <status_detail> @<OcsfStringT> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
@@ -601,6 +670,9 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfToken> ] ? ;
           <encryption_details> @<OcsfEncryptionDetails> ? ;
           <kerberos_flags> @<OcsfStringT> ? ;
+          <preauth_type> @<OcsfStringT> ? ;
+          <preauth_type_id> @<OcsfIntegerT> ? ;
+          <session_key_encryption_details> @<OcsfEncryptionDetails> ? ;
           <created_time> @<OcsfTimestampT> ? ;
           <created_time_dt> @<OcsfDatetimeT> ? ;
           <expiration_time> @<OcsfTimestampT> ? ;
@@ -654,6 +726,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfAuthorizeSession> ] ?
@@ -718,6 +791,7 @@ linkml:Sparqlpath xsd:string
              <action> @<OcsfStringT> ? ;
              <action_id> @<OcsfIntegerT> ? ;
              <actor> @<OcsfActor> ? ;
+             <additional_firewall_rules> @<OcsfFirewallRuleEvaluation> * ;
              <attacks> @<OcsfAttack> * ;
              <authorizations> @<OcsfAuthorization> * ;
              <device> @<OcsfDevice> ? ;
@@ -979,6 +1053,7 @@ linkml:Sparqlpath xsd:string
           <class_uid> @<OcsfIntegerT> ;
           <comment> @<OcsfStringT> ? ;
           <end_time_dt> @<OcsfDatetimeT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <resources> @<OcsfResourceDetails> * ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
@@ -1011,6 +1086,7 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfObjectBase> ] ? ;
           <hash> @<OcsfFingerprint> ? ;
           <image> @<OcsfImage> ? ;
+          <is_privileged> @<OcsfBooleanT> ? ;
           <labels> @<OcsfStringT> * ;
           <name> @<OcsfStringT> ? ;
           <network_driver> @<OcsfStringT> ? ;
@@ -1268,11 +1344,8 @@ linkml:Sparqlpath xsd:string
           <impact_id> @<OcsfIntegerT> ? ;
           <impact_score> @<OcsfIntegerT> ? ;
           <is_alert> @<OcsfBooleanT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <resources> @<OcsfResourceDetails> * ;
-          <risk_details> @<OcsfStringT> ? ;
-          <risk_level> @<OcsfStringT> ? ;
-          <risk_level_id> @<OcsfIntegerT> ? ;
-          <risk_score> @<OcsfIntegerT> ? ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
           <time_dt> @<OcsfDatetimeT> ? ;
@@ -1328,10 +1401,14 @@ linkml:Sparqlpath xsd:string
 <OcsfDelegation> CLOSED {
     (  $<OcsfDelegation_tes> (  &<OcsfObjectBase_tes> ;
           rdf:type [ <OcsfObjectBase> ] ? ;
+          <audience> @<OcsfStringT> ? ;
           <created_time> @<OcsfTimestampT> ? ;
           <created_time_dt> @<OcsfDatetimeT> ? ;
+          <expiration_time> @<OcsfTimestampT> ? ;
+          <expiration_time_dt> @<OcsfDatetimeT> ? ;
           <issuer_uid> @<OcsfStringT> ? ;
           <parent_uid> @<OcsfStringT> ? ;
+          <scopes> @<OcsfStringT> * ;
           <uid> @<OcsfStringT>
        ) ;
        rdf:type [ <OcsfDelegation> ] ?
@@ -1343,6 +1420,9 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfFindingEvent> ] ? ;
           <anomaly_analyses> @<OcsfAnomalyAnalysis> * ;
           <evidences> @<OcsfEvidences> * ;
+          <likelihood> @<OcsfStringT> ? ;
+          <likelihood_id> @<OcsfIntegerT> ? ;
+          <likelihood_score> @<OcsfIntegerT> ? ;
           <remediation> @<OcsfRemediation> ? ;
           <vulnerabilities> @<OcsfVulnerability> * ;
           <activity_id> @<OcsfIntegerT> ;
@@ -1357,11 +1437,7 @@ linkml:Sparqlpath xsd:string
           <is_alert> @<OcsfBooleanT> ? ;
           <malware> @<OcsfMalware> * ;
           <malware_scan_info> @<OcsfMalwareScanInfo> ? ;
-          <resources> @<OcsfResourceDetails> * ;
-          <risk_details> @<OcsfStringT> ? ;
-          <risk_level> @<OcsfStringT> ? ;
-          <risk_level_id> @<OcsfIntegerT> ? ;
-          <risk_score> @<OcsfIntegerT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
           <time_dt> @<OcsfDatetimeT> ? ;
@@ -1539,7 +1615,8 @@ linkml:Sparqlpath xsd:string
           <serialization> @<OcsfStringT> ? ;
           <serialization_id> @<OcsfIntegerT> ? ;
           <state> @<OcsfStringT> ? ;
-          <state_id> @<OcsfIntegerT> ?
+          <state_id> @<OcsfIntegerT> ? ;
+          <value> @<OcsfStringT> ?
        ) ;
        rdf:type [ <OcsfDigitalSignature> ] ?
     )
@@ -1695,6 +1772,55 @@ linkml:Sparqlpath xsd:string
     )
 }
 
+<OcsfDnsSoa> CLOSED {
+    (  $<OcsfDnsSoa_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <expire_interval> @<OcsfTimespan> ? ;
+          <minimum_ttl> @<OcsfTimespan> ? ;
+          <primary_server> @<OcsfStringT> ? ;
+          <refresh_interval> @<OcsfTimespan> ? ;
+          <responsible_party> @<OcsfStringT> ? ;
+          <retry_interval> @<OcsfTimespan> ? ;
+          <sequence_number> @<OcsfLongT> ?
+       ) ;
+       rdf:type [ <OcsfDnsSoa> ] ?
+    )
+}
+
+<OcsfDnsZoneTransferActivity> CLOSED {
+    (  $<OcsfDnsZoneTransferActivity_tes> (  &<OcsfNetworkEvent_tes> ;
+          rdf:type [ <OcsfNetworkEvent> ] ? ;
+          <authority> @<OcsfDnsResourceRecord> * ;
+          <dns_additional> @<OcsfDnsSection> ? ;
+          <dns_zone> @<OcsfHostnameT> ? ;
+          <num_records> @<OcsfIntegerT> ? ;
+          <rcode> @<OcsfStringT> ? ;
+          <rcode_id> @<OcsfIntegerT> ? ;
+          <records> @<OcsfDnsResourceRecord> * ;
+          <soa> @<OcsfDnsSoa> ? ;
+          <transaction_id> @<OcsfIntegerT> ? ;
+          <transfer_type> @<OcsfStringT> ? ;
+          <transfer_type_id> @<OcsfIntegerT> ? ;
+          <updated_soa> @<OcsfDnsSoa> ? ;
+          <activity_id> @<OcsfIntegerT> ;
+          <category_name> @<OcsfStringT> ? ;
+          <class_name> @<OcsfStringT> ? ;
+          <class_uid> @<OcsfIntegerT> ;
+          <load_balancer> @<OcsfLoadBalancer> ? ;
+          <observation_point_id> @<OcsfIntegerT> ? ;
+          <proxy> @<OcsfNetworkProxy> ? ;
+          <proxy_connection_info> @<OcsfNetworkConnectionInfo> ? ;
+          <proxy_endpoint> @<OcsfNetworkProxy> ? ;
+          <proxy_http_request> @<OcsfHttpRequest> ? ;
+          <proxy_http_response> @<OcsfHttpResponse> ? ;
+          <proxy_tls> @<OcsfTls> ? ;
+          <proxy_traffic> @<OcsfNetworkTraffic> ? ;
+          <type_uid> @<OcsfLongT>
+       ) ;
+       rdf:type [ <OcsfDnsZoneTransferActivity> ] ?
+    )
+}
+
 <OcsfDomainContact> CLOSED {
     (  $<OcsfDomainContact_tes> (  &<OcsfObjectBase_tes> ;
           rdf:type [ <OcsfObjectBase> ] ? ;
@@ -1738,7 +1864,6 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
-          <src_endpoint> @<OcsfNetworkEndpoint> ? ;
           <status> @<OcsfStringT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
           <traffic> @<OcsfNetworkTraffic> ? ;
@@ -1753,6 +1878,7 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfEntity> ] ? ;
           <data> @linkml:String ? ;
           <is_directed> @<OcsfBooleanT> ? ;
+          <labels> @<OcsfStringT> * ;
           <relation> @<OcsfStringT> ? ;
           <source> @<OcsfStringT> ;
           <target> @<OcsfStringT> ;
@@ -1831,7 +1957,9 @@ linkml:Sparqlpath xsd:string
           <class_uid> @<OcsfIntegerT> ;
           <type_uid> @<OcsfLongT> ;
           <ai_agent> @<OcsfAiAgent> ? ;
+          <ai_capability> @<OcsfAiCapability> ? ;
           <ai_model> @<OcsfAiModel> ? ;
+          <ai_status> @<OcsfAiStatus> ? ;
           <delegation> @<OcsfDelegation> ? ;
           <message_context> @<OcsfMessageContext> ?
        ) ;
@@ -1965,14 +2093,14 @@ linkml:Sparqlpath xsd:string
 }
 
 <OcsfEntity>  (
-    @<OcsfAccount> OR @<OcsfAiAgent> OR @<OcsfAiModel> OR @<OcsfAircraft> OR @<OcsfAnalytic> OR @<OcsfAssessment> OR
-    @<OcsfD3fTactic> OR @<OcsfD3fTechnique> OR @<OcsfDatabase> OR @<OcsfEdge> OR @<OcsfEndpoint> OR @<OcsfEvidences> OR
-    @<OcsfExtension> OR @<OcsfFeature> OR @<OcsfFile> OR @<OcsfGraph> OR @<OcsfGroup> OR @<OcsfIamRole> OR @<OcsfIdp> OR
-    @<OcsfImage> OR @<OcsfLoadBalancer> OR @<OcsfLogger> OR @<OcsfMalware> OR @<OcsfManagedEntity> OR @<OcsfMessageContext> OR
-    @<OcsfMitigation> OR @<OcsfNetworkInterface> OR @<OcsfOrganization> OR @<OcsfPeripheralDevice> OR @<OcsfPolicy> OR
-    @<OcsfProcessEntity> OR @<OcsfProduct> OR @<OcsfQueryInfo> OR @<OcsfReporter> OR @<OcsfResource> OR @<OcsfRule> OR @<OcsfScan>
-    OR @<OcsfSensorInfo> OR @<OcsfService> OR @<OcsfSubTechnique> OR @<OcsfTable> OR @<OcsfTactic> OR @<OcsfTechnique> OR
-    @<OcsfTrait> OR @<OcsfTransformationInfo> OR @<OcsfUser>
+    @<OcsfAccount> OR @<OcsfAiAgent> OR @<OcsfAiCapability> OR @<OcsfAiModel> OR @<OcsfAircraft> OR @<OcsfAnalytic> OR
+    @<OcsfAssessment> OR @<OcsfD3fTactic> OR @<OcsfD3fTechnique> OR @<OcsfDatabase> OR @<OcsfEdge> OR @<OcsfEndpoint> OR
+    @<OcsfEvidences> OR @<OcsfExtension> OR @<OcsfFeature> OR @<OcsfFile> OR @<OcsfGraph> OR @<OcsfGroup> OR @<OcsfIamRole> OR
+    @<OcsfIdp> OR @<OcsfImage> OR @<OcsfLoadBalancer> OR @<OcsfLogger> OR @<OcsfMalware> OR @<OcsfManagedEntity> OR
+    @<OcsfMessageContext> OR @<OcsfMitigation> OR @<OcsfNetworkInterface> OR @<OcsfOrganization> OR @<OcsfPeripheralDevice> OR
+    @<OcsfPhysicalSite> OR @<OcsfPolicy> OR @<OcsfProcessEntity> OR @<OcsfProduct> OR @<OcsfQueryInfo> OR @<OcsfReporter> OR
+    @<OcsfResource> OR @<OcsfRule> OR @<OcsfScan> OR @<OcsfSensorInfo> OR @<OcsfService> OR @<OcsfSiteZone> OR @<OcsfSubTechnique>
+    OR @<OcsfTable> OR @<OcsfTactic> OR @<OcsfTechnique> OR @<OcsfTrait> OR @<OcsfTransformationInfo> OR @<OcsfUser>
 )
 
 <OcsfEntity_struct> {
@@ -1999,6 +2127,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfEntityManagement> ] ?
@@ -2177,6 +2306,7 @@ linkml:Sparqlpath xsd:string
           <internal_name> @<OcsfStringT> ? ;
           <is_deleted> @<OcsfBooleanT> ? ;
           <is_encrypted> @<OcsfBooleanT> ? ;
+          <is_hidden> @<OcsfBooleanT> ? ;
           <is_public> @<OcsfBooleanT> ? ;
           <is_readonly> @<OcsfBooleanT> ? ;
           <is_system> @<OcsfBooleanT> ? ;
@@ -2189,6 +2319,7 @@ linkml:Sparqlpath xsd:string
           <path> @<OcsfFilePathT> ? ;
           <product> @<OcsfProduct> ? ;
           <security_descriptor> @<OcsfStringT> ? ;
+          <shannon_entropy> @<OcsfFloatT> ? ;
           <signature> @<OcsfDigitalSignature> ? ;
           <signatures> @<OcsfDigitalSignature> * ;
           <size> @<OcsfLongT> ? ;
@@ -2322,6 +2453,8 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfBaseEvent> ] ? ;
           &<OcsfIncidentProfile_tes> ;
           rdf:type [ <OcsfIncidentProfile> ] ? ;
+          &<OcsfPhysicalSiteProfile_tes> ;
+          rdf:type [ <OcsfPhysicalSiteProfile> ] ? ;
           <comment> @<OcsfStringT> ? ;
           <finding_info> @<OcsfFindingInfo> ;
           <notes> @<OcsfNote> * ;
@@ -2335,6 +2468,10 @@ linkml:Sparqlpath xsd:string
           <confidence_score> @<OcsfIntegerT> ? ;
           <device> @<OcsfDevice> ? ;
           <end_time> @<OcsfTimestampT> ? ;
+          <risk_details> @<OcsfStringT> ? ;
+          <risk_level> @<OcsfStringT> ? ;
+          <risk_level_id> @<OcsfIntegerT> ? ;
+          <risk_score> @<OcsfIntegerT> ? ;
           <start_time> @<OcsfTimestampT> ? ;
           <status> @<OcsfStringT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
@@ -2344,6 +2481,7 @@ linkml:Sparqlpath xsd:string
           <impact> @<OcsfStringT> ? ;
           <impact_id> @<OcsfIntegerT> ? ;
           <impact_score> @<OcsfIntegerT> ? ;
+          <is_declared_incident> @<OcsfBooleanT> ? ;
           <is_suspected_breach> @<OcsfBooleanT> ? ;
           <priority> @<OcsfStringT> ? ;
           <priority_id> @<OcsfIntegerT> ? ;
@@ -2351,7 +2489,8 @@ linkml:Sparqlpath xsd:string
           <ticket> @<OcsfTicket> ? ;
           <tickets> @<OcsfTicket> * ;
           <verdict> @<OcsfStringT> ? ;
-          <verdict_id> @<OcsfIntegerT> ?
+          <verdict_id> @<OcsfIntegerT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ?
        ) ;
        rdf:type [ <OcsfFindingEvent> ] ?
     )
@@ -2376,9 +2515,12 @@ linkml:Sparqlpath xsd:string
           <modified_time_dt> @<OcsfDatetimeT> ? ;
           <product> @<OcsfProduct> ? ;
           <product_uid> @<OcsfStringT> ? ;
+          <query_info> @<OcsfQueryInfo> ? ;
           <related_analytics> @<OcsfAnalytic> * ;
           <related_events> @<OcsfRelatedEvent> * ;
           <related_events_count> @<OcsfIntegerT> ? ;
+          <resolved_time> @<OcsfTimestampT> ? ;
+          <resolved_time_dt> @<OcsfDatetimeT> ? ;
           <src_url> @<OcsfUrlT> ? ;
           <tags> @<OcsfKeyValueObject> * ;
           <title> @<OcsfStringT> ? ;
@@ -2406,17 +2548,34 @@ linkml:Sparqlpath xsd:string
     )
 }
 
-<OcsfFirewallRule> CLOSED {
-    (  $<OcsfFirewallRule_tes> (  &<OcsfRule_tes> ;
-          rdf:type [ <OcsfRule> ] ? ;
-          <condition> @<OcsfStringT> ? ;
-          <duration> @<OcsfLongT> ? ;
-          <match_details> @<OcsfStringT> * ;
-          <match_location> @<OcsfStringT> ? ;
-          <rate_limit> @<OcsfIntegerT> ? ;
-          <sensitivity> @<OcsfStringT> ?
+<OcsfFirewallRule>  (
+    CLOSED {
+       (  $<OcsfFirewallRule_tes> (  &<OcsfRule_tes> ;
+             rdf:type [ <OcsfRule> ] ? ;
+             <condition> @<OcsfStringT> ? ;
+             <duration> @<OcsfLongT> ? ;
+             <match_details> @<OcsfStringT> * ;
+             <match_location> @<OcsfStringT> ? ;
+             <rate_limit> @<OcsfIntegerT> ? ;
+             <sensitivity> @<OcsfStringT> ? ;
+             <desc> @<OcsfStringT> ? ;
+             <name> @<OcsfStringT> ? ;
+             <uid> @<OcsfStringT> ?
+          ) ;
+          rdf:type [ <OcsfFirewallRule> ] ?
+       )
+    } OR @<OcsfFirewallRuleEvaluation>
+)
+
+<OcsfFirewallRuleEvaluation> CLOSED {
+    (  $<OcsfFirewallRuleEvaluation_tes> (  &<OcsfFirewallRule_tes> ;
+          rdf:type [ <OcsfFirewallRule> ] ? ;
+          <action> @<OcsfStringT> ? ;
+          <action_id> @<OcsfIntegerT> ? ;
+          <disposition> @<OcsfStringT> ? ;
+          <disposition_id> @<OcsfIntegerT> ?
        ) ;
-       rdf:type [ <OcsfFirewallRule> ] ?
+       rdf:type [ <OcsfFirewallRuleEvaluation> ] ?
     )
 }
 
@@ -2539,6 +2698,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfGroupManagement> ] ?
@@ -2692,6 +2852,7 @@ linkml:Sparqlpath xsd:string
           <class_uid> @<OcsfIntegerT> ;
           <comment> @<OcsfStringT> ? ;
           <end_time_dt> @<OcsfDatetimeT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <resources> @<OcsfResourceDetails> * ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
@@ -2712,15 +2873,20 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfBaseEvent> ] ? ;
           &<OcsfAiOperationProfile_tes> ;
           rdf:type [ <OcsfAiOperationProfile> ] ? ;
+          &<OcsfPhysicalSiteProfile_tes> ;
+          rdf:type [ <OcsfPhysicalSiteProfile> ] ? ;
           <http_request> @<OcsfHttpRequest> ? ;
           <http_response> @<OcsfHttpResponse> ? ;
           <src_endpoint> @<OcsfNetworkEndpoint> ? ;
           <actor> @<OcsfActor> ? ;
           <category_uid> @<OcsfIntegerT> ;
           <ai_agent> @<OcsfAiAgent> ? ;
+          <ai_capability> @<OcsfAiCapability> ? ;
           <ai_model> @<OcsfAiModel> ? ;
+          <ai_status> @<OcsfAiStatus> ? ;
           <delegation> @<OcsfDelegation> ? ;
-          <message_context> @<OcsfMessageContext> ?
+          <message_context> @<OcsfMessageContext> ? ;
+          <physical_site> @<OcsfPhysicalSite> ?
        ) ;
        rdf:type [ <OcsfIamEvent> ] ?
     )
@@ -2799,6 +2965,8 @@ linkml:Sparqlpath xsd:string
 <OcsfIncidentFinding> CLOSED {
     (  $<OcsfIncidentFinding_tes> (  &<OcsfBaseEvent_tes> ;
           rdf:type [ <OcsfBaseEvent> ] ? ;
+          &<OcsfPhysicalSiteProfile_tes> ;
+          rdf:type [ <OcsfPhysicalSiteProfile> ] ? ;
           <assignee> @<OcsfUser> ? ;
           <assignee_group> @<OcsfGroup> ? ;
           <comment> @<OcsfStringT> ? ;
@@ -2807,10 +2975,13 @@ linkml:Sparqlpath xsd:string
           <impact> @<OcsfStringT> ? ;
           <impact_id> @<OcsfIntegerT> ? ;
           <impact_score> @<OcsfIntegerT> ? ;
+          <is_declared_incident> @<OcsfBooleanT> ? ;
           <is_suspected_breach> @<OcsfBooleanT> ? ;
           <notes> @<OcsfNote> * ;
           <priority> @<OcsfStringT> ? ;
           <priority_id> @<OcsfIntegerT> ? ;
+          <resolved_time> @<OcsfTimestampT> ? ;
+          <resolved_time_dt> @<OcsfDatetimeT> ? ;
           <src_url> @<OcsfUrlT> ? ;
           <ticket> @<OcsfTicket> ? ;
           <tickets> @<OcsfTicket> * ;
@@ -2829,6 +3000,7 @@ linkml:Sparqlpath xsd:string
           <confidence_score> @<OcsfIntegerT> ? ;
           <end_time> @<OcsfTimestampT> ? ;
           <end_time_dt> @<OcsfDatetimeT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <start_time> @<OcsfTimestampT> ? ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status> @<OcsfStringT> ? ;
@@ -2849,6 +3021,7 @@ linkml:Sparqlpath xsd:string
           <impact> @<OcsfStringT> ? ;
           <impact_id> @<OcsfIntegerT> ? ;
           <impact_score> @<OcsfIntegerT> ? ;
+          <is_declared_incident> @<OcsfBooleanT> ? ;
           <is_suspected_breach> @<OcsfBooleanT> ? ;
           <priority> @<OcsfStringT> ? ;
           <priority_id> @<OcsfIntegerT> ? ;
@@ -2895,6 +3068,8 @@ linkml:Sparqlpath xsd:string
 <OcsfJob> CLOSED {
     (  $<OcsfJob_tes> (  &<OcsfObjectBase_tes> ;
           rdf:type [ <OcsfObjectBase> ] ? ;
+          <bytes_processed> @<OcsfLongT> ? ;
+          <bytes_written> @<OcsfLongT> ? ;
           <cmd_line> @<OcsfStringT> ? ;
           <created_time> @<OcsfTimestampT> ? ;
           <created_time_dt> @<OcsfDatetimeT> ? ;
@@ -2907,8 +3082,14 @@ linkml:Sparqlpath xsd:string
           <name> @<OcsfStringT> ? ;
           <next_run_time> @<OcsfTimestampT> ? ;
           <next_run_time_dt> @<OcsfDatetimeT> ? ;
+          <progress_current> @<OcsfLongT> ? ;
+          <progress_total> @<OcsfLongT> ? ;
+          <progress_unit> @<OcsfStringT> ? ;
+          <progress_unit_id> @<OcsfIntegerT> ? ;
+          <queue_name> @<OcsfStringT> ? ;
           <run_state> @<OcsfStringT> ? ;
           <run_state_id> @<OcsfIntegerT> ? ;
+          <throughput> @<OcsfLongT> ? ;
           <type> @<OcsfStringT> ? ;
           <type_id> @<OcsfIntegerT> ? ;
           <uid> @<OcsfStringT> ? ;
@@ -3165,6 +3346,8 @@ linkml:Sparqlpath xsd:string
     CLOSED {
        (  $<OcsfLocation_tes> (  &<OcsfObjectBase_tes> ;
              rdf:type [ <OcsfObjectBase> ] ? ;
+             &<OcsfPhysicalSiteProfile_tes> ;
+             rdf:type [ <OcsfPhysicalSiteProfile> ] ? ;
              <aerial_height> @<OcsfStringT> ? ;
              <city> @<OcsfStringT> ? ;
              <continent> @<OcsfStringT> ? ;
@@ -3182,7 +3365,8 @@ linkml:Sparqlpath xsd:string
              <postal_code> @<OcsfStringT> ? ;
              <pressure_altitude> @<OcsfStringT> ? ;
              <provider> @<OcsfStringT> ? ;
-             <region> @<OcsfStringT> ?
+             <region> @<OcsfStringT> ? ;
+             <physical_site> @<OcsfPhysicalSite> ?
           ) ;
           rdf:type [ <OcsfLocation> ] ?
        )
@@ -3195,6 +3379,8 @@ linkml:Sparqlpath xsd:string
           <device> @<OcsfDevice> ? ;
           <event_uid> @<OcsfStringT> ? ;
           <is_truncated> @<OcsfBooleanT> ? ;
+          <log_facility> @<OcsfStringT> ? ;
+          <log_facility_id> @<OcsfIntegerT> ? ;
           <log_format> @<OcsfStringT> ? ;
           <log_level> @<OcsfStringT> ? ;
           <log_name> @<OcsfStringT> ? ;
@@ -3203,6 +3389,8 @@ linkml:Sparqlpath xsd:string
           <logged_time> @<OcsfTimestampT> ? ;
           <logged_time_dt> @<OcsfDatetimeT> ? ;
           <product> @<OcsfProduct> ? ;
+          <received_time> @<OcsfTimestampT> ? ;
+          <received_time_dt> @<OcsfDatetimeT> ? ;
           <transmit_time> @<OcsfTimestampT> ? ;
           <transmit_time_dt> @<OcsfDatetimeT> ? ;
           <untruncated_size> @<OcsfIntegerT> ? ;
@@ -3339,6 +3527,8 @@ linkml:Sparqlpath xsd:string
           <extensions> @<OcsfExtension> * ;
           <is_truncated> @<OcsfBooleanT> ? ;
           <labels> @<OcsfStringT> * ;
+          <log_facility> @<OcsfStringT> ? ;
+          <log_facility_id> @<OcsfIntegerT> ? ;
           <log_format> @<OcsfStringT> ? ;
           <log_level> @<OcsfStringT> ? ;
           <log_name> @<OcsfStringT> ? ;
@@ -3356,6 +3546,8 @@ linkml:Sparqlpath xsd:string
           <processed_time_dt> @<OcsfDatetimeT> ? ;
           <product> @<OcsfProduct> ;
           <profiles> @<OcsfStringT> * ;
+          <received_time> @<OcsfTimestampT> ? ;
+          <received_time_dt> @<OcsfDatetimeT> ? ;
           <reporter> @<OcsfReporter> ? ;
           <sequence> @<OcsfIntegerT> ? ;
           <source> @<OcsfStringT> ? ;
@@ -3481,6 +3673,9 @@ linkml:Sparqlpath xsd:string
           <direction> @<OcsfStringT> ? ;
           <direction_id> @<OcsfIntegerT> ;
           <flag_history> @<OcsfStringT> ? ;
+          <icmp_code> @<OcsfIntegerT> ? ;
+          <icmp_type> @<OcsfIntegerT> ? ;
+          <icmp_uid> @<OcsfIntegerT> ? ;
           <protocol_name> @<OcsfStringT> ? ;
           <protocol_num> @<OcsfIntegerT> ? ;
           <protocol_ver> @<OcsfStringT> ? ;
@@ -3524,6 +3719,8 @@ linkml:Sparqlpath xsd:string
              <port> @<OcsfPortT> ? ;
              <proxy_endpoint> @<OcsfNetworkProxy> ? ;
              <svc_name> @<OcsfStringT> ? ;
+             <wifi> @<OcsfWifi> ? ;
+             <domain> @<OcsfStringT> ? ;
              <type> @<OcsfStringT> ? ;
              <type_id> @<OcsfIntegerT> ? ;
              <uid> @<OcsfStringT> ?
@@ -3534,9 +3731,9 @@ linkml:Sparqlpath xsd:string
 )
 
 <OcsfNetworkEvent>  (
-    @<OcsfDhcpActivity> OR @<OcsfDnsActivity> OR @<OcsfFtpActivity> OR @<OcsfHttpActivity> OR @<OcsfNetworkActivity> OR
-    @<OcsfNetworkFileActivity> OR @<OcsfNtpActivity> OR @<OcsfRdpActivity> OR @<OcsfSmbActivity> OR @<OcsfSshActivity> OR
-    @<OcsfTunnelActivity>
+    @<OcsfDhcpActivity> OR @<OcsfDnsActivity> OR @<OcsfDnsZoneTransferActivity> OR @<OcsfFtpActivity> OR @<OcsfHttpActivity> OR
+    @<OcsfNetworkActivity> OR @<OcsfNetworkFileActivity> OR @<OcsfNtpActivity> OR @<OcsfRdpActivity> OR @<OcsfSmbActivity> OR
+    @<OcsfSshActivity> OR @<OcsfTunnelActivity>
 )
 
 <OcsfNetworkEvent_struct> {
@@ -3571,7 +3768,9 @@ linkml:Sparqlpath xsd:string
           <proxy_traffic> @<OcsfNetworkTraffic> ? ;
           <load_balancer> @<OcsfLoadBalancer> ? ;
           <ai_agent> @<OcsfAiAgent> ? ;
+          <ai_capability> @<OcsfAiCapability> ? ;
           <ai_model> @<OcsfAiModel> ? ;
+          <ai_status> @<OcsfAiStatus> ? ;
           <delegation> @<OcsfDelegation> ? ;
           <message_context> @<OcsfMessageContext> ?
        ) ;
@@ -3619,6 +3818,7 @@ linkml:Sparqlpath xsd:string
           <subnet_prefix> @<OcsfIntegerT> ? ;
           <type> @<OcsfStringT> ? ;
           <type_id> @<OcsfIntegerT> ? ;
+          <wifi> @<OcsfWifi> ? ;
           <name> @<OcsfStringT> ? ;
           <uid> @<OcsfStringT> ?
        ) ;
@@ -3682,6 +3882,9 @@ linkml:Sparqlpath xsd:string
           <chunks> @<OcsfLongT> ? ;
           <chunks_in> @<OcsfLongT> ? ;
           <chunks_out> @<OcsfLongT> ? ;
+          <data_bytes> @<OcsfLongT> ? ;
+          <data_bytes_in> @<OcsfLongT> ? ;
+          <data_bytes_out> @<OcsfLongT> ? ;
           <end_time> @<OcsfTimestampT> ? ;
           <end_time_dt> @<OcsfDatetimeT> ? ;
           <packets> @<OcsfLongT> ? ;
@@ -3700,6 +3903,7 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfObjectBase> ] ? ;
           <data> @linkml:String ? ;
           <desc> @<OcsfStringT> ? ;
+          <labels> @<OcsfStringT> * ;
           <name> @<OcsfStringT> ? ;
           <type> @<OcsfStringT> ? ;
           <uid> @<OcsfStringT>
@@ -3760,28 +3964,29 @@ linkml:Sparqlpath xsd:string
 
 <OcsfObjectBase>  (
     @<OcsfAccessAnalysisResult> OR @<OcsfActor> OR @<OcsfAdditionalRestriction> OR @<OcsfAdvisory> OR @<OcsfAffectedCode> OR
-    @<OcsfAgent> OR @<OcsfAnomaly> OR @<OcsfApi> OR @<OcsfApplication> OR @<OcsfAttack> OR @<OcsfAttestation> OR @<OcsfAuthFactor>
-    OR @<OcsfAuthorization> OR @<OcsfAutonomousSystem> OR @<OcsfBaseline> OR @<OcsfCampaign> OR @<OcsfCertificate> OR @<OcsfCheck>
-    OR @<OcsfCisBenchmark> OR @<OcsfCisBenchmarkResult> OR @<OcsfCisControl> OR @<OcsfCisCsc> OR @<OcsfClassifierDetails> OR
-    @<OcsfClipboard> OR @<OcsfClipboardItem> OR @<OcsfCloud> OR @<OcsfCompliance> OR @<OcsfContainer> OR @<OcsfCpuInfo> OR
-    @<OcsfCve> OR @<OcsfCvss> OR @<OcsfCwe> OR @<OcsfD3fend> OR @<OcsfDataClassification> OR @<OcsfDceRpc> OR @<OcsfDelegation> OR
-    @<OcsfDeviceHwInfo> OR @<OcsfDigitalSignature> OR @<OcsfDiscoveryDetails> OR @<OcsfDisplay> OR @<OcsfDnsQuery> OR
-    @<OcsfDnsResourceRecord> OR @<OcsfDnsSection> OR @<OcsfDomainContact> OR @<OcsfDownloadInfo> OR @<OcsfEmail> OR
-    @<OcsfEmailAuth> OR @<OcsfEncryptionDetails> OR @<OcsfEndpointConnection> OR @<OcsfEnrichment> OR @<OcsfEntity> OR
-    @<OcsfEnvironmentVariable> OR @<OcsfEpss> OR @<OcsfFinding> OR @<OcsfFindingInfo> OR @<OcsfFingerprint> OR
-    @<OcsfFunctionInvocation> OR @<OcsfGpuInfo> OR @<OcsfHassh> OR @<OcsfHttpCookie> OR @<OcsfHttpHeader> OR @<OcsfHttpRequest> OR
-    @<OcsfHttpResponse> OR @<OcsfIdentityActivityMetrics> OR @<OcsfJa4Fingerprint> OR @<OcsfJob> OR @<OcsfKbArticle> OR
-    @<OcsfKernel> OR @<OcsfKernelDriver> OR @<OcsfKeyValueObject> OR @<OcsfKeyboardInfo> OR @<OcsfKillChainPhase> OR
-    @<OcsfLdapPerson> OR @<OcsfLocation> OR @<OcsfLongString> OR @<OcsfMetadata> OR @<OcsfMetric> OR @<OcsfModule> OR
-    @<OcsfNetworkConnectionInfo> OR @<OcsfNetworkTraffic> OR @<OcsfNode> OR @<OcsfNote> OR @<OcsfObservable> OR @<OcsfObservation>
-    OR @<OcsfOccurrenceDetails> OR @<OcsfOs> OR @<OcsfOsint> OR @<OcsfPackage> OR @<OcsfPacket> OR @<OcsfParameter> OR
-    @<OcsfPermissionAnalysisResult> OR @<OcsfPortInfo> OR @<OcsfPrevEvent> OR @<OcsfPrivilegeAttackInfo> OR @<OcsfPrivilegeInfo> OR
-    @<OcsfProgrammaticCredential> OR @<OcsfRelatedEvent> OR @<OcsfRemediation> OR @<OcsfReputation> OR @<OcsfRequest> OR
-    @<OcsfResponse> OR @<OcsfRpcInterface> OR @<OcsfSan> OR @<OcsfSbom> OR @<OcsfScim> OR @<OcsfScript> OR @<OcsfSecurityState> OR
+    @<OcsfAgent> OR @<OcsfAiStatus> OR @<OcsfAnalysisTarget> OR @<OcsfAnomaly> OR @<OcsfAnomalyAnalysis> OR @<OcsfApi> OR
+    @<OcsfApplication> OR @<OcsfAttack> OR @<OcsfAttestation> OR @<OcsfAuthFactor> OR @<OcsfAuthorization> OR
+    @<OcsfAutonomousSystem> OR @<OcsfBaseline> OR @<OcsfCampaign> OR @<OcsfCertificate> OR @<OcsfCheck> OR @<OcsfCisBenchmark> OR
+    @<OcsfCisBenchmarkResult> OR @<OcsfCisControl> OR @<OcsfCisCsc> OR @<OcsfClassifierDetails> OR @<OcsfClipboard> OR
+    @<OcsfClipboardItem> OR @<OcsfCloud> OR @<OcsfCompliance> OR @<OcsfContainer> OR @<OcsfCpuInfo> OR @<OcsfCve> OR @<OcsfCvss> OR
+    @<OcsfCwe> OR @<OcsfD3fend> OR @<OcsfDataClassification> OR @<OcsfDceRpc> OR @<OcsfDelegation> OR @<OcsfDeviceHwInfo> OR
+    @<OcsfDigitalSignature> OR @<OcsfDiscoveryDetails> OR @<OcsfDisplay> OR @<OcsfDnsQuery> OR @<OcsfDnsResourceRecord> OR
+    @<OcsfDnsSection> OR @<OcsfDnsSoa> OR @<OcsfDomainContact> OR @<OcsfDownloadInfo> OR @<OcsfEmail> OR @<OcsfEmailAuth> OR
+    @<OcsfEncryptionDetails> OR @<OcsfEndpointConnection> OR @<OcsfEnrichment> OR @<OcsfEntity> OR @<OcsfEnvironmentVariable> OR
+    @<OcsfEpss> OR @<OcsfFinding> OR @<OcsfFindingInfo> OR @<OcsfFingerprint> OR @<OcsfFunctionInvocation> OR @<OcsfGpuInfo> OR
+    @<OcsfHassh> OR @<OcsfHttpCookie> OR @<OcsfHttpHeader> OR @<OcsfHttpRequest> OR @<OcsfHttpResponse> OR
+    @<OcsfIdentityActivityMetrics> OR @<OcsfJa4Fingerprint> OR @<OcsfJob> OR @<OcsfKbArticle> OR @<OcsfKernel> OR
+    @<OcsfKernelDriver> OR @<OcsfKeyValueObject> OR @<OcsfKeyboardInfo> OR @<OcsfKillChainPhase> OR @<OcsfLdapPerson> OR
+    @<OcsfLocation> OR @<OcsfLongString> OR @<OcsfMetadata> OR @<OcsfMetric> OR @<OcsfModule> OR @<OcsfNetworkConnectionInfo> OR
+    @<OcsfNetworkTraffic> OR @<OcsfNode> OR @<OcsfNote> OR @<OcsfObservable> OR @<OcsfObservation> OR @<OcsfOccurrenceDetails> OR
+    @<OcsfOs> OR @<OcsfOsint> OR @<OcsfPackage> OR @<OcsfPacket> OR @<OcsfParameter> OR @<OcsfPermissionAnalysisResult> OR
+    @<OcsfPortInfo> OR @<OcsfPrevEvent> OR @<OcsfPrivilegeAttackInfo> OR @<OcsfPrivilegeInfo> OR @<OcsfProgrammaticCredential> OR
+    @<OcsfQueryEvidence> OR @<OcsfRelatedEvent> OR @<OcsfRemediation> OR @<OcsfReputation> OR @<OcsfRequest> OR @<OcsfResponse> OR
+    @<OcsfRpcInterface> OR @<OcsfSan> OR @<OcsfSbom> OR @<OcsfScim> OR @<OcsfScript> OR @<OcsfSecurityState> OR
     @<OcsfServicePrivilegeAnalysis> OR @<OcsfSession> OR @<OcsfSoftwareComponent> OR @<OcsfSpan> OR @<OcsfSso> OR
-    @<OcsfThreatActor> OR @<OcsfTicket> OR @<OcsfTimespan> OR @<OcsfTls> OR @<OcsfTlsExtension> OR @<OcsfToken> OR @<OcsfTrace> OR
-    @<OcsfTsig> OR @<OcsfUrl> OR @<OcsfVendorAttributes> OR @<OcsfVulnerability> OR @<OcsfWhois> OR @<OcsfWinRegKey> OR
-    @<OcsfWinRegValue>
+    @<OcsfStartupItem> OR @<OcsfThreatActor> OR @<OcsfTicket> OR @<OcsfTimespan> OR @<OcsfTls> OR @<OcsfTlsExtension> OR
+    @<OcsfToken> OR @<OcsfTrace> OR @<OcsfTsig> OR @<OcsfUrl> OR @<OcsfVendorAttributes> OR @<OcsfVulnerability> OR @<OcsfWhois> OR
+    @<OcsfWifi> OR @<OcsfWinRegKey> OR @<OcsfWinRegValue>
 )
 
 <OcsfObjectBase_struct> {
@@ -4080,6 +4285,25 @@ linkml:Sparqlpath xsd:string
     )
 }
 
+<OcsfPhysicalSite> CLOSED {
+    (  $<OcsfPhysicalSite_tes> (  &<OcsfEntity_tes> ;
+          rdf:type [ <OcsfEntity> ] ? ;
+          <building> @<OcsfStringT> ? ;
+          <floor> @<OcsfStringT> ? ;
+          <site_zone> @<OcsfSiteZone> ? ;
+          <name> @<OcsfStringT> ? ;
+          <uid> @<OcsfStringT> ?
+       ) ;
+       rdf:type [ <OcsfPhysicalSite> ] ?
+    )
+}
+
+<OcsfPhysicalSiteProfile> {
+    (  $<OcsfPhysicalSiteProfile_tes> <physical_site> @<OcsfPhysicalSite> ? ;
+       rdf:type [ <OcsfPhysicalSiteProfile> ] ?
+    )
+}
+
 <OcsfPolicy> CLOSED {
     (  $<OcsfPolicy_tes> (  &<OcsfEntity_tes> ;
           rdf:type [ <OcsfEntity> ] ? ;
@@ -4153,6 +4377,7 @@ linkml:Sparqlpath xsd:string
           rdf:type [ <OcsfMacosUsersProfile> ] ? ;
           <ai_agent> @<OcsfAiAgent> ? ;
           <ancestry> @<OcsfProcessEntity> * ;
+          <call_stack> @<OcsfStringT> * ;
           <environment_variables> @<OcsfEnvironmentVariable> * ;
           <file> @<OcsfFile> ? ;
           <hosted_ai_agent_list> @<OcsfAiAgent> * ;
@@ -4168,6 +4393,8 @@ linkml:Sparqlpath xsd:string
           <terminated_time> @<OcsfTimestampT> ? ;
           <terminated_time_dt> @<OcsfDatetimeT> ? ;
           <tid> @<OcsfIntegerT> ? ;
+          <token_elevation_type> @<OcsfStringT> ? ;
+          <token_elevation_type_id> @<OcsfIntegerT> ? ;
           <user> @<OcsfUser> ? ;
           <working_directory> @<OcsfStringT> ? ;
           <xattributes> @<OcsfObject> ? ;
@@ -4194,6 +4421,8 @@ linkml:Sparqlpath xsd:string
           <module> @<OcsfModule> ? ;
           <process> @<OcsfProcess> ;
           <requested_permissions> @<OcsfIntegerT> ? ;
+          <terminating_signal> @<OcsfStringT> ? ;
+          <terminating_signal_id> @<OcsfIntegerT> ? ;
           <activity_id> @<OcsfIntegerT> ;
           <actor> @<OcsfActor> ;
           <category_name> @<OcsfStringT> ? ;
@@ -4283,7 +4512,9 @@ linkml:Sparqlpath xsd:string
 }
 
 <OcsfQueryEvidence> CLOSED {
-    (  $<OcsfQueryEvidence_tes> (  <connection_info> @<OcsfNetworkConnectionInfo> ? ;
+    (  $<OcsfQueryEvidence_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <connection_info> @<OcsfNetworkConnectionInfo> ? ;
           <file> @<OcsfFile> ? ;
           <folder> @<OcsfFile> ? ;
           <group> @<OcsfGroup> ? ;
@@ -4372,6 +4603,7 @@ linkml:Sparqlpath xsd:string
           <created_time> @<OcsfTimestampT> ? ;
           <created_time_dt> @<OcsfDatetimeT> ? ;
           <desc> @<OcsfStringT> ? ;
+          <finding_info> @<OcsfFindingInfo> ? ;
           <first_seen_time> @<OcsfTimestampT> ? ;
           <first_seen_time_dt> @<OcsfDatetimeT> ? ;
           <kill_chain> @<OcsfKillChainPhase> * ;
@@ -4382,6 +4614,11 @@ linkml:Sparqlpath xsd:string
           <observables> @<OcsfObservable> * ;
           <product> @<OcsfProduct> ? ;
           <product_uid> @<OcsfStringT> ? ;
+          <raw_data> @<OcsfStringT> ? ;
+          <risk_details> @<OcsfStringT> ? ;
+          <risk_level> @<OcsfStringT> ? ;
+          <risk_level_id> @<OcsfIntegerT> ? ;
+          <risk_score> @<OcsfIntegerT> ? ;
           <severity> @<OcsfStringT> ? ;
           <severity_id> @<OcsfIntegerT> ? ;
           <status> @<OcsfStringT> ? ;
@@ -4389,6 +4626,7 @@ linkml:Sparqlpath xsd:string
           <title> @<OcsfStringT> ? ;
           <traits> @<OcsfTrait> * ;
           <type> @<OcsfStringT> ? ;
+          <type_id> @<OcsfIntegerT> ? ;
           <type_name> @<OcsfStringT> ? ;
           <type_uid> @<OcsfLongT> ? ;
           <uid> @<OcsfStringT>
@@ -4550,9 +4788,11 @@ linkml:Sparqlpath xsd:string
           <resources> @<OcsfResourceDetails> * ;
           <updated_role> @<OcsfIamRole> ? ;
           <activity_id> @<OcsfIntegerT> ;
+          <ai_agent> @<OcsfAiAgent> ? ;
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfRoleManagement> ] ?
@@ -4740,6 +4980,7 @@ linkml:Sparqlpath xsd:string
 <OcsfSecurityControlProfile> {
     (  $<OcsfSecurityControlProfile_tes> (  <action> @<OcsfStringT> ? ;
           <action_id> @<OcsfIntegerT> ? ;
+          <additional_firewall_rules> @<OcsfFirewallRuleEvaluation> * ;
           <attacks> @<OcsfAttack> * ;
           <authorizations> @<OcsfAuthorization> * ;
           <confidence> @<OcsfStringT> ? ;
@@ -4876,6 +5117,7 @@ linkml:Sparqlpath xsd:string
           <expiration_reason> @<OcsfStringT> ? ;
           <expiration_time> @<OcsfTimestampT> ? ;
           <expiration_time_dt> @<OcsfDatetimeT> ? ;
+          <is_elevated> @<OcsfBooleanT> ? ;
           <is_mfa> @<OcsfBooleanT> ? ;
           <is_remote> @<OcsfBooleanT> ? ;
           <is_vpn> @<OcsfBooleanT> ? ;
@@ -4900,6 +5142,17 @@ linkml:Sparqlpath xsd:string
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfSessionQuery> ] ?
+    )
+}
+
+<OcsfSiteZone> CLOSED {
+    (  $<OcsfSiteZone_tes> (  &<OcsfEntity_tes> ;
+          rdf:type [ <OcsfEntity> ] ? ;
+          <is_armed> @<OcsfBooleanT> ? ;
+          <type> @<OcsfStringT> ? ;
+          <type_id> @<OcsfIntegerT> ?
+       ) ;
+       rdf:type [ <OcsfSiteZone> ] ?
     )
 }
 
@@ -5046,7 +5299,9 @@ linkml:Sparqlpath xsd:string
 }
 
 <OcsfStartupItem> CLOSED {
-    (  $<OcsfStartupItem_tes> (  <driver> @<OcsfKernelDriver> ? ;
+    (  $<OcsfStartupItem_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <driver> @<OcsfKernelDriver> ? ;
           <job> @<OcsfJob> ? ;
           <name> @<OcsfStringT> ;
           <process> @<OcsfProcess> ? ;
@@ -5105,7 +5360,9 @@ linkml:Sparqlpath xsd:string
           <category_uid> @<OcsfIntegerT> ;
           <device> @<OcsfDevice> ;
           <ai_agent> @<OcsfAiAgent> ? ;
+          <ai_capability> @<OcsfAiCapability> ? ;
           <ai_model> @<OcsfAiModel> ? ;
+          <ai_status> @<OcsfAiStatus> ? ;
           <delegation> @<OcsfDelegation> ? ;
           <message_context> @<OcsfMessageContext> ?
        ) ;
@@ -5285,6 +5542,7 @@ linkml:Sparqlpath xsd:string
     (  $<OcsfTrait_tes> (  &<OcsfEntity_tes> ;
           rdf:type [ <OcsfEntity> ] ? ;
           <category> @<OcsfStringT> ? ;
+          <desc> @<OcsfStringT> ? ;
           <type> @<OcsfStringT> ? ;
           <values> @<OcsfStringT> * ;
           <name> @<OcsfStringT> ? ;
@@ -5469,6 +5727,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfUserAccess> ] ?
@@ -5504,6 +5763,7 @@ linkml:Sparqlpath xsd:string
           <category_name> @<OcsfStringT> ? ;
           <class_name> @<OcsfStringT> ? ;
           <class_uid> @<OcsfIntegerT> ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <type_uid> @<OcsfLongT>
        ) ;
        rdf:type [ <OcsfUserManagement> ] ?
@@ -5584,6 +5844,7 @@ linkml:Sparqlpath xsd:string
           <class_uid> @<OcsfIntegerT> ;
           <comment> @<OcsfStringT> ? ;
           <end_time_dt> @<OcsfDatetimeT> ? ;
+          <physical_site> @<OcsfPhysicalSite> ? ;
           <resources> @<OcsfResourceDetails> * ;
           <start_time_dt> @<OcsfDatetimeT> ? ;
           <status_id> @<OcsfIntegerT> ? ;
@@ -5690,6 +5951,31 @@ linkml:Sparqlpath xsd:string
           <subnet> @<OcsfSubnetT> ?
        ) ;
        rdf:type [ <OcsfWhois> ] ?
+    )
+}
+
+<OcsfWifi> CLOSED {
+    (  $<OcsfWifi_tes> (  &<OcsfObjectBase_tes> ;
+          rdf:type [ <OcsfObjectBase> ] ? ;
+          <access_point_status> @<OcsfStringT> ? ;
+          <access_point_status_id> @<OcsfIntegerT> ? ;
+          <band> @<OcsfStringT> ? ;
+          <band_id> @<OcsfIntegerT> ? ;
+          <bssid> @<OcsfMacT> ? ;
+          <channel_number> @<OcsfIntegerT> ? ;
+          <cipher> @<OcsfStringT> ? ;
+          <data_rate> @<OcsfFloatT> ? ;
+          <is_access_point_on_wired_network> @<OcsfBooleanT> ? ;
+          <noise_floor> @<OcsfIntegerT> ? ;
+          <rssi> @<OcsfIntegerT> ? ;
+          <security_protocol> @<OcsfStringT> ? ;
+          <security_protocol_id> @<OcsfIntegerT> ? ;
+          <signal_noise_ratio> @<OcsfIntegerT> ? ;
+          <signal_strength> @<OcsfIntegerT> ? ;
+          <ssid> @<OcsfStringT> ? ;
+          <standard> @<OcsfStringT> ?
+       ) ;
+       rdf:type [ <OcsfWifi> ] ?
     )
 }
 

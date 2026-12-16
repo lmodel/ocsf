@@ -29,7 +29,7 @@ SUFFIX = "-minimal.yaml"
 HEADER = (
     "# The least that {name} requires. scripts/make_examples.py writes this file.\n"
 )
-EDITION = "1.9.0"
+EDITION = "1.10.0"
 
 SCALARS = {
     "ocsf_boolean_t": True,

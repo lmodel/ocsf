@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,6 +24,7 @@ public class OcsfNetworkInterface extends OcsfEntity {
   private Integer subnetPrefix;
   private String type;
   private Integer typeId;
+  private OcsfWifi wifi;
 
 
 }

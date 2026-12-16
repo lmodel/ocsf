@@ -4,12 +4,12 @@ name: ocsf_events_findings
 title: 'OCSF event classes: Findings'
 description: Findings events report findings, detections, and possible resolutions of malware,
   anomalies, or other actions performed by security products.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -38,6 +38,7 @@ classes:
     is_a: OcsfBaseEvent
     mixins:
       - OcsfIncidentProfile
+      - OcsfPhysicalSiteProfile
     in_subset:
       - ocsf_category_findings
     instantiates:
@@ -45,7 +46,7 @@ classes:
     annotations:
       ocsf_key: finding
       ocsf_category: findings
-      ocsf_profiles: incident
+      ocsf_profiles: incident physical_site
     slots:
       - comment
       - finding_info
@@ -69,9 +70,6 @@ classes:
         annotations:
           ocsf_group: context
       confidence:
-        description: The confidence, normalized to the caption of the confidence_id value.
-          In the case of 'Other', it is defined by the event source and should be the same
-          as <code>confidence_score</code> if also populated..
         annotations:
           ocsf_group: context
       confidence_id:
@@ -115,6 +113,20 @@ classes:
           that triggered the finding.
         recommended: true
         annotations:
+          ocsf_group: primary
+      risk_details:
+        annotations:
+          ocsf_group: context
+      risk_level:
+        annotations:
+          ocsf_group: context
+      risk_level_id:
+        annotations:
+          ocsf_group: context
+          ocsf_sibling: risk_level
+          ocsf_suppress_checks: enum_convention
+      risk_score:
+        annotations:
           ocsf_group: context
       start_time:
         description: The time of the earliest event or finding that contributed to this finding.
@@ -136,9 +148,13 @@ classes:
           ocsf_group: context
           ocsf_sibling: status
       time:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       vendor_attributes:
         annotations:
           ocsf_group: context
@@ -166,7 +182,7 @@ classes:
       ocsf_key: application_security_posture_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["application", "compliance", "remediation", "vulnerabilities"]}'
     any_of:
       - slot_conditions:
@@ -234,6 +250,10 @@ classes:
       end_time_dt:
         description: The time of the most recent event or finding that contributed to this
           finding.
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       remediation:
         description: Describes the recommended remediation steps to address identified vulnerabilities
           or weaknesses.
@@ -243,6 +263,8 @@ classes:
       resources:
         description: Describes details about the resource/resources that are affected by the
           vulnerability/vulnerabilities.
+        annotations:
+          ocsf_group: context
       start_time_dt:
         description: The time of the earliest event or finding that contributed to this finding.
       status_id:
@@ -275,9 +297,13 @@ classes:
             description: The status is not mapped. See the <code>status</code> attribute,
               which contains a data source specific value.
       time_dt:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       type_uid:
         any_of:
           - equals_number: 200700
@@ -317,7 +343,7 @@ classes:
       ocsf_key: compliance_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - compliance
       - evidences
@@ -366,6 +392,10 @@ classes:
         description: Describes various evidence artifacts associated with the compliance finding.
         annotations:
           ocsf_group: context
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       remediation:
         recommended: true
         annotations:
@@ -382,8 +412,6 @@ classes:
       resources:
         description: Describes details about the resource/resources that are the subject of
           the compliance check.
-        annotations:
-          ocsf_group: primary
       start_time_dt:
         description: The time of the earliest event or finding that contributed to this finding.
       status_id:
@@ -416,9 +444,13 @@ classes:
             description: The status is not mapped. See the <code>status</code> attribute,
               which contains a data source specific value.
       time_dt:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       type_uid:
         any_of:
           - equals_number: 200300
@@ -457,7 +489,7 @@ classes:
       ocsf_key: data_security_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - data_security
       - database
@@ -576,6 +608,10 @@ classes:
           and may also carry <code>is_alert = true</code> attributes.
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       resources:
         title: Additional Resources
         description: Describes details about additional resources, where classified or sensitive
@@ -584,22 +620,6 @@ classes:
           table, file</code>) aren't sufficient; OR <br> You can also choose to duplicate
           <code>uid, name</code> of the specific resources objects, for a consistent access
           to resource uids across all findings.
-        annotations:
-          ocsf_group: primary
-      risk_details:
-        annotations:
-          ocsf_group: context
-      risk_level:
-        annotations:
-          ocsf_group: context
-      risk_level_id:
-        annotations:
-          ocsf_group: context
-          ocsf_sibling: risk_level
-          ocsf_suppress_checks: enum_convention
-      risk_score:
-        annotations:
-          ocsf_group: context
       src_endpoint:
         description: Details about the source endpoint where classified or sensitive data
           was accessed from.
@@ -645,9 +665,13 @@ classes:
         annotations:
           ocsf_group: primary
       time_dt:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       type_uid:
         any_of:
           - equals_number: 200600
@@ -697,10 +721,13 @@ classes:
       ocsf_key: detection_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - anomaly_analyses
       - evidences
+      - likelihood
+      - likelihood_id
+      - likelihood_score
       - remediation
       - vulnerabilities
     slot_usage:
@@ -772,6 +799,17 @@ classes:
           and may also carry <code>is_alert = true</code> attributes.
         annotations:
           ocsf_group: primary
+      likelihood:
+        annotations:
+          ocsf_group: context
+      likelihood_id:
+        annotations:
+          ocsf_group: context
+          ocsf_sibling: likelihood
+          ocsf_source_note: likelihood of occurrence
+      likelihood_score:
+        annotations:
+          ocsf_group: context
       malware:
         description: Describes malware reported in a Detection Finding.
         annotations:
@@ -781,24 +819,11 @@ classes:
           Finding.
         annotations:
           ocsf_group: context
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       remediation:
-        annotations:
-          ocsf_group: context
-      resources:
-        annotations:
-          ocsf_group: primary
-      risk_details:
-        annotations:
-          ocsf_group: context
-      risk_level:
-        annotations:
-          ocsf_group: context
-      risk_level_id:
-        annotations:
-          ocsf_group: context
-          ocsf_sibling: risk_level
-          ocsf_suppress_checks: enum_convention
-      risk_score:
         annotations:
           ocsf_group: context
       start_time_dt:
@@ -833,9 +858,13 @@ classes:
             description: The status is not mapped. See the <code>status</code> attribute,
               which contains a data source specific value.
       time_dt:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       type_uid:
         any_of:
           - equals_number: 200400
@@ -877,7 +906,7 @@ classes:
       ocsf_key: iam_analysis_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["access_analysis_result", "applications", "identity_activity_metrics",
         "permission_analysis_results"]}'
     any_of:
@@ -902,6 +931,7 @@ classes:
       - user
     slot_usage:
       access_analysis_result:
+        recommended: true
         annotations:
           ocsf_group: context
       activity_id:
@@ -954,6 +984,10 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       remediation:
         annotations:
           ocsf_group: context
@@ -962,8 +996,6 @@ classes:
           analysis, this represents resources the identity can access. For resource-centric
           analysis, this represents the resource being analyzed and related resources in the
           access chain.
-        annotations:
-          ocsf_group: primary
       start_time_dt:
         description: The time of the earliest event or finding that contributed to this finding.
       status_id:
@@ -996,9 +1028,13 @@ classes:
             description: The status is not mapped. See the <code>status</code> attribute,
               which contains a data source specific value.
       time_dt:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       type_uid:
         any_of:
           - equals_number: 200800
@@ -1029,6 +1065,8 @@ classes:
       added to the <code>metadata.profiles[]</code> array.'
     class_uri: ocsf:OcsfIncidentFinding
     is_a: OcsfBaseEvent
+    mixins:
+      - OcsfPhysicalSiteProfile
     in_subset:
       - ocsf_category_findings
     instantiates:
@@ -1037,7 +1075,7 @@ classes:
       ocsf_key: incident_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["assignee", "assignee_group"]}'
     any_of:
       - slot_conditions:
@@ -1055,10 +1093,13 @@ classes:
       - impact
       - impact_id
       - impact_score
+      - is_declared_incident
       - is_suspected_breach
       - notes
       - priority
       - priority_id
+      - resolved_time
+      - resolved_time_dt
       - src_url
       - ticket
       - tickets
@@ -1093,9 +1134,11 @@ classes:
           When <code>activity_id</code> is <code>99</code> (Other), this <b>must</b> contain
           the source-specific activity label.
       assignee:
+        recommended: true
         annotations:
           ocsf_group: context
       assignee_group:
+        recommended: true
         annotations:
           ocsf_group: context
       attacks:
@@ -1139,7 +1182,7 @@ classes:
           expressed on a source-specific numeric scale. This score provides finer-grained
           confidence information than the categorical <code>confidence_id</code> value. When
           <code>confidence_id</code> is <code>99</code> (Other), the <code>confidence</code>
-          attribute should reflect the same assessment if both are populated.
+          attribute may reflect the same assessment if both are populated.
         annotations:
           ocsf_group: context
       desc:
@@ -1171,6 +1214,9 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      is_declared_incident:
+        annotations:
+          ocsf_group: context
       is_suspected_breach:
         annotations:
           ocsf_group: context
@@ -1182,6 +1228,10 @@ classes:
           related to the incident over time.
         annotations:
           ocsf_group: context
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       priority:
         annotations:
           ocsf_group: context
@@ -1190,6 +1240,18 @@ classes:
         annotations:
           ocsf_group: context
           ocsf_sibling: priority
+      resolved_time:
+        description: The time when the incident was resolved. Populate when <code>status_id</code>
+          is 4 (Resolved).
+        recommended: true
+        annotations:
+          ocsf_group: occurrence
+      resolved_time_dt:
+        description: The time when the incident was resolved. Populate when <code>status_id</code>
+          is 4 (Resolved).
+        annotations:
+          ocsf_group: occurrence
+          ocsf_profiles: datetime
       src_url:
         description: A Url link used to access the original incident.
         recommended: true
@@ -1245,13 +1307,15 @@ classes:
         annotations:
           ocsf_group: context
       time:
-        description: The incident creation time - when the incident was first opened, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The incident time - when the incident was first created, updated, or
+          closed; not when the underlying findings or activity occurred. For the time range
+          of contributing findings and events, use <code>start_time</code> and <code>end_time</code>.
+          For the time when the incident was resolved, use <code>resolved_time</code>.
       time_dt:
-        description: The incident creation time - when the incident was first opened, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The incident time - when the incident was first created, updated, or
+          closed; not when the underlying findings or activity occurred. For the time range
+          of contributing findings and events, use <code>start_time</code> and <code>end_time</code>.
+          For the time when the incident was resolved, use <code>resolved_time</code>.
       type_uid:
         any_of:
           - equals_number: 200500
@@ -1293,7 +1357,7 @@ classes:
       ocsf_key: security_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.1.0
       ocsf_superseded_by: vulnerability_finding compliance_finding detection_finding incident_finding
         data_security_finding
@@ -1498,7 +1562,7 @@ classes:
       ocsf_key: vulnerability_finding
       ocsf_category: findings
       ocsf_profiles: cloud container data_classification datetime host incident linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - resource
       - vulnerabilities
@@ -1537,6 +1601,10 @@ classes:
       end_time_dt:
         description: The time of the most recent event or finding that contributed to this
           finding.
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       resource:
         description: Describes details about the resource that is affected by the vulnerability/vulnerabilities.
         deprecated: Use the <code>resources</code> attribute instead.
@@ -1548,8 +1616,6 @@ classes:
       resources:
         description: Describes details about the resource/resources that are affected by the
           vulnerability/vulnerabilities.
-        annotations:
-          ocsf_group: primary
       start_time_dt:
         description: The time of the earliest event or finding that contributed to this finding.
       status_id:
@@ -1582,9 +1648,13 @@ classes:
             description: The status is not mapped. See the <code>status</code> attribute,
               which contains a data source specific value.
       time_dt:
-        description: The finding creation time - when the finding was first generated, not
-          when the underlying activity occurred. For the time range of contributing events,
-          use <code>start_time</code> and <code>end_time</code>.
+        description: The finding time - when the finding was first created, updated, or closed;
+          not when the underlying activity occurred. For the time range of related events
+          contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code>
+          and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code>
+          = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> =
+          4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code>
+          with this value.
       type_uid:
         any_of:
           - equals_number: 200200

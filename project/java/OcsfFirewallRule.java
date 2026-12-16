@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -10,7 +10,7 @@ import java.util.List;
 import lombok.*;
 
 /**
-  The Firewall Rule object represents a specific rule within a firewall policy or event. It contains information about a rule's configuration, properties, and associated actions that define how network traffic is handled by the firewall.
+  The Security Control Rule object describes a rule used by a security control to observe activity, detect threats or policy violations, or enforce security policy. It includes the rule's identity, configuration, and match context. Examples of security controls include firewalls, intrusion detection and prevention systems, network proxies, and endpoint protection systems.
 **/
 @Data
 @EqualsAndHashCode(callSuper=false)

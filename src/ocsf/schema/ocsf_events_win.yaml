@@ -4,12 +4,12 @@ name: ocsf_events_win
 title: OCSF Windows event classes
 description: The event classes of OCSF's Windows extension. The extension's objects sit in
   ocsf_objects, because it patches base objects with attributes that range over them.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -47,7 +47,7 @@ classes:
       ocsf_key: win/prefetch_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_extension: win
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
@@ -120,7 +120,7 @@ classes:
       ocsf_key: win/registry_key_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
       ocsf_extension: win
     slots:
@@ -232,7 +232,7 @@ classes:
       ocsf_key: win/registry_key_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_extension: win
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
@@ -288,7 +288,7 @@ classes:
       ocsf_key: win/registry_value_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
       ocsf_extension: win
     slots:
@@ -357,7 +357,7 @@ classes:
       ocsf_key: win/registry_value_query
       ocsf_category: discovery
       ocsf_profiles: cloud container data_classification datetime host linux/linux_users macos/macos_users
-        osint record_integrity security_control
+        osint physical_site record_integrity security_control
       ocsf_extension: win
       ocsf_deprecated_since: 1.5.0
       ocsf_superseded_by: evidence_info
@@ -413,7 +413,7 @@ classes:
       ocsf_key: win/windows_resource_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
       ocsf_extension: win
     slots:
@@ -466,7 +466,7 @@ classes:
       ocsf_key: win/windows_service_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
       ocsf_extension: win
     slots:

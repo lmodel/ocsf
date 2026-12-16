@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -25,6 +25,8 @@ public class OcsfProcessActivity extends OcsfSystemEvent {
   private OcsfModule module;
   private OcsfProcess process;
   private Integer requestedPermissions;
+  private String terminatingSignal;
+  private Integer terminatingSignalId;
 
 
 }

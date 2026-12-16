@@ -4,9 +4,14 @@
   "description": "The Finding event is a generic event that defines a set of attributes available in the Findings category.",
   "extends": "base_event",
   "name": "finding",
+  "profiles": [
+    "incident",
+    "physical_site"
+  ],
   "attributes": {
     "$include": [
-      "profiles/incident.json"
+      "profiles/incident.json",
+      "profiles/physical_site.json"
     ],
     "activity_id": {
       "description": "The normalized identifier of the finding activity. Use <code>1</code> (Create) when a finding is first generated, <code>2</code> (Update) when an existing finding is modified (e.g., severity change, new evidence), and <code>3</code> (Close) when a finding is resolved or dismissed.",
@@ -41,7 +46,7 @@
       }
     },
     "confidence": {
-      "description": "The confidence, normalized to the caption of the confidence_id value. In the case of 'Other', it is defined by the event source and should be the same as <code>confidence_score</code> if also populated..",
+      "description": "The confidence, normalized to the caption of the confidence_id value. In the case of 'Other', it is defined by the event source.",
       "group": "context",
       "requirement": "optional",
       "profile": null
@@ -80,8 +85,28 @@
     "resources": {
       "caption": "Affected Resources",
       "description": "Describes details about resources that were the target of the activity that triggered the finding.",
-      "group": "context",
+      "group": "primary",
       "requirement": "recommended"
+    },
+    "risk_details": {
+      "group": "context",
+      "requirement": "optional",
+      "profile": null
+    },
+    "risk_level": {
+      "group": "context",
+      "requirement": "optional",
+      "profile": null
+    },
+    "risk_level_id": {
+      "group": "context",
+      "requirement": "optional",
+      "profile": null
+    },
+    "risk_score": {
+      "group": "context",
+      "requirement": "optional",
+      "profile": null
     },
     "start_time": {
       "description": "The time of the earliest event or finding that contributed to this finding.",
@@ -124,14 +149,11 @@
       }
     },
     "time": {
-      "description": "The finding creation time - when the finding was first generated, not when the underlying activity occurred. For the time range of contributing events, use <code>start_time</code> and <code>end_time</code>."
+      "description": "The finding time - when the finding was first created, updated, or closed; not when the underlying activity occurred. For the time range of related events contributing to the finding (<code>finding_info.related_events[]</code>), use <code>start_time</code> and <code>end_time</code>. For the times when the finding was created (<code>activity_id</code> = 1) or resolved (<code>activity_id</code> = 2 or 3 and <code>status_id</code> = 4), populate <code>finding_info.created_time</code> or <code>finding_info.resolved_time</code> with this value."
     },
     "vendor_attributes": {
       "group": "context",
       "requirement": "optional"
     }
-  },
-  "profiles": [
-    "incident"
-  ]
+  }
 }

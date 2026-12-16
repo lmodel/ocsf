@@ -14,6 +14,7 @@ import json
 import re
 from functools import cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 import yaml
@@ -22,11 +23,11 @@ ROOT = Path(__file__).parent.parent
 SCHEMA_DIR = ROOT / "src" / "ocsf" / "schema"
 NEIGHBOURS = ROOT / "tests" / "neighbours"
 TERMS = ROOT / "tests" / "upstream" / "d3fend-terms.txt"
-TERMS_SHA256 = "fdfe185fc01ed26db49fc853f615eadbc8d7e27dc2b29fae9e6144b2c3123719"
+TERMS_SHA256 = "2c220ad518a7080e4c7d78d2935366a16de1f99cd5550ee094c3b66dc442e52a"
 LINKS = ROOT / "tests" / "upstream" / "d3fend-ocsf-links.txt"
 LINKS_SHA256 = "644736639587c530b7a1e9efcbabb859e703d07cb4ff0eb4f632fa6ee08c3606"
 COMPILED = json.loads(
-    (ROOT / "upstream" / "ocsf-compiled-1.9.0.json").read_text("utf-8")
+    (ROOT / "upstream" / "ocsf-compiled-1.10.0.json").read_text("utf-8")
 )
 MAPPING_KEYS = (
     "exact_mappings",
@@ -38,7 +39,7 @@ MAPPING_KEYS = (
 )
 # Terms D3FEND defines that the mapping table names by hand, as OCSF's d3f objects do.
 D3FEND_BY_HAND = {"DefensiveTactic", "DefensiveTechnique"}
-# D3FEND's links to an address OCSF 1.9.0 spells otherwise, with the key it holds there.
+# D3FEND's links to an address OCSF 1.10.0 spells otherwise, with the key it holds there.
 # The first is OCSF's own misspelling, and the others are in the Windows extension.
 LINK_SPELLINGS = {
     "classes/event_log_activity": "classes/event_log_actvity",
@@ -187,4 +188,5 @@ def test_the_old_prefixes_are_gone():
         prefixes = doc["prefixes"]
         assert "core" not in prefixes
         assert "uco_master" not in prefixes
-        assert not [iri for iri in prefixes.values() if "lmodel.github.io" in iri]
+        hosts = {urlsplit(iri).hostname for iri in prefixes.values()}
+        assert "lmodel.github.io" not in hosts

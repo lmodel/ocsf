@@ -4,12 +4,12 @@ name: ocsf_core
 title: OCSF data types and scalar dictionary attributes
 description: The data types of OCSF's attribute dictionary, and every attribute whose value
   is not an object. Each slot keeps OCSF's key, so a real event validates unchanged.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -125,7 +125,7 @@ types:
     typeof: ocsf_string_t
     base: str
     uri: xsd:string
-    pattern: ^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?([Zz]|[\+-]\d{2}:\d{2})?$
+    pattern: ^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(?:\.\d+)?([Zz]|[\+-]\d{2}:\d{2})?$
     see_also:
       - https://www.rfc-editor.org/rfc/rfc3339.html
     instantiates:
@@ -138,7 +138,7 @@ types:
     typeof: ocsf_string_t
     base: str
     uri: xsd:string
-    pattern: ^[a-zA-Z0-9!#$%&'*+-/=?^_`{|}~.]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$
+    pattern: ^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$
     instantiates:
       - ocsf:OcsfFacts
     annotations:
@@ -149,7 +149,7 @@ types:
     description: Fingerprint. A value, in any format, that maps an arbitrarily large data
       item to a much shorter string that uniquely identifies the original data. Examples include
       cryptographic hashing of a file, code signing, and Network Protocol Fingerprinting (NPF).<p><b>Note
-      about name.</b> The type name <code>file_hast_t</code> and the caption &quot;Hash&quot;
+      about name.</b> The type name <code>file_hash_t</code> and the caption &quot;Hash&quot;
       are used for legacy reasons. This type has been generalized from a file hash to a general
       fingerprint. The existing type name and caption were retained for backwards compatibility.
     typeof: ocsf_string_t
@@ -173,7 +173,7 @@ types:
       ocsf_observable: '7'
   ocsf_file_path_t:
     title: File Path
-    description: 'The full path to the file. For example: For example:<br><code>c:\windows\system32\svchost.exe</code>.'
+    description: The full path to the file. For example:<br><code>c:\windows\system32\svchost.exe</code>.
     typeof: ocsf_string_t
     base: str
     uri: xsd:string
@@ -221,12 +221,12 @@ types:
     typeof: ocsf_string_t
     base: str
     uri: xsd:string
-    pattern: ((^\s*((([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]).){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))\s*$)|(^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*$))
+    pattern: ((^\s*((([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))\s*$)|(^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*$))
     instantiates:
       - ocsf:OcsfFacts
     annotations:
       ocsf_key: ip_t
-      ocsf_max_len: '40'
+      ocsf_max_len: '45'
       ocsf_observable: '2'
   ocsf_long_t:
     title: Long
@@ -358,7 +358,7 @@ types:
       ocsf_observable: '4'
   ocsf_uuid_t:
     title: UUID
-    description: 128-bit universal unique identifier. For example:<br><code>123e4567-e89b-12d3-a456-42661417400</code>.
+    description: 128-bit universal unique identifier. For example:<br><code>123e4567-e89b-12d3-a456-426614174000</code>.
     typeof: ocsf_string_t
     base: str
     uri: xsd:string
@@ -591,6 +591,44 @@ slots:
     description: The access mask in a platform-native format.
     slot_uri: ocsf:access_mask
     range: ocsf_integer_t
+  access_point_status:
+    title: Access Point Status
+    description: The access point classification, normalized to the caption of the <code>access_point_status_id</code>
+      value. In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:access_point_status
+    range: ocsf_string_t
+  access_point_status_id:
+    title: Access Point Status ID
+    description: The classification assigned to an observed access point by a wireless intrusion
+      detection or prevention system.
+    slot_uri: ocsf:access_point_status_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The classification is unknown.
+      - equals_number: 1
+        title: Authorized
+        description: The access point is a known, sanctioned device, for example an access
+          point of the monitored infrastructure.
+      - equals_number: 2
+        title: Unclassified
+        description: The access point has been observed but not yet classified.
+      - equals_number: 3
+        title: Rogue
+        description: The access point is unsanctioned and is treated as a threat.
+      - equals_number: 4
+        title: Contained
+        description: The access point is being actively contained, over the air or on the
+          wired network.
+      - equals_number: 99
+        title: Other
+        description: The classification is not mapped. See the <code>access_point_status</code>
+          attribute, which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: access_point_status
   access_result:
     title: Access Check Result
     description: The list of access check results.
@@ -847,6 +885,19 @@ slots:
     description: The bitmask value that represents the file attributes.
     slot_uri: ocsf:attributes
     range: ocsf_integer_t
+  audience:
+    title: Audience
+    description: The service or resource a grant or token may be exercised against - the relying
+      party that should accept it, and that should reject it if presented elsewhere. See specific
+      usage.
+    slot_uri: ocsf:audience
+    range: ocsf_string_t
+    see_also:
+      - https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_source_note: aud
   auid:
     title: Audit User ID
     description: The audit user assigned at login by the audit subsystem.
@@ -940,6 +991,29 @@ slots:
     description: The unique identifier of the cloud autoscale configuration.
     slot_uri: ocsf:autoscale_uid
     range: ocsf_string_t
+  band:
+    title: Band
+    description: The radio frequency band, normalized to the caption of the <code>band_id</code>
+      value. In the case of 'Other', it is defined by the event source. See specific usage.
+    slot_uri: ocsf:band
+    range: ocsf_string_t
+  band_id:
+    title: Band ID
+    description: The normalized identifier of the radio frequency band. See specific usage.
+    slot_uri: ocsf:band_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The band is unknown.
+      - equals_number: 99
+        title: Other
+        description: The band is not mapped. See the <code>band</code> attribute, which contains
+          a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: band
   banner:
     title: Protocol Banner
     description: The initial connection response that a messaging server receives after it
@@ -1081,10 +1155,21 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: boundary
+  bssid:
+    title: BSSID
+    description: The Basic Service Set Identifier, the address of the access point radio that
+      serves a wireless network.
+    slot_uri: ocsf:bssid
+    range: ocsf_mac_t
   build:
     title: OS Build
     description: The operating system build number.
     slot_uri: ocsf:build
+    range: ocsf_string_t
+  building:
+    title: Building
+    description: The building within the physical site where the activity occurred.
+    slot_uri: ocsf:building
     range: ocsf_string_t
   bulletin:
     title: Patch Bulletin
@@ -1162,6 +1247,62 @@ slots:
     description: The number of bytes sent from the source to the destination.
     slot_uri: ocsf:bytes_out
     range: ocsf_long_t
+  bytes_processed:
+    title: Bytes Processed
+    description: The number of bytes read or examined. See specific usage.
+    slot_uri: ocsf:bytes_processed
+    range: ocsf_long_t
+  bytes_written:
+    title: Bytes Written
+    description: The number of bytes written to the destination. See specific usage.
+    slot_uri: ocsf:bytes_written
+    range: ocsf_long_t
+  cache_scope:
+    title: Cache Scope
+    description: The cache scope, normalized to the caption of the <code>cache_scope_id</code>
+      value. In the case of 'Other', it is defined by the event source. See specific usage.
+    slot_uri: ocsf:cache_scope
+    range: ocsf_string_t
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: cache_scope_id
+  cache_scope_id:
+    title: Cache Scope ID
+    description: The normalized identifier of the declared cache scope, determining whether
+      shared intermediaries may cache a result. See specific usage.
+    slot_uri: ocsf:cache_scope_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The cache scope is unknown.
+      - equals_number: 99
+        title: Other
+        description: The cache scope is not mapped. See the <code>cache_scope</code> attribute,
+          which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: cache_scope
+  cache_ttl:
+    title: Cache TTL
+    description: The declared freshness window of a cacheable result, in milliseconds.
+    slot_uri: ocsf:cache_ttl
+    range: ocsf_long_t
+  call_stack:
+    title: Call Stack
+    description: 'The call stack of the thread identified by <code>ptid</code>, captured at
+      the time of the activity, as an ordered list of frames starting with the most recent
+      call. Each frame is a return address written as the module path, followed by <code>!</code>
+      and the symbol name when the symbol is known, then <code>+</code> and the offset. Numbers
+      are decimal unless they end with <code>h</code>, which marks them as hexadecimal. For
+      example: <code>C:\Windows\System32\ntdll.dll+9d4c4h</code>, <code>C:\Windows\System32\ntdll.dll!NtOpenProcess+14h</code>
+      or <code>/usr/lib/x86_64-linux-gnu/libc.so.6!malloc+141</code>. A frame that is not
+      backed by a loaded module is written as the address alone, for example <code>00000216A4C10F2Bh</code>.'
+    slot_uri: ocsf:call_stack
+    range: ocsf_string_t
+    multivalued: true
   capabilities:
     title: Capabilities
     description: A list of RDP capabilities.
@@ -1439,6 +1580,11 @@ slots:
       of the chain.
     slot_uri: ocsf:chain_uid
     range: ocsf_string_t
+  channel_number:
+    title: Channel Number
+    description: The channel number. See specific usage.
+    slot_uri: ocsf:channel_number
+    range: ocsf_integer_t
   chassis:
     title: Chassis
     description: The chassis type describes the system enclosure or physical form factor.
@@ -1687,7 +1833,7 @@ slots:
       ocsf_sibling: confidence
   confidence_score:
     title: Confidence Score
-    description: The confidence score as reported by the event source.
+    description: The confidence score. See specific usage.
     slot_uri: ocsf:confidence_score
     range: ocsf_integer_t
   confidentiality:
@@ -2008,6 +2154,23 @@ slots:
       - range: OcsfJsonValue
       - range: OcsfJsonValue
         multivalued: true
+  data_bytes:
+    title: Total Data Bytes
+    description: The total number of data bytes (in and out). See specific usage.
+    slot_uri: ocsf:data_bytes
+    range: ocsf_long_t
+  data_bytes_in:
+    title: Data Bytes In
+    description: The number of data bytes sent from the destination to the source. See specific
+      usage.
+    slot_uri: ocsf:data_bytes_in
+    range: ocsf_long_t
+  data_bytes_out:
+    title: Data Bytes Out
+    description: The number of data bytes sent from the source to the destination. See specific
+      usage.
+    slot_uri: ocsf:data_bytes_out
+    range: ocsf_long_t
   data_lifecycle_state:
     title: Data Lifecycle State
     description: The name of the stage or state that the data was in. E.g., Data-at-Rest,
@@ -2048,6 +2211,12 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: data_lifecycle_state
+  data_rate:
+    title: Data Rate
+    description: 'The negotiated physical layer data rate, in megabits per second. For example:
+      <code>5.5</code> or <code>866.7</code>.'
+    slot_uri: ocsf:data_rate
+    range: ocsf_float_t
   data_sources:
     title: Data Sources
     description: A list of data sources utilized in generation of the finding.
@@ -2489,6 +2658,12 @@ slots:
       policy status.
     slot_uri: ocsf:dmarc_policy
     range: ocsf_string_t
+  dns_zone:
+    title: DNS Zone
+    description: 'The fully qualified name of the DNS zone, i.e., the zone apex. For example:
+      <code>example.com</code>. See specific usage.'
+    slot_uri: ocsf:dns_zone
+    range: ocsf_hostname_t
   dnssec_status:
     title: DNSSEC Status
     description: The normalized value of dnssec_status_id.
@@ -2972,6 +3147,11 @@ slots:
     slot_uri: ocsf:flags
     range: ocsf_string_t
     multivalued: true
+  floor:
+    title: Floor
+    description: The floor or level within the building where the activity occurred.
+    slot_uri: ocsf:floor
+    range: ocsf_string_t
   format:
     title: Format
     description: The format, normalized to the caption of the format_id value. In the case
@@ -3174,6 +3354,37 @@ slots:
       it is a unique 18 to 22 digit number that identifies a SIM card.
     slot_uri: ocsf:iccid
     range: ocsf_string_t
+  icmp_code:
+    title: ICMP Code
+    description: The control message code, which qualifies <code>icmp_type</code>. Applies
+      to both ICMP and ICMPv6 and, like <code>icmp_type</code>, is interpreted against the
+      Internet Assigned Numbers Authority (IANA) registry for the protocol in use (IP protocol
+      number <code>1</code> for ICMP, <code>58</code> for ICMPv6).
+    slot_uri: ocsf:icmp_code
+    range: ocsf_integer_t
+    see_also:
+      - https://www.iana.org/assignments/icmp-parameters/icmp-parameters.xhtml
+      - https://www.iana.org/assignments/icmpv6-parameters/icmpv6-parameters.xhtml
+  icmp_type:
+    title: ICMP Type
+    description: 'The control message type. Applies to both ICMP and ICMPv6, which the Internet
+      Assigned Numbers Authority (IANA) numbers in separate registries, so the same value
+      can identify different messages: interpret it against the registry for the protocol
+      in use (IP protocol number <code>1</code> for ICMP, <code>58</code> for ICMPv6). For
+      example: <code>8</code> for an ICMP Echo Request, or <code>128</code> for an ICMPv6
+      Echo Request.'
+    slot_uri: ocsf:icmp_type
+    range: ocsf_integer_t
+    see_also:
+      - https://www.iana.org/assignments/icmp-parameters/icmp-parameters.xhtml
+      - https://www.iana.org/assignments/icmpv6-parameters/icmpv6-parameters.xhtml
+  icmp_uid:
+    title: ICMP Identifier
+    description: The identifier carried in an ICMP query message or an ICMPv6 informational
+      message, such as an Echo Request or a Timestamp message, and repeated in the matching
+      reply, used to correlate the request with its reply.
+    slot_uri: ocsf:icmp_uid
+    range: ocsf_integer_t
   identifier_cookie:
     title: Identifier Cookie
     description: The client identifier cookie during client/server exchange.
@@ -3300,10 +3511,17 @@ slots:
         title: Load Library
       - equals_number: 3
         title: Queue APC
+      - equals_number: 4
+        title: Ptrace
+        description: The actor injected code using the process trace system call, for example
+          by attaching to the target process and writing to its memory or registers with <code>PTRACE_POKETEXT</code>,
+          <code>PTRACE_POKEDATA</code> or <code>PTRACE_SETREGS</code>.
       - equals_number: 99
         title: Other
         description: The injection type is not mapped. See the <code>injection_type</code>
           attribute, which contains a data source specific value.
+    see_also:
+      - https://man7.org/linux/man-pages/man2/ptrace.2.html
     instantiates:
       - ocsf:OcsfFacts
     annotations:
@@ -3420,6 +3638,14 @@ slots:
     description: The IP address, in either IPv4 or IPv6 format.
     slot_uri: ocsf:ip
     range: ocsf_ip_t
+  is_access_point_on_wired_network:
+    title: Access Point On Wired Network
+    description: Indicates that the observed access point was also detected on the monitored
+      wired network, for example by a wireless intrusion detection or prevention system. It
+      applies to an observed access point, not to a client, and distinguishes an access point
+      attached to the monitored infrastructure from a neighboring one.
+    slot_uri: ocsf:is_access_point_on_wired_network
+    range: ocsf_boolean_t
   is_alert:
     title: Alert
     description: Indicates that the event is considered to be an alertable signal.
@@ -3429,6 +3655,13 @@ slots:
     title: Applied
     description: A determination if a policy, rule, or enforcement action was applied.
     slot_uri: ocsf:is_applied
+    range: ocsf_boolean_t
+  is_armed:
+    title: Armed
+    description: Indicates whether the intrusion detection or alarm system protecting the
+      site zone was armed (active) at the time of the event. <code>false</code> means it was
+      disarmed.
+    slot_uri: ocsf:is_armed
     range: ocsf_boolean_t
   is_backed_up:
     title: Back Ups Configured
@@ -3451,6 +3684,12 @@ slots:
     description: The event occurred on a compliant device.
     slot_uri: ocsf:is_compliant
     range: ocsf_boolean_t
+  is_declared_incident:
+    title: Declared Incident
+    description: Indicates that the Finding (or Incident Finding) is declared to be an incident,
+      subject to the meaning of incident to an organization.
+    slot_uri: ocsf:is_declared_incident
+    range: ocsf_boolean_t
   is_default:
     title: Default Value
     description: The indication of whether the value is from a default value name. For example,
@@ -3462,6 +3701,12 @@ slots:
     description: Indicates if the entity was deleted. See specific usage.
     slot_uri: ocsf:is_deleted
     range: ocsf_boolean_t
+  is_destructive:
+    title: Destructive
+    description: Indicates that an operation or capability may perform destructive updates.
+      See specific usage.
+    slot_uri: ocsf:is_destructive
+    range: ocsf_boolean_t
   is_directed:
     title: Directed
     description: Indicates if the entity has directionality. See specific usage.
@@ -3471,6 +3716,11 @@ slots:
     title: Disabled
     description: Indicates if the entity is disabled. See specific usage.
     slot_uri: ocsf:is_disabled
+    range: ocsf_boolean_t
+  is_elevated:
+    title: Elevated
+    description: Indicates that the object has elevated privileges. See specific usage.
+    slot_uri: ocsf:is_elevated
     range: ocsf_boolean_t
   is_encrypted:
     title: Encrypted
@@ -3494,6 +3744,11 @@ slots:
       See specific usage.
     slot_uri: ocsf:is_group_provisioning_enabled
     range: ocsf_boolean_t
+  is_hidden:
+    title: Hidden
+    description: Indicates that the object is hidden. See specific usage.
+    slot_uri: ocsf:is_hidden
+    range: ocsf_boolean_t
   is_hotp:
     title: HMAC-based One-time Password (HOTP)
     description: Whether the authentication factor is an HMAC-based One-time Password (HOTP).
@@ -3503,6 +3758,12 @@ slots:
     title: HTTP Only
     description: This attribute prevents the cookie from being accessed via JavaScript.
     slot_uri: ocsf:is_http_only
+    range: ocsf_boolean_t
+  is_idempotent:
+    title: Idempotent
+    description: Indicates that repeated invocations with the same arguments have no additional
+      effect. See specific usage.
+    slot_uri: ocsf:is_idempotent
     range: ocsf_boolean_t
   is_locked:
     title: Locked
@@ -3543,10 +3804,21 @@ slots:
       enabled. For example, Microsoft Entra Connect.
     slot_uri: ocsf:is_on_premises_sync_enabled
     range: ocsf_boolean_t
+  is_open_world:
+    title: Open World
+    description: Indicates interaction with an open world of external entities rather than
+      a closed domain. See specific usage.
+    slot_uri: ocsf:is_open_world
+    range: ocsf_boolean_t
   is_personal:
     title: Personal Device
     description: The event occurred on a personal device.
     slot_uri: ocsf:is_personal
+    range: ocsf_boolean_t
+  is_privileged:
+    title: Privileged
+    description: Indicates if the entity has elevated privileges. See specific usage.
+    slot_uri: ocsf:is_privileged
     range: ocsf_boolean_t
   is_public:
     title: Public
@@ -3925,6 +4197,59 @@ slots:
       a <code>LICENSE.md</code> file within a repository.
     slot_uri: ocsf:license_url
     range: ocsf_url_t
+  likelihood:
+    title: Likelihood
+    description: The likelihood, normalized to the caption of the <code>likelihood_id</code>
+      value. In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:likelihood
+    range: ocsf_string_t
+  likelihood_id:
+    title: Likelihood ID
+    description: The normalized likelihood of the finding, representing a subjective assessment
+      of the probability that the reported threat activity will occur or succeed.
+    slot_uri: ocsf:likelihood_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The normalized likelihood is unknown.
+      - equals_number: 1
+        title: Very Low
+        description: The probability that the reported threat activity will occur or succeed
+          is very low.
+      - equals_number: 2
+        title: Low
+        description: The probability that the reported threat activity will occur or succeed
+          is low.
+      - equals_number: 3
+        title: Moderate
+        description: The probability that the reported threat activity will occur or succeed
+          is moderate.
+      - equals_number: 4
+        title: High
+        description: The probability that the reported threat activity will occur or succeed
+          is high.
+      - equals_number: 5
+        title: Very High
+        description: The probability that the reported threat activity will occur or succeed
+          is very high.
+      - equals_number: 99
+        title: Other
+        description: The likelihood is not mapped to the defined enum values. See the <code>likelihood</code>
+          attribute, which contains a data source specific value.
+    see_also:
+      - https://doi.org/10.6028/NIST.SP.800-30r1
+      - https://csrc.nist.gov/glossary/term/likelihood
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: likelihood
+      ocsf_source_note: likelihood of occurrence
+  likelihood_score:
+    title: Likelihood Score
+    description: The likelihood score as reported by the event source.
+    slot_uri: ocsf:likelihood_score
+    range: ocsf_integer_t
   lineage:
     title: Lineage
     description: 'The lineage of the process, represented by a list of paths for each ancestor
@@ -3970,6 +4295,114 @@ slots:
     slot_uri: ocsf:loaded_modules
     range: ocsf_string_t
     multivalued: true
+  log_facility:
+    title: Log Facility
+    description: The syslog facility, normalized to the caption of the <code>log_facility_id</code>
+      value. In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:log_facility
+    range: ocsf_string_t
+  log_facility_id:
+    title: Log Facility ID
+    description: 'The facility of the source syslog message, identifying the originating subsystem
+      that generated it. The facility is independent of severity and is not recoverable from
+      <code>severity_id</code>. A relay may rewrite or regenerate a message, so this reflects
+      the source (original) facility rather than a value guaranteed to be stable across hops,
+      and it should be populated only when the source is syslog or an equivalent facility
+      mapping is unambiguous. There is no <code>Unknown</code> value: <code>0</code> is the
+      kernel (<code>kern</code>) facility, so an absent or malformed PRI must not be mapped
+      to <code>0</code>; use <code>99</code> (Other) for a known nonstandard or source-defined
+      facility.'
+    slot_uri: ocsf:log_facility_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: kern
+        description: Kernel messages.
+      - equals_number: 1
+        title: user
+        description: User-level messages.
+      - equals_number: 2
+        title: mail
+        description: Mail system.
+      - equals_number: 3
+        title: daemon
+        description: System daemons.
+      - equals_number: 4
+        title: auth
+        description: Security and authorization messages.
+      - equals_number: 5
+        title: syslog
+        description: Messages generated internally by the syslog process.
+      - equals_number: 6
+        title: lpr
+        description: Line printer subsystem.
+      - equals_number: 7
+        title: news
+        description: Network news subsystem.
+      - equals_number: 8
+        title: uucp
+        description: UUCP subsystem.
+      - equals_number: 9
+        title: cron
+        description: Clock daemon.
+      - equals_number: 10
+        title: authpriv
+        description: Security and authorization messages, distinguished from facility 4 by
+          convention and conventionally reserved for privileged access.
+      - equals_number: 11
+        title: ftp
+        description: FTP daemon.
+      - equals_number: 12
+        title: ntp
+        description: NTP subsystem.
+      - equals_number: 13
+        title: audit
+        description: Log audit.
+      - equals_number: 14
+        title: console
+        description: Console messages, per the RFC 5427 SyslogFacility mapping. RFC 5424 Table
+          1 lists facility 14 as 'log alert'.
+      - equals_number: 15
+        title: cron2
+        description: A second cron or clock daemon facility used by some systems such as Solaris,
+          distinct from facility 9, per the RFC 5427 SyslogFacility mapping. RFC 5424 Table
+          1 lists facility 15 as 'clock daemon'.
+      - equals_number: 16
+        title: local0
+        description: Local use 0.
+      - equals_number: 17
+        title: local1
+        description: Local use 1.
+      - equals_number: 18
+        title: local2
+        description: Local use 2.
+      - equals_number: 19
+        title: local3
+        description: Local use 3.
+      - equals_number: 20
+        title: local4
+        description: Local use 4.
+      - equals_number: 21
+        title: local5
+        description: Local use 5.
+      - equals_number: 22
+        title: local6
+        description: Local use 6.
+      - equals_number: 23
+        title: local7
+        description: Local use 7.
+      - equals_number: 99
+        title: Other
+        description: The facility is not mapped. See the <code>log_facility</code> attribute,
+          which contains a data source specific value.
+    see_also:
+      - https://datatracker.ietf.org/doc/html/rfc5424#section-6.2.1
+      - https://datatracker.ietf.org/doc/html/rfc5427
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: log_facility
+      ocsf_suppress_checks: enum_convention
   log_format:
     title: Log Format
     description: The format of data in the log. See specific usage.
@@ -4301,6 +4734,11 @@ slots:
     slot_uri: ocsf:nist
     range: ocsf_string_t
     multivalued: true
+  noise_floor:
+    title: Noise Floor
+    description: The measured background noise power, in decibel-milliwatts.
+    slot_uri: ocsf:noise_floor
+    range: ocsf_integer_t
   num_detections:
     title: Detections
     description: The number of detections.
@@ -4330,6 +4768,11 @@ slots:
     title: Scanned Processes
     description: The number of processes scanned.
     slot_uri: ocsf:num_processes
+    range: ocsf_integer_t
+  num_records:
+    title: Number of Records
+    description: The number of records. See specific usage.
+    slot_uri: ocsf:num_records
     range: ocsf_integer_t
   num_registry_items:
     title: Scanned Registry Items
@@ -4600,6 +5043,30 @@ slots:
     description: The IAM permission related to an event
     slot_uri: ocsf:permission
     range: ocsf_string_t
+  permission_result:
+    title: Permission Result
+    description: The outcome of a permission check, normalized to the caption of the <code>permission_result_id</code>
+      value. In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:permission_result
+    range: ocsf_string_t
+  permission_result_id:
+    title: Permission Result ID
+    description: The normalized outcome of a permission check. See specific usage.
+    slot_uri: ocsf:permission_result_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The permission check outcome could not be determined, so the authorization
+          state of the operation is not established.
+      - equals_number: 99
+        title: Other
+        description: The permission result is not mapped. See the <code>permission_result</code>
+          attribute, which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: permission_result
   phase:
     title: Kill Chain Phase
     description: The cyber kill chain phase.
@@ -4711,6 +5178,57 @@ slots:
     description: The value before. See specific usage.
     slot_uri: ocsf:pre_value
     range: ocsf_string_t
+  preauth_type:
+    title: Pre-Authentication Type
+    description: The method the client used to pre-authenticate to the authentication service
+      before a ticket was issued, normalized to the caption of the <code>preauth_type_id</code>
+      value. In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:preauth_type
+    range: ocsf_string_t
+  preauth_type_id:
+    title: Pre-Authentication Type ID
+    description: The normalized identifier of the method the client used to pre-authenticate
+      to the authentication service before a ticket was issued. For Kerberos, this is the
+      pre-authentication data (PA-DATA) type of the initial authentication request.
+    slot_uri: ocsf:preauth_type_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The pre-authentication type is unknown.
+      - equals_number: 1
+        title: None
+        description: No pre-authentication was performed. For Kerberos, the account does not
+          require pre-authentication, so the authentication service reply can be requested
+          without proof of the client key.
+      - equals_number: 2
+        title: Encrypted Timestamp
+        description: The client proved knowledge of its long-term key by encrypting a timestamp,
+          the Kerberos <code>PA-ENC-TIMESTAMP</code> type. This is the usual password based
+          method.
+      - equals_number: 3
+        title: Public Key
+        description: The client authenticated with a certificate and its private key, the
+          Kerberos PKINIT types <code>PA-PK-AS-REQ</code> and <code>PA-PK-AS-REP</code>, including
+          their older forms. For example, a smart card logon.
+      - equals_number: 4
+        title: Encrypted Challenge
+        description: The client answered an encrypted challenge inside an armored channel,
+          the Kerberos FAST type <code>PA-ENCRYPTED-CHALLENGE</code>.
+      - equals_number: 99
+        title: Other
+        description: The pre-authentication type is not mapped. See the <code>preauth_type</code>
+          attribute, which contains an event source specific value.
+    see_also:
+      - https://www.rfc-editor.org/rfc/rfc4120
+      - https://www.rfc-editor.org/rfc/rfc4556
+      - https://www.rfc-editor.org/rfc/rfc6113
+      - https://www.iana.org/assignments/kerberos-parameters/kerberos-parameters.xhtml
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: preauth_type
+      ocsf_source_note: padata-type
   precision:
     title: Precision
     description: The numeric precision. See specific usage.
@@ -4752,6 +5270,11 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: prev_security_level
+  primary_server:
+    title: Primary Server
+    description: The primary server for a resource. See specific usage.
+    slot_uri: ocsf:primary_server
+    range: ocsf_string_t
   priority:
     title: Priority
     description: The priority, normalized to the caption of the priority_id value. In the
@@ -4831,6 +5354,53 @@ slots:
     slot_uri: ocsf:profiles
     range: ocsf_string_t
     multivalued: true
+  progress_current:
+    title: Progress Current
+    description: The units of work completed so far, counted in <code>progress_unit</code>.
+    slot_uri: ocsf:progress_current
+    range: ocsf_long_t
+  progress_total:
+    title: Progress Total
+    description: The total units of work, counted in <code>progress_unit</code>.
+    slot_uri: ocsf:progress_total
+    range: ocsf_long_t
+  progress_unit:
+    title: Progress Unit
+    description: The unit that <code>progress_current</code> and <code>progress_total</code>
+      are counted in, normalized to the caption of the <code>progress_unit_id</code> value.
+      In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:progress_unit
+    range: ocsf_string_t
+  progress_unit_id:
+    title: Progress Unit ID
+    description: The normalized identifier of the unit that <code>progress_current</code>
+      and <code>progress_total</code> are counted in.
+    slot_uri: ocsf:progress_unit_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The unit is unknown.
+      - equals_number: 1
+        title: Bytes
+        description: Bytes of data.
+      - equals_number: 2
+        title: Files
+        description: Files or file-system objects.
+      - equals_number: 3
+        title: Records
+        description: Records, such as database rows, documents, or log records.
+      - equals_number: 4
+        title: Items
+        description: Generic countable items or work units.
+      - equals_number: 99
+        title: Other
+        description: The unit is not mapped. See the <code>progress_unit</code> attribute,
+          which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: progress_unit
   project_uid:
     title: Project ID
     description: The unique identifier of a Cloud project.
@@ -5074,6 +5644,11 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: query_type
+  queue_name:
+    title: Queue Name
+    description: The name of the queue that the work was dispatched to. See specific usage.
+    slot_uri: ocsf:queue_name
+    range: ocsf_string_t
   radius:
     title: Radius
     description: 'Farthest horizontal distance from the reported location at which any UA
@@ -5144,6 +5719,16 @@ slots:
     description: The read count. See specific usage.
     slot_uri: ocsf:read_count
     range: ocsf_integer_t
+  received_time:
+    title: Received Time
+    description: The time when an event was received. See specific usage.
+    slot_uri: ocsf:received_time
+    range: ocsf_timestamp_t
+  received_time_dt:
+    title: Received Time
+    description: The time when an event was received. See specific usage.
+    slot_uri: ocsf:received_time_dt
+    range: ocsf_datetime_t
   record_index_in_array:
     title: Record Index in Array
     description: The index of the record in the array of records.
@@ -5310,6 +5895,16 @@ slots:
     slot_uri: ocsf:requirements
     range: ocsf_string_t
     multivalued: true
+  resolved_time:
+    title: Resolved Time
+    description: The time a finding, incident or activity was resolved. See specific usage.
+    slot_uri: ocsf:resolved_time
+    range: ocsf_timestamp_t
+  resolved_time_dt:
+    title: Resolved Time
+    description: The time a finding, incident or activity was resolved. See specific usage.
+    slot_uri: ocsf:resolved_time_dt
+    range: ocsf_datetime_t
   resource_type:
     title: Resource Type
     description: The resource type as defined by the event source.
@@ -5331,6 +5926,11 @@ slots:
     description: The Domain Name System (DNS) response time.
     slot_uri: ocsf:response_time_dt
     range: ocsf_datetime_t
+  responsible_party:
+    title: Responsible Party
+    description: The party responsible for a resource. See specific usage.
+    slot_uri: ocsf:responsible_party
+    range: ocsf_string_t
   return_path:
     title: Return Path
     description: The address found in the 'Return-Path' header, which indicates where bounce
@@ -5670,6 +6270,29 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: security_level
+  security_protocol:
+    title: Security Protocol
+    description: The security protocol, normalized to the caption of the <code>security_protocol_id</code>
+      value. In the case of 'Other', it is defined by the event source. See specific usage.
+    slot_uri: ocsf:security_protocol
+    range: ocsf_string_t
+  security_protocol_id:
+    title: Security Protocol ID
+    description: The normalized identifier of the security protocol. See specific usage.
+    slot_uri: ocsf:security_protocol_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The security protocol is unknown.
+      - equals_number: 99
+        title: Other
+        description: The security protocol is not mapped. See the <code>security_protocol</code>
+          attribute, which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: security_protocol
   security_questions:
     title: Security Questions
     description: The question(s) provided to user for a question-based authentication factor.
@@ -6035,6 +6658,20 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: severity
+  shannon_entropy:
+    title: Shannon Entropy
+    description: The Shannon entropy absolute value. For file content, with an alphabet size
+      of 256, the measure is bits per byte over the distribution of byte values, ranging from
+      <code>0.0</code> to <code>8.0</code>. For domain names, with an alphabet size of 37
+      (26 characters, 10 numbers, hyphen), the maximum value is 5.2. For files, values close
+      to maximum indicate content that is compressed, encrypted, or packed, while plain text
+      and uncompressed data typically score lower. For domain names, a high entropy can be
+      indicative of automated generation by malware or a phishing kit.
+    slot_uri: ocsf:shannon_entropy
+    range: ocsf_float_t
+    see_also:
+      - https://doi.org/10.1002/j.1538-7305.1948.tb01338.x
+      - https://doi.org/10.1109/MSP.2007.48
   share:
     title: Share
     description: The share name. See specific usage.
@@ -6075,6 +6712,17 @@ slots:
       usage.
     slot_uri: ocsf:short_desc
     range: ocsf_string_t
+  signal_noise_ratio:
+    title: Signal-to-Noise Ratio
+    description: The power of the received radio signal relative to the noise floor, in decibels
+      (dB).
+    slot_uri: ocsf:signal_noise_ratio
+    range: ocsf_integer_t
+  signal_strength:
+    title: Signal Strength
+    description: The measured power of the received radio signal, in decibel-milliwatts.
+    slot_uri: ocsf:signal_strength
+    range: ocsf_integer_t
   size:
     title: Size
     description: The size of data, in bytes.
@@ -6180,6 +6828,16 @@ slots:
     description: The URL pointing towards the source of an entity. See specific usage.
     slot_uri: ocsf:src_url
     range: ocsf_url_t
+  ssid:
+    title: SSID
+    description: The Service Set Identifier, the advertised name of a wireless network.
+    slot_uri: ocsf:ssid
+    range: ocsf_string_t
+  standard:
+    title: Standard
+    description: The published standard that the link conforms to. See specific usage.
+    slot_uri: ocsf:standard
+    range: ocsf_string_t
   standards:
     title: 'Compliance Standards: List'
     description: Compliance standards are a set of criteria organizations can follow to protect
@@ -6332,6 +6990,64 @@ slots:
       - ocsf:OcsfFacts
     annotations:
       ocsf_sibling: status
+  stop_reason:
+    title: Stop Reason
+    description: The reason an operation stopped, normalized to the caption of the <code>stop_reason_id</code>
+      value. In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:stop_reason
+    range: ocsf_string_t
+  stop_reason_id:
+    title: Stop Reason ID
+    description: The normalized reason an operation stopped.
+    slot_uri: ocsf:stop_reason_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The completion ended without the producer being able to determine why,
+          so the state of the operation at termination is not established.
+      - equals_number: 1
+        title: End of Turn
+        description: 'The model reached the end of its turn: it completed its response naturally
+          or emitted a configured stop sequence, and is not waiting on anything further.'
+      - equals_number: 2
+        title: Token Limit
+        description: The completion was truncated by a token or length limit before the model
+          finished, so the response is incomplete.
+      - equals_number: 3
+        title: Tool Use
+        description: The completion paused to invoke a tool. The turn is not finished; the
+          model expects the tool result and will continue.
+      - equals_number: 4
+        title: Session Stop
+        description: The completion ended because the session or connection carrying it terminated
+          - for example the caller cancelled, the client disconnected, or the transport closed
+          - rather than because the model reached a stopping point. The session state at termination
+          is therefore known, which distinguishes this from <code>Unknown</code> and lets
+          a consumer decide whether the operation needs investigation or can simply be reclaimed.
+      - equals_number: 5
+        title: Content Filter
+        description: The completion was stopped by a safety, policy, or content moderation
+          mechanism rather than by the model reaching a stopping point or by the caller. This
+          includes a refusal raised by a safety classifier and a guardrail intervening on
+          the request or the response.
+      - equals_number: 6
+        title: Sub-Agent Stop
+        description: The completion ended because the sub-agent performing it was stopped
+          - the parent agent terminated the child, the child's task was cancelled, or the
+          sub-agent's budget or step limit was exhausted - rather than because the model reached
+          a stopping point. Distinct from <code>Session Stop</code>, which is the session
+          or transport carrying the completion terminating. Not for use on an event that itself
+          records a sub-agent stopping; on such an event this attribute records why that sub-agent
+          stopped.
+      - equals_number: 99
+        title: Other
+        description: The stop reason is not mapped. See the <code>stop_reason</code> attribute,
+          which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: stop_reason
   storage_class:
     title: Storage Class
     description: The storage class of the entity. See specific usage.
@@ -6457,6 +7173,12 @@ slots:
     description: The target of the event or object. See specific usage.
     slot_uri: ocsf:target
     range: ocsf_string_t
+  task_uid:
+    title: Task UID
+    description: The unique identifier of a long-running task, correlating an originating
+      call with subsequent task lifecycle events.
+    slot_uri: ocsf:task_uid
+    range: ocsf_string_t
   tcp_flags:
     title: TCP Flags
     description: The network connection TCP header flags (i.e., control bits).
@@ -6539,6 +7261,104 @@ slots:
     description: The time when the entity was terminated. See specific usage.
     slot_uri: ocsf:terminated_time_dt
     range: ocsf_datetime_t
+  terminating_signal:
+    title: Terminating Signal
+    description: The name of the signal that terminated the process, or that was sent to terminate
+      it, normalized to the caption of the <code>terminating_signal_id</code> value. In the
+      case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:terminating_signal
+    range: ocsf_string_t
+  terminating_signal_id:
+    title: Terminating Signal ID
+    description: The normalized identifier of the signal that terminated the process, or that
+      was sent to terminate it. Signals are defined by POSIX and are used on Unix-like operating
+      systems. The values follow the Linux signal numbers on x86 and ARM processors. Signal
+      numbers differ between processor architectures and operating systems, so on other platforms
+      the signal is mapped by its name. Only the POSIX signals whose default action is to
+      terminate the process are listed; any other signal maps to 'Other'.
+    slot_uri: ocsf:terminating_signal_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The signal is unknown.
+      - equals_number: 1
+        title: SIGHUP
+        description: Hangup. The controlling terminal was closed or its controlling process
+          ended.
+      - equals_number: 2
+        title: SIGINT
+        description: Terminal interrupt signal, for example Ctrl+C.
+      - equals_number: 3
+        title: SIGQUIT
+        description: Terminal quit signal. The process ends with a core dump.
+      - equals_number: 4
+        title: SIGILL
+        description: Illegal instruction. The process ends with a core dump.
+      - equals_number: 5
+        title: SIGTRAP
+        description: Trace or breakpoint trap. The process ends with a core dump.
+      - equals_number: 6
+        title: SIGABRT
+        description: Process abort signal, for example from <code>abort()</code>. The process
+          ends with a core dump.
+      - equals_number: 7
+        title: SIGBUS
+        description: Access to an undefined portion of a memory object. The process ends with
+          a core dump.
+      - equals_number: 8
+        title: SIGFPE
+        description: Erroneous arithmetic operation. The process ends with a core dump.
+      - equals_number: 9
+        title: SIGKILL
+        description: Kill signal. It cannot be caught or ignored.
+      - equals_number: 10
+        title: SIGUSR1
+        description: User-defined signal 1.
+      - equals_number: 11
+        title: SIGSEGV
+        description: Invalid memory reference. The process ends with a core dump.
+      - equals_number: 12
+        title: SIGUSR2
+        description: User-defined signal 2.
+      - equals_number: 13
+        title: SIGPIPE
+        description: Write on a pipe with no one to read it.
+      - equals_number: 14
+        title: SIGALRM
+        description: Alarm clock.
+      - equals_number: 15
+        title: SIGTERM
+        description: Termination signal. This is the default signal sent to ask a process
+          to end.
+      - equals_number: 24
+        title: SIGXCPU
+        description: CPU time limit exceeded. The process ends with a core dump.
+      - equals_number: 25
+        title: SIGXFSZ
+        description: File size limit exceeded. The process ends with a core dump.
+      - equals_number: 26
+        title: SIGVTALRM
+        description: Virtual timer expired.
+      - equals_number: 31
+        title: SIGSYS
+        description: Bad system call. The process ends with a core dump.
+      - equals_number: 99
+        title: Other
+        description: The signal is not mapped. See the <code>terminating_signal</code> attribute,
+          which contains an event source specific value, for example a real-time signal.
+    see_also:
+      - https://man7.org/linux/man-pages/man7/signal.7.html
+      - https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/signal.h.html
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: terminating_signal
+  throughput:
+    title: Throughput
+    description: The rate at which data was processed. See specific usage.
+    slot_uri: ocsf:throughput
+    range: ocsf_long_t
   tid:
     title: Thread ID
     description: The identifier of the thread associated with the event, as returned by the
@@ -6604,6 +7424,62 @@ slots:
     multivalued: true
     see_also:
       - https://www.rfc-editor.org/rfc/rfc5322#section-3.4
+  token_elevation_type:
+    title: Token Elevation Type
+    description: The User Account Control elevation type of the access token that the process
+      runs with, normalized to the caption of the <code>token_elevation_type_id</code> value.
+      In the case of 'Other', it is defined by the event source.
+    slot_uri: ocsf:token_elevation_type
+    range: ocsf_string_t
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_extension: win
+  token_elevation_type_id:
+    title: Token Elevation Type ID
+    description: The normalized identifier of the User Account Control elevation type of the
+      access token that the process runs with. The values match the Windows <code>TOKEN_ELEVATION_TYPE</code>
+      enumeration.
+    slot_uri: ocsf:token_elevation_type_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The token elevation type is unknown.
+      - equals_number: 1
+        title: Default
+        description: The default elevation type, meaning that the token does not have a linked
+          token, so there is no split between a limited and a full token. This is the case,
+          for example, when User Account Control is disabled, or for the built-in Administrator
+          account, service accounts, and the local system account. Corresponds to <code>TokenElevationTypeDefault</code>.
+        annotations:
+          ocsf_source_note: TokenElevationTypeDefault
+      - equals_number: 2
+        title: Full
+        description: The token is an elevated token with no privileges removed or groups disabled,
+          for example when a program is started with Run as administrator or is configured
+          to always require administrative privilege. Corresponds to <code>TokenElevationTypeFull</code>.
+        annotations:
+          ocsf_source_note: TokenElevationTypeFull
+      - equals_number: 3
+        title: Limited
+        description: The token is a limited token with administrative privileges removed and
+          administrative groups disabled. Corresponds to <code>TokenElevationTypeLimited</code>.
+        annotations:
+          ocsf_source_note: TokenElevationTypeLimited
+      - equals_number: 99
+        title: Other
+        description: The token elevation type is not mapped. See the <code>token_elevation_type</code>
+          attribute, which contains an event source specific value.
+    see_also:
+      - https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type
+      - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: token_elevation_type
+      ocsf_source_note: TOKEN_ELEVATION_TYPE
+      ocsf_extension: win
   total:
     title: Total
     description: The total number of items. See specific usage.
@@ -6637,6 +7513,21 @@ slots:
     description: The unique identifier of the transaction.
     slot_uri: ocsf:transaction_uid
     range: ocsf_string_t
+  transfer_type:
+    title: Transfer Type
+    description: The type of transfer, normalized to the caption of the <code>transfer_type_id</code>
+      value. In the case of 'Other', it is defined by the event source. See specific usage.
+    slot_uri: ocsf:transfer_type
+    range: ocsf_string_t
+  transfer_type_id:
+    title: Transfer Type ID
+    description: The normalized identifier of the transfer type. See specific usage.
+    slot_uri: ocsf:transfer_type_id
+    range: ocsf_integer_t
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: transfer_type
   transmit_time:
     title: Transmission Time
     description: The event transmission time from one device to another.  See specific usage.
@@ -6647,6 +7538,34 @@ slots:
     description: The event transmission time from one device to another.  See specific usage.
     slot_uri: ocsf:transmit_time_dt
     range: ocsf_datetime_t
+  transport:
+    title: Transport
+    description: The transport, normalized to the caption of the <code>transport_id</code>
+      value. In the case of 'Other', it is defined by the event source. See specific usage.
+    slot_uri: ocsf:transport
+    range: ocsf_string_t
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: transport_id
+  transport_id:
+    title: Transport ID
+    description: The normalized identifier of the transport binding used to reach a serving
+      system. See specific usage.
+    slot_uri: ocsf:transport_id
+    range: ocsf_integer_t
+    any_of:
+      - equals_number: 0
+        title: Unknown
+        description: The transport is unknown.
+      - equals_number: 99
+        title: Other
+        description: The transport is not mapped. See the <code>transport</code> attribute,
+          which contains a data source specific value.
+    instantiates:
+      - ocsf:OcsfFacts
+    annotations:
+      ocsf_sibling: transport
   tree_uid:
     title: Tree UID
     description: The tree id is a unique SMB identifier which represents an open connection

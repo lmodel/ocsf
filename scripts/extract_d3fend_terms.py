@@ -37,7 +37,7 @@ SHA256 = "4909a5bb66b75d2c359624398848936fb56a6b246bcd5cfcd277977a1277753a"
 D3F = Namespace("http://d3fend.mitre.org/ontologies/d3fend.owl#")
 USER_AGENT = "lmodel-ocsf-terms"
 MAX_BYTES = 10_000_000
-HEADER = "# The D3FEND 1.6.0 terms OCSF 1.9.0 names. scripts/extract_d3fend_terms.py writes this.\n"
+HEADER = "# The D3FEND 1.6.0 terms OCSF 1.10.0 names. scripts/extract_d3fend_terms.py writes this.\n"
 LINKS_HEADER = "# The OCSF addresses D3FEND 1.6.0 names under rdfs:seeAlso, each beside its term. scripts/extract_d3fend_terms.py writes this.\n"
 
 

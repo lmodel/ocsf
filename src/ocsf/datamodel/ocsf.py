@@ -2,7 +2,7 @@
 # Schema: ocsf
 #
 # id: https://w3id.org/lmodel/ocsf
-# description: A LinkML model of the Open Cybersecurity Schema Framework, the open standard for normalising security events that the OCSF project publishes. It renders OCSF 1.9.0 with OCSF's own keys and integer values, so a real event validates unchanged against the class its class_uid names.
+# description: A LinkML model of the Open Cybersecurity Schema Framework, the open standard for normalising security events that the OCSF project publishes. It renders OCSF 1.10.0 with OCSF's own keys and integer values, so a real event validates unchanged against the class its class_uid names.
 # license: Apache-2.0
 
 import dataclasses
@@ -59,7 +59,7 @@ from linkml_runtime.linkml_model.types import Boolean, Float, Integer, String
 from linkml_runtime.utils.metamodelcore import Bool
 
 metamodel_version = "1.12.0"
-version = "1.9.0"
+version = "1.10.0"
 
 # Namespaces
 ATTACK = CurieNamespace('attack', 'https://w3id.org/lmodel/attack/')
@@ -141,7 +141,7 @@ class OcsfEmailT(OcsfStringT):
 
 
 class OcsfFileHashT(OcsfStringT):
-    """ Fingerprint. A value, in any format, that maps an arbitrarily large data item to a much shorter string that uniquely identifies the original data. Examples include cryptographic hashing of a file, code signing, and Network Protocol Fingerprinting (NPF).<p><b>Note about name.</b> The type name <code>file_hast_t</code> and the caption &quot;Hash&quot; are used for legacy reasons. This type has been generalized from a file hash to a general fingerprint. The existing type name and caption were retained for backwards compatibility. """
+    """ Fingerprint. A value, in any format, that maps an arbitrarily large data item to a much shorter string that uniquely identifies the original data. Examples include cryptographic hashing of a file, code signing, and Network Protocol Fingerprinting (NPF).<p><b>Note about name.</b> The type name <code>file_hash_t</code> and the caption &quot;Hash&quot; are used for legacy reasons. This type has been generalized from a file hash to a general fingerprint. The existing type name and caption were retained for backwards compatibility. """
     type_class_uri = XSD["string"]
     type_class_curie = "xsd:string"
     type_name = "ocsf_file_hash_t"
@@ -157,7 +157,7 @@ class OcsfFileNameT(OcsfStringT):
 
 
 class OcsfFilePathT(OcsfStringT):
-    """ The full path to the file. For example: For example:<br><code>c:\windows\system32\svchost.exe</code>. """
+    """ The full path to the file. For example:<br><code>c:\windows\system32\svchost.exe</code>. """
     type_class_uri = XSD["string"]
     type_class_curie = "xsd:string"
     type_name = "ocsf_file_path_t"
@@ -253,7 +253,7 @@ class OcsfUsernameT(OcsfStringT):
 
 
 class OcsfUuidT(OcsfStringT):
-    """ 128-bit universal unique identifier. For example:<br><code>123e4567-e89b-12d3-a456-42661417400</code>. """
+    """ 128-bit universal unique identifier. For example:<br><code>123e4567-e89b-12d3-a456-426614174000</code>. """
     type_class_uri = XSD["string"]
     type_class_curie = "xsd:string"
     type_name = "ocsf_uuid_t"
@@ -381,7 +381,9 @@ class OcsfAiOperationProfile(YAMLRoot):
     class_model_uri: ClassVar[URIRef] = OCSF.OcsfAiOperationProfile
 
     ai_agent: Optional[Union[dict, "OcsfAiAgent"]] = None
+    ai_capability: Optional[Union[dict, "OcsfAiCapability"]] = None
     ai_model: Optional[Union[dict, "OcsfAiModel"]] = None
+    ai_status: Optional[Union[dict, "OcsfAiStatus"]] = None
     delegation: Optional[Union[dict, "OcsfDelegation"]] = None
     message_context: Optional[Union[dict, "OcsfMessageContext"]] = None
 
@@ -389,8 +391,14 @@ class OcsfAiOperationProfile(YAMLRoot):
         if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
             self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
+        if self.ai_capability is not None and not isinstance(self.ai_capability, OcsfAiCapability):
+            self.ai_capability = OcsfAiCapability(**as_dict(self.ai_capability))
+
         if self.ai_model is not None and not isinstance(self.ai_model, OcsfAiModel):
             self.ai_model = OcsfAiModel(**as_dict(self.ai_model))
+
+        if self.ai_status is not None and not isinstance(self.ai_status, OcsfAiStatus):
+            self.ai_status = OcsfAiStatus(**as_dict(self.ai_status))
 
         if self.delegation is not None and not isinstance(self.delegation, OcsfDelegation):
             self.delegation = OcsfDelegation(**as_dict(self.delegation))
@@ -540,6 +548,7 @@ class OcsfIncidentProfile(YAMLRoot):
     impact: Optional[Union[str, OcsfStringT]] = None
     impact_id: Optional[Union[int, OcsfIntegerT]] = None
     impact_score: Optional[Union[int, OcsfIntegerT]] = None
+    is_declared_incident: Optional[Union[bool, OcsfBooleanT]] = None
     is_suspected_breach: Optional[Union[bool, OcsfBooleanT]] = None
     priority: Optional[Union[str, OcsfStringT]] = None
     priority_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -586,6 +595,9 @@ class OcsfIncidentProfile(YAMLRoot):
 
         if self.impact_score is not None and not isinstance(self.impact_score, OcsfIntegerT):
             self.impact_score = OcsfIntegerT(self.impact_score)
+
+        if self.is_declared_incident is not None and not isinstance(self.is_declared_incident, OcsfBooleanT):
+            self.is_declared_incident = OcsfBooleanT(self.is_declared_incident)
 
         if self.is_suspected_breach is not None and not isinstance(self.is_suspected_breach, OcsfBooleanT):
             self.is_suspected_breach = OcsfBooleanT(self.is_suspected_breach)
@@ -775,6 +787,36 @@ class OcsfOsintProfile(YAMLRoot):
 
 
 @dataclass(repr=False)
+class OcsfPhysicalSiteProfile(YAMLRoot):
+    """
+    Adds physical site context through the <code>physical_site</code> object: the site identity
+    (<code>physical_site.uid</code>, <code>physical_site.name</code>) and the location within the site
+    (<code>building</code>, <code>floor</code>, <code>site_zone</code>). The profile is attached where the event
+    itself takes place at a site the producer can name: the Identity &amp; Access Management classes (an access
+    decision at a reader, or the administration of access rights to a site's doors, correlated with logical access at
+    the same site) and the Findings classes (findings raised about, or aggregated by, a site). It is also applied to
+    the <code>location</code> object, so a device, endpoint, or person in any class carries physical site context
+    through its <code>location</code>; when the profile is applied, <code>physical_site</code> alone satisfies that
+    object's at-least-one constraint, so an indoor reader or device need not carry geographic attributes. Further
+    categories can be added as producers appear.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfPhysicalSiteProfile"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfPhysicalSiteProfile"
+    class_name: ClassVar[str] = "OcsfPhysicalSiteProfile"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfPhysicalSiteProfile
+
+    physical_site: Optional[Union[dict, "OcsfPhysicalSite"]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class OcsfRecordIntegrityProfile(YAMLRoot):
     """
     The Record Integrity profile adds one or more cryptographic attestations over the event itself, providing
@@ -805,12 +847,13 @@ class OcsfRecordIntegrityProfile(YAMLRoot):
 @dataclass(repr=False)
 class OcsfSecurityControlProfile(YAMLRoot):
     """
-    The attributes including disposition that represent the outcome of a security control including but not limited to
-    access control, malware or policy violation, network proxy, intrusion detection, firewall, or data control. The
-    profile is intended to augment activities or findings with an outcome when a security control has observed or
-    intervened. If the control detected a security violation, and the <code>disposition_id</code> or
-    <code>action_id</code> is an alertable outcome or action, the <code>is_alert</code> flag may be set to
-    <code>true</code>.
+    The Security Control profile describes the action and disposition reported by a security control for the activity
+    or finding represented by an event. It applies when a control observes or intervenes, including access control,
+    malware detection, policy enforcement, network proxy, intrusion detection, firewall, and data protection.
+    Event-level action and disposition describe the reported outcome. The <code>firewall_rule</code> attribute
+    identifies the rule associated with that outcome, when known, and <code>additional_firewall_rules</code> records
+    other rule evaluations with their own actions and dispositions. If the control detected a security violation and
+    the action or disposition is alertable, the <code>is_alert</code> flag may be set to <code>true</code>.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -821,6 +864,7 @@ class OcsfSecurityControlProfile(YAMLRoot):
 
     action: Optional[Union[str, OcsfStringT]] = None
     action_id: Optional[Union[int, OcsfIntegerT]] = None
+    additional_firewall_rules: Optional[Union[Union[dict, "OcsfFirewallRuleEvaluation"], list[Union[dict, "OcsfFirewallRuleEvaluation"]]]] = empty_list()
     attacks: Optional[Union[Union[dict, "OcsfAttack"], list[Union[dict, "OcsfAttack"]]]] = empty_list()
     authorizations: Optional[Union[Union[dict, "OcsfAuthorization"], list[Union[dict, "OcsfAuthorization"]]]] = empty_list()
     confidence: Optional[Union[str, OcsfStringT]] = None
@@ -852,6 +896,10 @@ class OcsfSecurityControlProfile(YAMLRoot):
                     continue
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot action_id")
+
+        if not isinstance(self.additional_firewall_rules, list):
+            self.additional_firewall_rules = [self.additional_firewall_rules] if self.additional_firewall_rules is not None else []
+        self.additional_firewall_rules = [v if isinstance(v, OcsfFirewallRuleEvaluation) else OcsfFirewallRuleEvaluation(**as_dict(v)) for v in self.additional_firewall_rules]
 
         if not isinstance(self.attacks, list):
             self.attacks = [self.attacks] if self.attacks is not None else []
@@ -1640,6 +1688,7 @@ class OcsfAiAgent(OcsfEntity):
     instance_uid: Optional[Union[str, OcsfStringT]] = None
     type: Optional[Union[str, OcsfStringT]] = None
     type_id: Optional[Union[int, OcsfIntegerT]] = None
+    uuid: Optional[Union[str, OcsfUuidT]] = None
     version: Optional[Union[str, OcsfStringT]] = None
     name: Optional[Union[str, OcsfStringT]] = None
     uid: Optional[Union[str, OcsfStringT]] = None
@@ -1668,11 +1717,176 @@ class OcsfAiAgent(OcsfEntity):
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot type_id")
 
+        if self.uuid is not None and not isinstance(self.uuid, OcsfUuidT):
+            self.uuid = OcsfUuidT(self.uuid)
+
         if self.version is not None and not isinstance(self.version, OcsfStringT):
             self.version = OcsfStringT(self.version)
 
         if self.name is not None and not isinstance(self.name, OcsfStringT):
             self.name = OcsfStringT(self.name)
+
+        if self.uid is not None and not isinstance(self.uid, OcsfStringT):
+            self.uid = OcsfStringT(self.uid)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class OcsfAiCapability(OcsfEntity):
+    """
+    The AI Capability object describes a callable capability invoked by or on behalf of an AI system: a tool, a
+    resource, or a prompt, in the sense of the Model Context Protocol (MCP) primitives. It records the invariant,
+    advertised description of the capability - its identity, kind, provenance, declared contracts, and declared safety
+    hints - not the per-call argument values or results, which are carried by the transport objects (e.g.,
+    <code>api.request.data</code> / <code>api.response.data</code>). The object is protocol-neutral: MCP is the
+    motivating binding, but a framework-native function tool or a model provider's built-in tool populates the same
+    shape, omitting the MCP-specific attributes. Distinguished from the <code>product</code> object, which describes
+    the security product that generated the telemetry.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfAiCapability"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfAiCapability"
+    class_name: ClassVar[str] = "OcsfAiCapability"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfAiCapability
+
+    name: Union[str, OcsfStringT] = None
+    baseline_fingerprint: Optional[Union[dict, "OcsfFingerprint"]] = None
+    cache_scope: Optional[Union[str, OcsfStringT]] = None
+    cache_scope_id: Optional[Union[int, OcsfIntegerT]] = None
+    cache_ttl: Optional[Union[int, OcsfLongT]] = None
+    desc_fingerprint: Optional[Union[dict, "OcsfFingerprint"]] = None
+    input_schema_fingerprint: Optional[Union[dict, "OcsfFingerprint"]] = None
+    is_destructive: Optional[Union[bool, OcsfBooleanT]] = None
+    is_idempotent: Optional[Union[bool, OcsfBooleanT]] = None
+    is_open_world: Optional[Union[bool, OcsfBooleanT]] = None
+    is_readonly: Optional[Union[bool, OcsfBooleanT]] = None
+    mime_type: Optional[Union[str, OcsfStringT]] = None
+    namespace: Optional[Union[str, OcsfStringT]] = None
+    output_schema_fingerprint: Optional[Union[dict, "OcsfFingerprint"]] = None
+    service: Optional[Union[dict, "OcsfService"]] = None
+    source: Optional[Union[str, OcsfStringT]] = None
+    source_id: Optional[Union[int, OcsfIntegerT]] = None
+    task_uid: Optional[Union[str, OcsfStringT]] = None
+    transaction_uid: Optional[Union[str, OcsfStringT]] = None
+    transport: Optional[Union[str, OcsfStringT]] = None
+    transport_id: Optional[Union[int, OcsfIntegerT]] = None
+    type: Optional[Union[str, OcsfStringT]] = None
+    type_id: Optional[Union[int, OcsfIntegerT]] = None
+    uri: Optional[Union[str, OcsfUrlT]] = None
+    version: Optional[Union[str, OcsfStringT]] = None
+    uid: Optional[Union[str, OcsfStringT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.name):
+            self.MissingRequiredField("name")
+        if not isinstance(self.name, OcsfStringT):
+            self.name = OcsfStringT(self.name)
+
+        if self.baseline_fingerprint is not None and not isinstance(self.baseline_fingerprint, OcsfFingerprint):
+            self.baseline_fingerprint = OcsfFingerprint(**as_dict(self.baseline_fingerprint))
+
+        if self.cache_scope is not None and not isinstance(self.cache_scope, OcsfStringT):
+            self.cache_scope = OcsfStringT(self.cache_scope)
+
+        if self.cache_scope_id is not None and not isinstance(self.cache_scope_id, (OcsfIntegerT,)):
+            value = self.cache_scope_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.cache_scope_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot cache_scope_id")
+
+        if self.cache_ttl is not None and not isinstance(self.cache_ttl, OcsfLongT):
+            self.cache_ttl = OcsfLongT(self.cache_ttl)
+
+        if self.desc_fingerprint is not None and not isinstance(self.desc_fingerprint, OcsfFingerprint):
+            self.desc_fingerprint = OcsfFingerprint(**as_dict(self.desc_fingerprint))
+
+        if self.input_schema_fingerprint is not None and not isinstance(self.input_schema_fingerprint, OcsfFingerprint):
+            self.input_schema_fingerprint = OcsfFingerprint(**as_dict(self.input_schema_fingerprint))
+
+        if self.is_destructive is not None and not isinstance(self.is_destructive, OcsfBooleanT):
+            self.is_destructive = OcsfBooleanT(self.is_destructive)
+
+        if self.is_idempotent is not None and not isinstance(self.is_idempotent, OcsfBooleanT):
+            self.is_idempotent = OcsfBooleanT(self.is_idempotent)
+
+        if self.is_open_world is not None and not isinstance(self.is_open_world, OcsfBooleanT):
+            self.is_open_world = OcsfBooleanT(self.is_open_world)
+
+        if self.is_readonly is not None and not isinstance(self.is_readonly, OcsfBooleanT):
+            self.is_readonly = OcsfBooleanT(self.is_readonly)
+
+        if self.mime_type is not None and not isinstance(self.mime_type, OcsfStringT):
+            self.mime_type = OcsfStringT(self.mime_type)
+
+        if self.namespace is not None and not isinstance(self.namespace, OcsfStringT):
+            self.namespace = OcsfStringT(self.namespace)
+
+        if self.output_schema_fingerprint is not None and not isinstance(self.output_schema_fingerprint, OcsfFingerprint):
+            self.output_schema_fingerprint = OcsfFingerprint(**as_dict(self.output_schema_fingerprint))
+
+        if self.service is not None and not isinstance(self.service, OcsfService):
+            self.service = OcsfService(**as_dict(self.service))
+
+        if self.source is not None and not isinstance(self.source, OcsfStringT):
+            self.source = OcsfStringT(self.source)
+
+        if self.source_id is not None and not isinstance(self.source_id, (OcsfIntegerT,)):
+            value = self.source_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.source_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot source_id")
+
+        if self.task_uid is not None and not isinstance(self.task_uid, OcsfStringT):
+            self.task_uid = OcsfStringT(self.task_uid)
+
+        if self.transaction_uid is not None and not isinstance(self.transaction_uid, OcsfStringT):
+            self.transaction_uid = OcsfStringT(self.transaction_uid)
+
+        if self.transport is not None and not isinstance(self.transport, OcsfStringT):
+            self.transport = OcsfStringT(self.transport)
+
+        if self.transport_id is not None and not isinstance(self.transport_id, (OcsfIntegerT,)):
+            value = self.transport_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.transport_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot transport_id")
+
+        if self.type is not None and not isinstance(self.type, OcsfStringT):
+            self.type = OcsfStringT(self.type)
+
+        if self.type_id is not None and not isinstance(self.type_id, (OcsfIntegerT,)):
+            value = self.type_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.type_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot type_id")
+
+        if self.uri is not None and not isinstance(self.uri, OcsfUrlT):
+            self.uri = OcsfUrlT(self.uri)
+
+        if self.version is not None and not isinstance(self.version, OcsfStringT):
+            self.version = OcsfStringT(self.version)
 
         if self.uid is not None and not isinstance(self.uid, OcsfStringT):
             self.uid = OcsfStringT(self.uid)
@@ -1714,6 +1928,58 @@ class OcsfAiModel(OcsfEntity):
 
         if self.uid is not None and not isinstance(self.uid, OcsfStringT):
             self.uid = OcsfStringT(self.uid)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class OcsfAiStatus(OcsfObjectBase):
+    """
+    Container for per-operation outcome scalars contributed by the <code>ai_operation</code> profile. Holds outcomes
+    reported by the model or agent runtime, such as why a completion stopped or the result of a permission check, so
+    they do not proliferate as discrete attributes at the event root. Additional outcome attributes may be added to
+    this object in later versions.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfAiStatus"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfAiStatus"
+    class_name: ClassVar[str] = "OcsfAiStatus"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfAiStatus
+
+    permission_result: Optional[Union[str, OcsfStringT]] = None
+    permission_result_id: Optional[Union[int, OcsfIntegerT]] = None
+    stop_reason: Optional[Union[str, OcsfStringT]] = None
+    stop_reason_id: Optional[Union[int, OcsfIntegerT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.permission_result is not None and not isinstance(self.permission_result, OcsfStringT):
+            self.permission_result = OcsfStringT(self.permission_result)
+
+        if self.permission_result_id is not None and not isinstance(self.permission_result_id, (OcsfIntegerT,)):
+            value = self.permission_result_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.permission_result_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot permission_result_id")
+
+        if self.stop_reason is not None and not isinstance(self.stop_reason, OcsfStringT):
+            self.stop_reason = OcsfStringT(self.stop_reason)
+
+        if self.stop_reason_id is not None and not isinstance(self.stop_reason_id, (OcsfIntegerT,)):
+            value = self.stop_reason_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.stop_reason_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot stop_reason_id")
 
         super().__post_init__(**kwargs)
 
@@ -1779,7 +2045,7 @@ class OcsfAircraft(OcsfEntity):
 
 
 @dataclass(repr=False)
-class OcsfAnalysisTarget(YAMLRoot):
+class OcsfAnalysisTarget(OcsfObjectBase):
     """
     The analysis target defines the scope of monitored activities, specifying what entity, system or process is
     analyzed for activity patterns.
@@ -1926,7 +2192,7 @@ class OcsfAnomaly(OcsfObjectBase):
 
 
 @dataclass(repr=False)
-class OcsfAnomalyAnalysis(YAMLRoot):
+class OcsfAnomalyAnalysis(OcsfObjectBase):
     """
     Describes the analysis of activity patterns and anomalies of target entities to identify potential security
     threats, performance issues, or other deviations from established baselines. This includes monitoring and
@@ -2019,12 +2285,21 @@ class OcsfApplication(OcsfObjectBase):
     class_name: ClassVar[str] = "OcsfApplication"
     class_model_uri: ClassVar[URIRef] = OCSF.OcsfApplication
 
+    created_time: Optional[Union[int, OcsfTimestampT]] = None
+    created_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     criticality: Optional[Union[str, OcsfStringT]] = None
+    criticality_id: Optional[Union[int, OcsfIntegerT]] = None
     data: Optional[Union[dict, OcsfJsonValue]] = None
     desc: Optional[Union[str, OcsfStringT]] = None
+    first_seen_time: Optional[Union[int, OcsfTimestampT]] = None
+    first_seen_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     group: Optional[Union[dict, "OcsfGroup"]] = None
     hostname: Optional[Union[str, OcsfHostnameT]] = None
     labels: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
+    last_seen_time: Optional[Union[int, OcsfTimestampT]] = None
+    last_seen_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    modified_time: Optional[Union[int, OcsfTimestampT]] = None
+    modified_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     name: Optional[Union[str, OcsfStringT]] = None
     owner: Optional[Union[dict, "OcsfUser"]] = None
     product: Optional[Union[dict, "OcsfProduct"]] = None
@@ -2034,6 +2309,7 @@ class OcsfApplication(OcsfObjectBase):
     risk_level_id: Optional[Union[int, OcsfIntegerT]] = None
     risk_score: Optional[Union[int, OcsfIntegerT]] = None
     sbom: Optional[Union[dict, "OcsfSbom"]] = None
+    src_url: Optional[Union[str, OcsfUrlT]] = None
     tags: Optional[Union[Union[dict, "OcsfKeyValueObject"], list[Union[dict, "OcsfKeyValueObject"]]]] = empty_list()
     type: Optional[Union[str, OcsfStringT]] = None
     uid: Optional[Union[str, OcsfStringT]] = None
@@ -2042,8 +2318,25 @@ class OcsfApplication(OcsfObjectBase):
     version: Optional[Union[str, OcsfStringT]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
+        if self.created_time is not None and not isinstance(self.created_time, OcsfTimestampT):
+            self.created_time = OcsfTimestampT(self.created_time)
+
+        if self.created_time_dt is not None and not isinstance(self.created_time_dt, OcsfDatetimeT):
+            self.created_time_dt = OcsfDatetimeT(self.created_time_dt)
+
         if self.criticality is not None and not isinstance(self.criticality, OcsfStringT):
             self.criticality = OcsfStringT(self.criticality)
+
+        if self.criticality_id is not None and not isinstance(self.criticality_id, (OcsfIntegerT,)):
+            value = self.criticality_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.criticality_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot criticality_id")
 
         if self.data is not None and not isinstance(self.data, (OcsfJsonValue,)):
             value = self.data
@@ -2059,6 +2352,12 @@ class OcsfApplication(OcsfObjectBase):
         if self.desc is not None and not isinstance(self.desc, OcsfStringT):
             self.desc = OcsfStringT(self.desc)
 
+        if self.first_seen_time is not None and not isinstance(self.first_seen_time, OcsfTimestampT):
+            self.first_seen_time = OcsfTimestampT(self.first_seen_time)
+
+        if self.first_seen_time_dt is not None and not isinstance(self.first_seen_time_dt, OcsfDatetimeT):
+            self.first_seen_time_dt = OcsfDatetimeT(self.first_seen_time_dt)
+
         if self.group is not None and not isinstance(self.group, OcsfGroup):
             self.group = OcsfGroup(**as_dict(self.group))
 
@@ -2068,6 +2367,18 @@ class OcsfApplication(OcsfObjectBase):
         if not isinstance(self.labels, list):
             self.labels = [self.labels] if self.labels is not None else []
         self.labels = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.labels]
+
+        if self.last_seen_time is not None and not isinstance(self.last_seen_time, OcsfTimestampT):
+            self.last_seen_time = OcsfTimestampT(self.last_seen_time)
+
+        if self.last_seen_time_dt is not None and not isinstance(self.last_seen_time_dt, OcsfDatetimeT):
+            self.last_seen_time_dt = OcsfDatetimeT(self.last_seen_time_dt)
+
+        if self.modified_time is not None and not isinstance(self.modified_time, OcsfTimestampT):
+            self.modified_time = OcsfTimestampT(self.modified_time)
+
+        if self.modified_time_dt is not None and not isinstance(self.modified_time_dt, OcsfDatetimeT):
+            self.modified_time_dt = OcsfDatetimeT(self.modified_time_dt)
 
         if self.name is not None and not isinstance(self.name, OcsfStringT):
             self.name = OcsfStringT(self.name)
@@ -2103,6 +2414,9 @@ class OcsfApplication(OcsfObjectBase):
 
         if self.sbom is not None and not isinstance(self.sbom, OcsfSbom):
             self.sbom = OcsfSbom(**as_dict(self.sbom))
+
+        if self.src_url is not None and not isinstance(self.src_url, OcsfUrlT):
+            self.src_url = OcsfUrlT(self.src_url)
 
         self._normalize_inlined_as_list(slot_name="tags", slot_type=OcsfKeyValueObject, key_name="name", keyed=False)
 
@@ -2436,6 +2750,9 @@ class OcsfAuthenticationToken(OcsfToken):
 
     encryption_details: Optional[Union[dict, "OcsfEncryptionDetails"]] = None
     kerberos_flags: Optional[Union[str, OcsfStringT]] = None
+    preauth_type: Optional[Union[str, OcsfStringT]] = None
+    preauth_type_id: Optional[Union[int, OcsfIntegerT]] = None
+    session_key_encryption_details: Optional[Union[dict, "OcsfEncryptionDetails"]] = None
     created_time: Optional[Union[int, OcsfTimestampT]] = None
     created_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     expiration_time: Optional[Union[int, OcsfTimestampT]] = None
@@ -2450,6 +2767,23 @@ class OcsfAuthenticationToken(OcsfToken):
 
         if self.kerberos_flags is not None and not isinstance(self.kerberos_flags, OcsfStringT):
             self.kerberos_flags = OcsfStringT(self.kerberos_flags)
+
+        if self.preauth_type is not None and not isinstance(self.preauth_type, OcsfStringT):
+            self.preauth_type = OcsfStringT(self.preauth_type)
+
+        if self.preauth_type_id is not None and not isinstance(self.preauth_type_id, (OcsfIntegerT,)):
+            value = self.preauth_type_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.preauth_type_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot preauth_type_id")
+
+        if self.session_key_encryption_details is not None and not isinstance(self.session_key_encryption_details, OcsfEncryptionDetails):
+            self.session_key_encryption_details = OcsfEncryptionDetails(**as_dict(self.session_key_encryption_details))
 
         if self.created_time is not None and not isinstance(self.created_time, OcsfTimestampT):
             self.created_time = OcsfTimestampT(self.created_time)
@@ -3120,6 +3454,7 @@ class OcsfContainer(OcsfObjectBase):
 
     hash: Optional[Union[dict, "OcsfFingerprint"]] = None
     image: Optional[Union[dict, "OcsfImage"]] = None
+    is_privileged: Optional[Union[bool, OcsfBooleanT]] = None
     labels: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
     name: Optional[Union[str, OcsfStringT]] = None
     network_driver: Optional[Union[str, OcsfStringT]] = None
@@ -3137,6 +3472,9 @@ class OcsfContainer(OcsfObjectBase):
 
         if self.image is not None and not isinstance(self.image, OcsfImage):
             self.image = OcsfImage(**as_dict(self.image))
+
+        if self.is_privileged is not None and not isinstance(self.is_privileged, OcsfBooleanT):
+            self.is_privileged = OcsfBooleanT(self.is_privileged)
 
         if not isinstance(self.labels, list):
             self.labels = [self.labels] if self.labels is not None else []
@@ -3950,10 +4288,14 @@ class OcsfDelegation(OcsfObjectBase):
     class_model_uri: ClassVar[URIRef] = OCSF.OcsfDelegation
 
     uid: Union[str, OcsfStringT] = None
+    audience: Optional[Union[str, OcsfStringT]] = None
     created_time: Optional[Union[int, OcsfTimestampT]] = None
     created_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    expiration_time: Optional[Union[int, OcsfTimestampT]] = None
+    expiration_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     issuer_uid: Optional[Union[str, OcsfStringT]] = None
     parent_uid: Optional[Union[str, OcsfStringT]] = None
+    scopes: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.uid):
@@ -3961,17 +4303,30 @@ class OcsfDelegation(OcsfObjectBase):
         if not isinstance(self.uid, OcsfStringT):
             self.uid = OcsfStringT(self.uid)
 
+        if self.audience is not None and not isinstance(self.audience, OcsfStringT):
+            self.audience = OcsfStringT(self.audience)
+
         if self.created_time is not None and not isinstance(self.created_time, OcsfTimestampT):
             self.created_time = OcsfTimestampT(self.created_time)
 
         if self.created_time_dt is not None and not isinstance(self.created_time_dt, OcsfDatetimeT):
             self.created_time_dt = OcsfDatetimeT(self.created_time_dt)
 
+        if self.expiration_time is not None and not isinstance(self.expiration_time, OcsfTimestampT):
+            self.expiration_time = OcsfTimestampT(self.expiration_time)
+
+        if self.expiration_time_dt is not None and not isinstance(self.expiration_time_dt, OcsfDatetimeT):
+            self.expiration_time_dt = OcsfDatetimeT(self.expiration_time_dt)
+
         if self.issuer_uid is not None and not isinstance(self.issuer_uid, OcsfStringT):
             self.issuer_uid = OcsfStringT(self.issuer_uid)
 
         if self.parent_uid is not None and not isinstance(self.parent_uid, OcsfStringT):
             self.parent_uid = OcsfStringT(self.parent_uid)
+
+        if not isinstance(self.scopes, list):
+            self.scopes = [self.scopes] if self.scopes is not None else []
+        self.scopes = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.scopes]
 
         super().__post_init__(**kwargs)
 
@@ -4476,6 +4831,7 @@ class OcsfDigitalSignature(OcsfObjectBase):
     serialization_id: Optional[Union[int, OcsfIntegerT]] = None
     state: Optional[Union[str, OcsfStringT]] = None
     state_id: Optional[Union[int, OcsfIntegerT]] = None
+    value: Optional[Union[str, OcsfStringT]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.algorithm_id):
@@ -4536,6 +4892,9 @@ class OcsfDigitalSignature(OcsfObjectBase):
                     continue
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot state_id")
+
+        if self.value is not None and not isinstance(self.value, OcsfStringT):
+            self.value = OcsfStringT(self.value)
 
         super().__post_init__(**kwargs)
 
@@ -4776,6 +5135,53 @@ class OcsfDnsSection(OcsfObjectBase):
 
 
 @dataclass(repr=False)
+class OcsfDnsSoa(OcsfObjectBase):
+    """
+    The DNS SOA (Start of Authority) object represents the RDATA of a Start of Authority resource record. It carries
+    the authoritative parameters of a DNS zone, including the serial number used to coordinate zone transfers between
+    primary and secondary name servers.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfDnsSoa"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfDnsSoa"
+    class_name: ClassVar[str] = "OcsfDnsSoa"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfDnsSoa
+
+    expire_interval: Optional[Union[dict, "OcsfTimespan"]] = None
+    minimum_ttl: Optional[Union[dict, "OcsfTimespan"]] = None
+    primary_server: Optional[Union[str, OcsfStringT]] = None
+    refresh_interval: Optional[Union[dict, "OcsfTimespan"]] = None
+    responsible_party: Optional[Union[str, OcsfStringT]] = None
+    retry_interval: Optional[Union[dict, "OcsfTimespan"]] = None
+    sequence_number: Optional[Union[int, OcsfLongT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.expire_interval is not None and not isinstance(self.expire_interval, OcsfTimespan):
+            self.expire_interval = OcsfTimespan(**as_dict(self.expire_interval))
+
+        if self.minimum_ttl is not None and not isinstance(self.minimum_ttl, OcsfTimespan):
+            self.minimum_ttl = OcsfTimespan(**as_dict(self.minimum_ttl))
+
+        if self.primary_server is not None and not isinstance(self.primary_server, OcsfStringT):
+            self.primary_server = OcsfStringT(self.primary_server)
+
+        if self.refresh_interval is not None and not isinstance(self.refresh_interval, OcsfTimespan):
+            self.refresh_interval = OcsfTimespan(**as_dict(self.refresh_interval))
+
+        if self.responsible_party is not None and not isinstance(self.responsible_party, OcsfStringT):
+            self.responsible_party = OcsfStringT(self.responsible_party)
+
+        if self.retry_interval is not None and not isinstance(self.retry_interval, OcsfTimespan):
+            self.retry_interval = OcsfTimespan(**as_dict(self.retry_interval))
+
+        if self.sequence_number is not None and not isinstance(self.sequence_number, OcsfLongT):
+            self.sequence_number = OcsfLongT(self.sequence_number)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class OcsfDomainContact(OcsfObjectBase):
     """
     The contact information related to a domain registration, e.g., registrant, administrator, abuse, billing, or
@@ -4892,6 +5298,7 @@ class OcsfEdge(OcsfEntity):
     target: Union[str, OcsfStringT] = None
     data: Optional[Union[dict, OcsfJsonValue]] = None
     is_directed: Optional[Union[bool, OcsfBooleanT]] = None
+    labels: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
     relation: Optional[Union[str, OcsfStringT]] = None
     name: Optional[Union[str, OcsfStringT]] = None
     uid: Optional[Union[str, OcsfStringT]] = None
@@ -4920,6 +5327,10 @@ class OcsfEdge(OcsfEntity):
 
         if self.is_directed is not None and not isinstance(self.is_directed, OcsfBooleanT):
             self.is_directed = OcsfBooleanT(self.is_directed)
+
+        if not isinstance(self.labels, list):
+            self.labels = [self.labels] if self.labels is not None else []
+        self.labels = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.labels]
 
         if self.relation is not None and not isinstance(self.relation, OcsfStringT):
             self.relation = OcsfStringT(self.relation)
@@ -5611,6 +6022,7 @@ class OcsfFile(OcsfEntity):
     internal_name: Optional[Union[str, OcsfStringT]] = None
     is_deleted: Optional[Union[bool, OcsfBooleanT]] = None
     is_encrypted: Optional[Union[bool, OcsfBooleanT]] = None
+    is_hidden: Optional[Union[bool, OcsfBooleanT]] = None
     is_public: Optional[Union[bool, OcsfBooleanT]] = None
     is_readonly: Optional[Union[bool, OcsfBooleanT]] = None
     is_system: Optional[Union[bool, OcsfBooleanT]] = None
@@ -5623,6 +6035,7 @@ class OcsfFile(OcsfEntity):
     path: Optional[Union[str, OcsfFilePathT]] = None
     product: Optional[Union[dict, "OcsfProduct"]] = None
     security_descriptor: Optional[Union[str, OcsfStringT]] = None
+    shannon_entropy: Optional[Union[float, OcsfFloatT]] = None
     signature: Optional[Union[dict, OcsfDigitalSignature]] = None
     signatures: Optional[Union[Union[dict, OcsfDigitalSignature], list[Union[dict, OcsfDigitalSignature]]]] = empty_list()
     size: Optional[Union[int, OcsfLongT]] = None
@@ -5736,6 +6149,9 @@ class OcsfFile(OcsfEntity):
         if self.is_encrypted is not None and not isinstance(self.is_encrypted, OcsfBooleanT):
             self.is_encrypted = OcsfBooleanT(self.is_encrypted)
 
+        if self.is_hidden is not None and not isinstance(self.is_hidden, OcsfBooleanT):
+            self.is_hidden = OcsfBooleanT(self.is_hidden)
+
         if self.is_public is not None and not isinstance(self.is_public, OcsfBooleanT):
             self.is_public = OcsfBooleanT(self.is_public)
 
@@ -5771,6 +6187,9 @@ class OcsfFile(OcsfEntity):
 
         if self.security_descriptor is not None and not isinstance(self.security_descriptor, OcsfStringT):
             self.security_descriptor = OcsfStringT(self.security_descriptor)
+
+        if self.shannon_entropy is not None and not isinstance(self.shannon_entropy, OcsfFloatT):
+            self.shannon_entropy = OcsfFloatT(self.shannon_entropy)
 
         if self.signature is not None and not isinstance(self.signature, OcsfDigitalSignature):
             self.signature = OcsfDigitalSignature(**as_dict(self.signature))
@@ -5917,8 +6336,11 @@ class OcsfFinding(OcsfObjectBase):
 @dataclass(repr=False)
 class OcsfFindingInfo(OcsfObjectBase):
     """
-    The Finding Information object describes metadata related to a security finding generated by a security tool or
-    system.
+    The Finding Information object describes metadata for a security finding generated by a security tool, analytic,
+    or system. The <code>analytic</code> identifies the rule, detection logic, model, or algorithm used to produce the
+    finding. The <code>related_events</code> contain metadata about events, activities, or other findings associated
+    with this finding, including inputs that contributed to the analytic result or results identified through
+    <code>query_info</code>.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -5944,9 +6366,12 @@ class OcsfFindingInfo(OcsfObjectBase):
     modified_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     product: Optional[Union[dict, "OcsfProduct"]] = None
     product_uid: Optional[Union[str, OcsfStringT]] = None
+    query_info: Optional[Union[dict, "OcsfQueryInfo"]] = None
     related_analytics: Optional[Union[Union[dict, OcsfAnalytic], list[Union[dict, OcsfAnalytic]]]] = empty_list()
     related_events: Optional[Union[Union[dict, "OcsfRelatedEvent"], list[Union[dict, "OcsfRelatedEvent"]]]] = empty_list()
     related_events_count: Optional[Union[int, OcsfIntegerT]] = None
+    resolved_time: Optional[Union[int, OcsfTimestampT]] = None
+    resolved_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     src_url: Optional[Union[str, OcsfUrlT]] = None
     tags: Optional[Union[Union[dict, "OcsfKeyValueObject"], list[Union[dict, "OcsfKeyValueObject"]]]] = empty_list()
     title: Optional[Union[str, OcsfStringT]] = None
@@ -6009,12 +6434,21 @@ class OcsfFindingInfo(OcsfObjectBase):
         if self.product_uid is not None and not isinstance(self.product_uid, OcsfStringT):
             self.product_uid = OcsfStringT(self.product_uid)
 
+        if self.query_info is not None and not isinstance(self.query_info, OcsfQueryInfo):
+            self.query_info = OcsfQueryInfo(**as_dict(self.query_info))
+
         self._normalize_inlined_as_list(slot_name="related_analytics", slot_type=OcsfAnalytic, key_name="type_id", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="related_events", slot_type=OcsfRelatedEvent, key_name="uid", keyed=False)
 
         if self.related_events_count is not None and not isinstance(self.related_events_count, OcsfIntegerT):
             self.related_events_count = OcsfIntegerT(self.related_events_count)
+
+        if self.resolved_time is not None and not isinstance(self.resolved_time, OcsfTimestampT):
+            self.resolved_time = OcsfTimestampT(self.resolved_time)
+
+        if self.resolved_time_dt is not None and not isinstance(self.resolved_time_dt, OcsfDatetimeT):
+            self.resolved_time_dt = OcsfDatetimeT(self.resolved_time_dt)
 
         if self.src_url is not None and not isinstance(self.src_url, OcsfUrlT):
             self.src_url = OcsfUrlT(self.src_url)
@@ -6158,9 +6592,10 @@ class OcsfRule(OcsfEntity):
 @dataclass(repr=False)
 class OcsfFirewallRule(OcsfRule):
     """
-    The Firewall Rule object represents a specific rule within a firewall policy or event. It contains information
-    about a rule's configuration, properties, and associated actions that define how network traffic is handled by the
-    firewall.
+    The Security Control Rule object describes a rule used by a security control to observe activity, detect threats
+    or policy violations, or enforce security policy. It includes the rule's identity, configuration, and match
+    context. Examples of security controls include firewalls, intrusion detection and prevention systems, network
+    proxies, and endpoint protection systems.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -6175,6 +6610,9 @@ class OcsfFirewallRule(OcsfRule):
     match_location: Optional[Union[str, OcsfStringT]] = None
     rate_limit: Optional[Union[int, OcsfIntegerT]] = None
     sensitivity: Optional[Union[str, OcsfStringT]] = None
+    desc: Optional[Union[str, OcsfStringT]] = None
+    name: Optional[Union[str, OcsfStringT]] = None
+    uid: Optional[Union[str, OcsfStringT]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self.condition is not None and not isinstance(self.condition, OcsfStringT):
@@ -6195,6 +6633,66 @@ class OcsfFirewallRule(OcsfRule):
 
         if self.sensitivity is not None and not isinstance(self.sensitivity, OcsfStringT):
             self.sensitivity = OcsfStringT(self.sensitivity)
+
+        if self.desc is not None and not isinstance(self.desc, OcsfStringT):
+            self.desc = OcsfStringT(self.desc)
+
+        if self.name is not None and not isinstance(self.name, OcsfStringT):
+            self.name = OcsfStringT(self.name)
+
+        if self.uid is not None and not isinstance(self.uid, OcsfStringT):
+            self.uid = OcsfStringT(self.uid)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class OcsfFirewallRuleEvaluation(OcsfFirewallRule):
+    """
+    The Security Control Rule Evaluation object describes a reported evaluation of a security control rule, including
+    its properties, match context, and action and disposition. The action and disposition apply to this evaluation and
+    do not imply the event-level outcome.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfFirewallRuleEvaluation"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfFirewallRuleEvaluation"
+    class_name: ClassVar[str] = "OcsfFirewallRuleEvaluation"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfFirewallRuleEvaluation
+
+    action: Optional[Union[str, OcsfStringT]] = None
+    action_id: Optional[Union[int, OcsfIntegerT]] = None
+    disposition: Optional[Union[str, OcsfStringT]] = None
+    disposition_id: Optional[Union[int, OcsfIntegerT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.action is not None and not isinstance(self.action, OcsfStringT):
+            self.action = OcsfStringT(self.action)
+
+        if self.action_id is not None and not isinstance(self.action_id, (OcsfIntegerT,)):
+            value = self.action_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.action_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot action_id")
+
+        if self.disposition is not None and not isinstance(self.disposition, OcsfStringT):
+            self.disposition = OcsfStringT(self.disposition)
+
+        if self.disposition_id is not None and not isinstance(self.disposition_id, (OcsfIntegerT,)):
+            value = self.disposition_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.disposition_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot disposition_id")
 
         super().__post_init__(**kwargs)
 
@@ -6956,6 +7454,8 @@ class OcsfJob(OcsfObjectBase):
     class_name: ClassVar[str] = "OcsfJob"
     class_model_uri: ClassVar[URIRef] = OCSF.OcsfJob
 
+    bytes_processed: Optional[Union[int, OcsfLongT]] = None
+    bytes_written: Optional[Union[int, OcsfLongT]] = None
     cmd_line: Optional[Union[str, OcsfStringT]] = None
     created_time: Optional[Union[int, OcsfTimestampT]] = None
     created_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
@@ -6968,14 +7468,26 @@ class OcsfJob(OcsfObjectBase):
     name: Optional[Union[str, OcsfStringT]] = None
     next_run_time: Optional[Union[int, OcsfTimestampT]] = None
     next_run_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    progress_current: Optional[Union[int, OcsfLongT]] = None
+    progress_total: Optional[Union[int, OcsfLongT]] = None
+    progress_unit: Optional[Union[str, OcsfStringT]] = None
+    progress_unit_id: Optional[Union[int, OcsfIntegerT]] = None
+    queue_name: Optional[Union[str, OcsfStringT]] = None
     run_state: Optional[Union[str, OcsfStringT]] = None
     run_state_id: Optional[Union[int, OcsfIntegerT]] = None
+    throughput: Optional[Union[int, OcsfLongT]] = None
     type: Optional[Union[str, OcsfStringT]] = None
     type_id: Optional[Union[int, OcsfIntegerT]] = None
     uid: Optional[Union[str, OcsfStringT]] = None
     user: Optional[Union[dict, "OcsfUser"]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
+        if self.bytes_processed is not None and not isinstance(self.bytes_processed, OcsfLongT):
+            self.bytes_processed = OcsfLongT(self.bytes_processed)
+
+        if self.bytes_written is not None and not isinstance(self.bytes_written, OcsfLongT):
+            self.bytes_written = OcsfLongT(self.bytes_written)
+
         if self.cmd_line is not None and not isinstance(self.cmd_line, OcsfStringT):
             self.cmd_line = OcsfStringT(self.cmd_line)
 
@@ -7010,6 +7522,29 @@ class OcsfJob(OcsfObjectBase):
         if self.next_run_time_dt is not None and not isinstance(self.next_run_time_dt, OcsfDatetimeT):
             self.next_run_time_dt = OcsfDatetimeT(self.next_run_time_dt)
 
+        if self.progress_current is not None and not isinstance(self.progress_current, OcsfLongT):
+            self.progress_current = OcsfLongT(self.progress_current)
+
+        if self.progress_total is not None and not isinstance(self.progress_total, OcsfLongT):
+            self.progress_total = OcsfLongT(self.progress_total)
+
+        if self.progress_unit is not None and not isinstance(self.progress_unit, OcsfStringT):
+            self.progress_unit = OcsfStringT(self.progress_unit)
+
+        if self.progress_unit_id is not None and not isinstance(self.progress_unit_id, (OcsfIntegerT,)):
+            value = self.progress_unit_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.progress_unit_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot progress_unit_id")
+
+        if self.queue_name is not None and not isinstance(self.queue_name, OcsfStringT):
+            self.queue_name = OcsfStringT(self.queue_name)
+
         if self.run_state is not None and not isinstance(self.run_state, OcsfStringT):
             self.run_state = OcsfStringT(self.run_state)
 
@@ -7023,6 +7558,9 @@ class OcsfJob(OcsfObjectBase):
                     continue
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot run_state_id")
+
+        if self.throughput is not None and not isinstance(self.throughput, OcsfLongT):
+            self.throughput = OcsfLongT(self.throughput)
 
         if self.type is not None and not isinstance(self.type, OcsfStringT):
             self.type = OcsfStringT(self.type)
@@ -7661,6 +8199,7 @@ class OcsfLocation(OcsfObjectBase):
     pressure_altitude: Optional[Union[str, OcsfStringT]] = None
     provider: Optional[Union[str, OcsfStringT]] = None
     region: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, "OcsfPhysicalSite"]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self.aerial_height is not None and not isinstance(self.aerial_height, OcsfStringT):
@@ -7718,6 +8257,9 @@ class OcsfLocation(OcsfObjectBase):
         if self.region is not None and not isinstance(self.region, OcsfStringT):
             self.region = OcsfStringT(self.region)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -7738,6 +8280,8 @@ class OcsfLogger(OcsfEntity):
     device: Optional[Union[dict, OcsfDevice]] = None
     event_uid: Optional[Union[str, OcsfStringT]] = None
     is_truncated: Optional[Union[bool, OcsfBooleanT]] = None
+    log_facility: Optional[Union[str, OcsfStringT]] = None
+    log_facility_id: Optional[Union[int, OcsfIntegerT]] = None
     log_format: Optional[Union[str, OcsfStringT]] = None
     log_level: Optional[Union[str, OcsfStringT]] = None
     log_name: Optional[Union[str, OcsfStringT]] = None
@@ -7746,6 +8290,8 @@ class OcsfLogger(OcsfEntity):
     logged_time: Optional[Union[int, OcsfTimestampT]] = None
     logged_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     product: Optional[Union[dict, "OcsfProduct"]] = None
+    received_time: Optional[Union[int, OcsfTimestampT]] = None
+    received_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     transmit_time: Optional[Union[int, OcsfTimestampT]] = None
     transmit_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     untruncated_size: Optional[Union[int, OcsfIntegerT]] = None
@@ -7762,6 +8308,20 @@ class OcsfLogger(OcsfEntity):
 
         if self.is_truncated is not None and not isinstance(self.is_truncated, OcsfBooleanT):
             self.is_truncated = OcsfBooleanT(self.is_truncated)
+
+        if self.log_facility is not None and not isinstance(self.log_facility, OcsfStringT):
+            self.log_facility = OcsfStringT(self.log_facility)
+
+        if self.log_facility_id is not None and not isinstance(self.log_facility_id, (OcsfIntegerT,)):
+            value = self.log_facility_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.log_facility_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot log_facility_id")
 
         if self.log_format is not None and not isinstance(self.log_format, OcsfStringT):
             self.log_format = OcsfStringT(self.log_format)
@@ -7786,6 +8346,12 @@ class OcsfLogger(OcsfEntity):
 
         if self.product is not None and not isinstance(self.product, OcsfProduct):
             self.product = OcsfProduct(**as_dict(self.product))
+
+        if self.received_time is not None and not isinstance(self.received_time, OcsfTimestampT):
+            self.received_time = OcsfTimestampT(self.received_time)
+
+        if self.received_time_dt is not None and not isinstance(self.received_time_dt, OcsfDatetimeT):
+            self.received_time_dt = OcsfDatetimeT(self.received_time_dt)
 
         if self.transmit_time is not None and not isinstance(self.transmit_time, OcsfTimestampT):
             self.transmit_time = OcsfTimestampT(self.transmit_time)
@@ -8187,6 +8753,8 @@ class OcsfMetadata(OcsfObjectBase):
     extensions: Optional[Union[Union[dict, OcsfExtension], list[Union[dict, OcsfExtension]]]] = empty_list()
     is_truncated: Optional[Union[bool, OcsfBooleanT]] = None
     labels: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
+    log_facility: Optional[Union[str, OcsfStringT]] = None
+    log_facility_id: Optional[Union[int, OcsfIntegerT]] = None
     log_format: Optional[Union[str, OcsfStringT]] = None
     log_level: Optional[Union[str, OcsfStringT]] = None
     log_name: Optional[Union[str, OcsfStringT]] = None
@@ -8203,6 +8771,8 @@ class OcsfMetadata(OcsfObjectBase):
     processed_time: Optional[Union[int, OcsfTimestampT]] = None
     processed_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     profiles: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
+    received_time: Optional[Union[int, OcsfTimestampT]] = None
+    received_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     reporter: Optional[Union[dict, "OcsfReporter"]] = None
     sequence: Optional[Union[int, OcsfIntegerT]] = None
     source: Optional[Union[str, OcsfStringT]] = None
@@ -8250,6 +8820,20 @@ class OcsfMetadata(OcsfObjectBase):
         if not isinstance(self.labels, list):
             self.labels = [self.labels] if self.labels is not None else []
         self.labels = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.labels]
+
+        if self.log_facility is not None and not isinstance(self.log_facility, OcsfStringT):
+            self.log_facility = OcsfStringT(self.log_facility)
+
+        if self.log_facility_id is not None and not isinstance(self.log_facility_id, (OcsfIntegerT,)):
+            value = self.log_facility_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.log_facility_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot log_facility_id")
 
         if self.log_format is not None and not isinstance(self.log_format, OcsfStringT):
             self.log_format = OcsfStringT(self.log_format)
@@ -8300,6 +8884,12 @@ class OcsfMetadata(OcsfObjectBase):
         if not isinstance(self.profiles, list):
             self.profiles = [self.profiles] if self.profiles is not None else []
         self.profiles = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.profiles]
+
+        if self.received_time is not None and not isinstance(self.received_time, OcsfTimestampT):
+            self.received_time = OcsfTimestampT(self.received_time)
+
+        if self.received_time_dt is not None and not isinstance(self.received_time_dt, OcsfDatetimeT):
+            self.received_time_dt = OcsfDatetimeT(self.received_time_dt)
 
         if self.reporter is not None and not isinstance(self.reporter, OcsfReporter):
             self.reporter = OcsfReporter(**as_dict(self.reporter))
@@ -8471,8 +9061,9 @@ class OcsfModule(OcsfObjectBase):
 @dataclass(repr=False)
 class OcsfNetworkConnectionInfo(OcsfObjectBase):
     """
-    The Network Connection Information object describes characteristics of an OSI Transport Layer communication,
-    including TCP and UDP.
+    The Network Connection Information object describes characteristics of a network communication at the OSI Network
+    Layer, such as ICMP and ICMPv6, or the OSI Transport Layer, such as TCP and UDP. Despite its name, the object is
+    not limited to connection-oriented protocols: it also describes connectionless exchanges such as UDP and ICMP.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -8487,6 +9078,9 @@ class OcsfNetworkConnectionInfo(OcsfObjectBase):
     community_uid: Optional[Union[str, OcsfStringT]] = None
     direction: Optional[Union[str, OcsfStringT]] = None
     flag_history: Optional[Union[str, OcsfStringT]] = None
+    icmp_code: Optional[Union[int, OcsfIntegerT]] = None
+    icmp_type: Optional[Union[int, OcsfIntegerT]] = None
+    icmp_uid: Optional[Union[int, OcsfIntegerT]] = None
     protocol_name: Optional[Union[str, OcsfStringT]] = None
     protocol_num: Optional[Union[int, OcsfIntegerT]] = None
     protocol_ver: Optional[Union[str, OcsfStringT]] = None
@@ -8531,6 +9125,15 @@ class OcsfNetworkConnectionInfo(OcsfObjectBase):
 
         if self.flag_history is not None and not isinstance(self.flag_history, OcsfStringT):
             self.flag_history = OcsfStringT(self.flag_history)
+
+        if self.icmp_code is not None and not isinstance(self.icmp_code, OcsfIntegerT):
+            self.icmp_code = OcsfIntegerT(self.icmp_code)
+
+        if self.icmp_type is not None and not isinstance(self.icmp_type, OcsfIntegerT):
+            self.icmp_type = OcsfIntegerT(self.icmp_type)
+
+        if self.icmp_uid is not None and not isinstance(self.icmp_uid, OcsfIntegerT):
+            self.icmp_uid = OcsfIntegerT(self.icmp_uid)
 
         if self.protocol_name is not None and not isinstance(self.protocol_name, OcsfStringT):
             self.protocol_name = OcsfStringT(self.protocol_name)
@@ -8587,6 +9190,8 @@ class OcsfNetworkEndpoint(OcsfEndpoint):
     port: Optional[Union[int, OcsfPortT]] = None
     proxy_endpoint: Optional[Union[dict, "OcsfNetworkProxy"]] = None
     svc_name: Optional[Union[str, OcsfStringT]] = None
+    wifi: Optional[Union[dict, "OcsfWifi"]] = None
+    domain: Optional[Union[str, OcsfStringT]] = None
     type: Optional[Union[str, OcsfStringT]] = None
     type_id: Optional[Union[int, OcsfIntegerT]] = None
     uid: Optional[Union[str, OcsfStringT]] = None
@@ -8630,6 +9235,12 @@ class OcsfNetworkEndpoint(OcsfEndpoint):
         if self.svc_name is not None and not isinstance(self.svc_name, OcsfStringT):
             self.svc_name = OcsfStringT(self.svc_name)
 
+        if self.wifi is not None and not isinstance(self.wifi, OcsfWifi):
+            self.wifi = OcsfWifi(**as_dict(self.wifi))
+
+        if self.domain is not None and not isinstance(self.domain, OcsfStringT):
+            self.domain = OcsfStringT(self.domain)
+
         if self.type is not None and not isinstance(self.type, OcsfStringT):
             self.type = OcsfStringT(self.type)
 
@@ -8671,6 +9282,7 @@ class OcsfNetworkInterface(OcsfEntity):
     subnet_prefix: Optional[Union[int, OcsfIntegerT]] = None
     type: Optional[Union[str, OcsfStringT]] = None
     type_id: Optional[Union[int, OcsfIntegerT]] = None
+    wifi: Optional[Union[dict, "OcsfWifi"]] = None
     name: Optional[Union[str, OcsfStringT]] = None
     uid: Optional[Union[str, OcsfStringT]] = None
 
@@ -8705,6 +9317,9 @@ class OcsfNetworkInterface(OcsfEntity):
                     continue
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot type_id")
+
+        if self.wifi is not None and not isinstance(self.wifi, OcsfWifi):
+            self.wifi = OcsfWifi(**as_dict(self.wifi))
 
         if self.name is not None and not isinstance(self.name, OcsfStringT):
             self.name = OcsfStringT(self.name)
@@ -8748,6 +9363,9 @@ class OcsfNetworkTraffic(OcsfObjectBase):
     chunks: Optional[Union[int, OcsfLongT]] = None
     chunks_in: Optional[Union[int, OcsfLongT]] = None
     chunks_out: Optional[Union[int, OcsfLongT]] = None
+    data_bytes: Optional[Union[int, OcsfLongT]] = None
+    data_bytes_in: Optional[Union[int, OcsfLongT]] = None
+    data_bytes_out: Optional[Union[int, OcsfLongT]] = None
     end_time: Optional[Union[int, OcsfTimestampT]] = None
     end_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     packets: Optional[Union[int, OcsfLongT]] = None
@@ -8778,6 +9396,15 @@ class OcsfNetworkTraffic(OcsfObjectBase):
 
         if self.chunks_out is not None and not isinstance(self.chunks_out, OcsfLongT):
             self.chunks_out = OcsfLongT(self.chunks_out)
+
+        if self.data_bytes is not None and not isinstance(self.data_bytes, OcsfLongT):
+            self.data_bytes = OcsfLongT(self.data_bytes)
+
+        if self.data_bytes_in is not None and not isinstance(self.data_bytes_in, OcsfLongT):
+            self.data_bytes_in = OcsfLongT(self.data_bytes_in)
+
+        if self.data_bytes_out is not None and not isinstance(self.data_bytes_out, OcsfLongT):
+            self.data_bytes_out = OcsfLongT(self.data_bytes_out)
 
         if self.end_time is not None and not isinstance(self.end_time, OcsfTimestampT):
             self.end_time = OcsfTimestampT(self.end_time)
@@ -8821,6 +9448,7 @@ class OcsfNode(OcsfObjectBase):
     uid: Union[str, OcsfStringT] = None
     data: Optional[Union[dict, OcsfJsonValue]] = None
     desc: Optional[Union[str, OcsfStringT]] = None
+    labels: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
     name: Optional[Union[str, OcsfStringT]] = None
     type: Optional[Union[str, OcsfStringT]] = None
 
@@ -8843,6 +9471,10 @@ class OcsfNode(OcsfObjectBase):
 
         if self.desc is not None and not isinstance(self.desc, OcsfStringT):
             self.desc = OcsfStringT(self.desc)
+
+        if not isinstance(self.labels, list):
+            self.labels = [self.labels] if self.labels is not None else []
+        self.labels = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.labels]
 
         if self.name is not None and not isinstance(self.name, OcsfStringT):
             self.name = OcsfStringT(self.name)
@@ -9656,6 +10288,45 @@ class OcsfPermissionAnalysisResult(OcsfObjectBase):
 
 
 @dataclass(repr=False)
+class OcsfPhysicalSite(OcsfEntity):
+    """
+    The Physical Site object describes a physical site, such as a campus, facility, or property, as defined by the
+    reporting organization, and the location within it where the activity occurred: the building, the floor, and the
+    site zone.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfPhysicalSite"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfPhysicalSite"
+    class_name: ClassVar[str] = "OcsfPhysicalSite"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfPhysicalSite
+
+    building: Optional[Union[str, OcsfStringT]] = None
+    floor: Optional[Union[str, OcsfStringT]] = None
+    site_zone: Optional[Union[dict, "OcsfSiteZone"]] = None
+    name: Optional[Union[str, OcsfStringT]] = None
+    uid: Optional[Union[str, OcsfStringT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.building is not None and not isinstance(self.building, OcsfStringT):
+            self.building = OcsfStringT(self.building)
+
+        if self.floor is not None and not isinstance(self.floor, OcsfStringT):
+            self.floor = OcsfStringT(self.floor)
+
+        if self.site_zone is not None and not isinstance(self.site_zone, OcsfSiteZone):
+            self.site_zone = OcsfSiteZone(**as_dict(self.site_zone))
+
+        if self.name is not None and not isinstance(self.name, OcsfStringT):
+            self.name = OcsfStringT(self.name)
+
+        if self.uid is not None and not isinstance(self.uid, OcsfStringT):
+            self.uid = OcsfStringT(self.uid)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class OcsfPolicy(OcsfEntity):
     """
     The Policy object describes the policies that are applicable. <p>Policy attributes provide traceability to the
@@ -9920,6 +10591,7 @@ class OcsfProcess(OcsfProcessEntity):
 
     ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
     ancestry: Optional[Union[Union[dict, OcsfProcessEntity], list[Union[dict, OcsfProcessEntity]]]] = empty_list()
+    call_stack: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
     environment_variables: Optional[Union[Union[dict, OcsfEnvironmentVariable], list[Union[dict, OcsfEnvironmentVariable]]]] = empty_list()
     file: Optional[Union[dict, OcsfFile]] = None
     hosted_ai_agent_list: Optional[Union[Union[dict, OcsfAiAgent], list[Union[dict, OcsfAiAgent]]]] = empty_list()
@@ -9935,6 +10607,8 @@ class OcsfProcess(OcsfProcessEntity):
     terminated_time: Optional[Union[int, OcsfTimestampT]] = None
     terminated_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     tid: Optional[Union[int, OcsfIntegerT]] = None
+    token_elevation_type: Optional[Union[str, OcsfStringT]] = None
+    token_elevation_type_id: Optional[Union[int, OcsfIntegerT]] = None
     user: Optional[Union[dict, "OcsfUser"]] = None
     working_directory: Optional[Union[str, OcsfStringT]] = None
     xattributes: Optional[Union[dict, OcsfObject]] = None
@@ -9952,6 +10626,10 @@ class OcsfProcess(OcsfProcessEntity):
         if not isinstance(self.ancestry, list):
             self.ancestry = [self.ancestry] if self.ancestry is not None else []
         self.ancestry = [v if isinstance(v, OcsfProcessEntity) else OcsfProcessEntity(**as_dict(v)) for v in self.ancestry]
+
+        if not isinstance(self.call_stack, list):
+            self.call_stack = [self.call_stack] if self.call_stack is not None else []
+        self.call_stack = [v if isinstance(v, OcsfStringT) else OcsfStringT(v) for v in self.call_stack]
 
         self._normalize_inlined_as_list(slot_name="environment_variables", slot_type=OcsfEnvironmentVariable, key_name="name", keyed=False)
 
@@ -10006,6 +10684,20 @@ class OcsfProcess(OcsfProcessEntity):
 
         if self.tid is not None and not isinstance(self.tid, OcsfIntegerT):
             self.tid = OcsfIntegerT(self.tid)
+
+        if self.token_elevation_type is not None and not isinstance(self.token_elevation_type, OcsfStringT):
+            self.token_elevation_type = OcsfStringT(self.token_elevation_type)
+
+        if self.token_elevation_type_id is not None and not isinstance(self.token_elevation_type_id, (OcsfIntegerT,)):
+            value = self.token_elevation_type_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.token_elevation_type_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot token_elevation_type_id")
 
         if self.user is not None and not isinstance(self.user, OcsfUser):
             self.user = OcsfUser(**as_dict(self.user))
@@ -10135,7 +10827,7 @@ class OcsfProgrammaticCredential(OcsfObjectBase):
 
 
 @dataclass(repr=False)
-class OcsfQueryEvidence(YAMLRoot):
+class OcsfQueryEvidence(OcsfObjectBase):
     """
     The specific resulting evidence information that was queried or discovered. When mapping raw telemetry data users
     should select the appropriate child object that best matches the evidence type as defined by query_type_id.
@@ -10316,7 +11008,14 @@ class OcsfQueryInfo(OcsfEntity):
 class OcsfRelatedEvent(OcsfObjectBase):
     """
     The Related Event object describes an event or another finding related to a finding. It may or may not be an OCSF
-    event.
+    event. Using this class, a hierarchy of findings can be expressed when intermediate findings are themselves
+    analyzed into a higher level finding. Typically these events or intermediate findings contribute to the parent
+    finding via this finding's <code>analytic</code>. The full event or finding is referenced by the <code>uid</code>
+    attribute, and summarized by other attributes of this object. The <code>observables</code> attribute can carry
+    just the observables of the related event or finding, and the full event can be included in the
+    <code>raw_data</code> attribute.<p><b>Note:</b> If the related event is a finding, <code>finding_info</code>
+    should be populated with its <code>finding_info.uid</code> attribute equal to <code>uid</code>. That finding may
+    also have related events.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -10331,6 +11030,7 @@ class OcsfRelatedEvent(OcsfObjectBase):
     created_time: Optional[Union[int, OcsfTimestampT]] = None
     created_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     desc: Optional[Union[str, OcsfStringT]] = None
+    finding_info: Optional[Union[dict, OcsfFindingInfo]] = None
     first_seen_time: Optional[Union[int, OcsfTimestampT]] = None
     first_seen_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     kill_chain: Optional[Union[Union[dict, OcsfKillChainPhase], list[Union[dict, OcsfKillChainPhase]]]] = empty_list()
@@ -10341,6 +11041,11 @@ class OcsfRelatedEvent(OcsfObjectBase):
     observables: Optional[Union[Union[dict, OcsfObservable], list[Union[dict, OcsfObservable]]]] = empty_list()
     product: Optional[Union[dict, OcsfProduct]] = None
     product_uid: Optional[Union[str, OcsfStringT]] = None
+    raw_data: Optional[Union[str, OcsfStringT]] = None
+    risk_details: Optional[Union[str, OcsfStringT]] = None
+    risk_level: Optional[Union[str, OcsfStringT]] = None
+    risk_level_id: Optional[Union[int, OcsfIntegerT]] = None
+    risk_score: Optional[Union[int, OcsfIntegerT]] = None
     severity: Optional[Union[str, OcsfStringT]] = None
     severity_id: Optional[Union[int, OcsfIntegerT]] = None
     status: Optional[Union[str, OcsfStringT]] = None
@@ -10348,6 +11053,7 @@ class OcsfRelatedEvent(OcsfObjectBase):
     title: Optional[Union[str, OcsfStringT]] = None
     traits: Optional[Union[Union[dict, "OcsfTrait"], list[Union[dict, "OcsfTrait"]]]] = empty_list()
     type: Optional[Union[str, OcsfStringT]] = None
+    type_id: Optional[Union[int, OcsfIntegerT]] = None
     type_name: Optional[Union[str, OcsfStringT]] = None
     type_uid: Optional[Union[int, OcsfLongT]] = None
 
@@ -10372,6 +11078,9 @@ class OcsfRelatedEvent(OcsfObjectBase):
 
         if self.desc is not None and not isinstance(self.desc, OcsfStringT):
             self.desc = OcsfStringT(self.desc)
+
+        if self.finding_info is not None and not isinstance(self.finding_info, OcsfFindingInfo):
+            self.finding_info = OcsfFindingInfo(**as_dict(self.finding_info))
 
         if self.first_seen_time is not None and not isinstance(self.first_seen_time, OcsfTimestampT):
             self.first_seen_time = OcsfTimestampT(self.first_seen_time)
@@ -10401,6 +11110,29 @@ class OcsfRelatedEvent(OcsfObjectBase):
         if self.product_uid is not None and not isinstance(self.product_uid, OcsfStringT):
             self.product_uid = OcsfStringT(self.product_uid)
 
+        if self.raw_data is not None and not isinstance(self.raw_data, OcsfStringT):
+            self.raw_data = OcsfStringT(self.raw_data)
+
+        if self.risk_details is not None and not isinstance(self.risk_details, OcsfStringT):
+            self.risk_details = OcsfStringT(self.risk_details)
+
+        if self.risk_level is not None and not isinstance(self.risk_level, OcsfStringT):
+            self.risk_level = OcsfStringT(self.risk_level)
+
+        if self.risk_level_id is not None and not isinstance(self.risk_level_id, (OcsfIntegerT,)):
+            value = self.risk_level_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.risk_level_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot risk_level_id")
+
+        if self.risk_score is not None and not isinstance(self.risk_score, OcsfIntegerT):
+            self.risk_score = OcsfIntegerT(self.risk_score)
+
         if self.severity is not None and not isinstance(self.severity, OcsfStringT):
             self.severity = OcsfStringT(self.severity)
 
@@ -10429,6 +11161,17 @@ class OcsfRelatedEvent(OcsfObjectBase):
 
         if self.type is not None and not isinstance(self.type, OcsfStringT):
             self.type = OcsfStringT(self.type)
+
+        if self.type_id is not None and not isinstance(self.type_id, (OcsfIntegerT,)):
+            value = self.type_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.type_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot type_id")
 
         if self.type_name is not None and not isinstance(self.type_name, OcsfStringT):
             self.type_name = OcsfStringT(self.type_name)
@@ -11318,6 +12061,7 @@ class OcsfSession(OcsfObjectBase):
     expiration_reason: Optional[Union[str, OcsfStringT]] = None
     expiration_time: Optional[Union[int, OcsfTimestampT]] = None
     expiration_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    is_elevated: Optional[Union[bool, OcsfBooleanT]] = None
     is_mfa: Optional[Union[bool, OcsfBooleanT]] = None
     is_remote: Optional[Union[bool, OcsfBooleanT]] = None
     is_vpn: Optional[Union[bool, OcsfBooleanT]] = None
@@ -11349,6 +12093,9 @@ class OcsfSession(OcsfObjectBase):
         if self.expiration_time_dt is not None and not isinstance(self.expiration_time_dt, OcsfDatetimeT):
             self.expiration_time_dt = OcsfDatetimeT(self.expiration_time_dt)
 
+        if self.is_elevated is not None and not isinstance(self.is_elevated, OcsfBooleanT):
+            self.is_elevated = OcsfBooleanT(self.is_elevated)
+
         if self.is_mfa is not None and not isinstance(self.is_mfa, OcsfBooleanT):
             self.is_mfa = OcsfBooleanT(self.is_mfa)
 
@@ -11372,6 +12119,45 @@ class OcsfSession(OcsfObjectBase):
 
         if self.uuid is not None and not isinstance(self.uuid, OcsfUuidT):
             self.uuid = OcsfUuidT(self.uuid)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class OcsfSiteZone(OcsfEntity):
+    """
+    The Site Zone object describes a site zone: a defined area within a physical site that shares a common security
+    posture, such as a perimeter, a public lobby, or a restricted area. It is distinct from the <code>zone</code>
+    attribute, which describes a network zone.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfSiteZone"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfSiteZone"
+    class_name: ClassVar[str] = "OcsfSiteZone"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfSiteZone
+
+    is_armed: Optional[Union[bool, OcsfBooleanT]] = None
+    type: Optional[Union[str, OcsfStringT]] = None
+    type_id: Optional[Union[int, OcsfIntegerT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.is_armed is not None and not isinstance(self.is_armed, OcsfBooleanT):
+            self.is_armed = OcsfBooleanT(self.is_armed)
+
+        if self.type is not None and not isinstance(self.type, OcsfStringT):
+            self.type = OcsfStringT(self.type)
+
+        if self.type_id is not None and not isinstance(self.type_id, (OcsfIntegerT,)):
+            value = self.type_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.type_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot type_id")
 
         super().__post_init__(**kwargs)
 
@@ -11624,7 +12410,7 @@ class OcsfSso(OcsfObjectBase):
 
 
 @dataclass(repr=False)
-class OcsfStartupItem(YAMLRoot):
+class OcsfStartupItem(OcsfObjectBase):
     """
     The startup item object describes an application component that has associated startup criteria and configurations.
     """
@@ -12258,6 +13044,7 @@ class OcsfTrait(OcsfEntity):
     class_model_uri: ClassVar[URIRef] = OCSF.OcsfTrait
 
     category: Optional[Union[str, OcsfStringT]] = None
+    desc: Optional[Union[str, OcsfStringT]] = None
     type: Optional[Union[str, OcsfStringT]] = None
     values: Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]] = empty_list()
     name: Optional[Union[str, OcsfStringT]] = None
@@ -12266,6 +13053,9 @@ class OcsfTrait(OcsfEntity):
     def __post_init__(self, *_: str, **kwargs: Any):
         if self.category is not None and not isinstance(self.category, OcsfStringT):
             self.category = OcsfStringT(self.category)
+
+        if self.desc is not None and not isinstance(self.desc, OcsfStringT):
+            self.desc = OcsfStringT(self.desc)
 
         if self.type is not None and not isinstance(self.type, OcsfStringT):
             self.type = OcsfStringT(self.type)
@@ -13036,6 +13826,116 @@ class OcsfWhois(OcsfObjectBase):
 
 
 @dataclass(repr=False)
+class OcsfWifi(OcsfObjectBase):
+    """
+    The Wireless Network object describes an IEEE 802.11 wireless link: the identity of the network, the radio
+    parameters it operates on, and the security negotiated for it.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfWifi"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfWifi"
+    class_name: ClassVar[str] = "OcsfWifi"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfWifi
+
+    access_point_status: Optional[Union[str, OcsfStringT]] = None
+    access_point_status_id: Optional[Union[int, OcsfIntegerT]] = None
+    band: Optional[Union[str, OcsfStringT]] = None
+    band_id: Optional[Union[int, OcsfIntegerT]] = None
+    bssid: Optional[Union[str, OcsfMacT]] = None
+    channel_number: Optional[Union[int, OcsfIntegerT]] = None
+    cipher: Optional[Union[str, OcsfStringT]] = None
+    data_rate: Optional[Union[float, OcsfFloatT]] = None
+    is_access_point_on_wired_network: Optional[Union[bool, OcsfBooleanT]] = None
+    noise_floor: Optional[Union[int, OcsfIntegerT]] = None
+    rssi: Optional[Union[int, OcsfIntegerT]] = None
+    security_protocol: Optional[Union[str, OcsfStringT]] = None
+    security_protocol_id: Optional[Union[int, OcsfIntegerT]] = None
+    signal_noise_ratio: Optional[Union[int, OcsfIntegerT]] = None
+    signal_strength: Optional[Union[int, OcsfIntegerT]] = None
+    ssid: Optional[Union[str, OcsfStringT]] = None
+    standard: Optional[Union[str, OcsfStringT]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.access_point_status is not None and not isinstance(self.access_point_status, OcsfStringT):
+            self.access_point_status = OcsfStringT(self.access_point_status)
+
+        if self.access_point_status_id is not None and not isinstance(self.access_point_status_id, (OcsfIntegerT,)):
+            value = self.access_point_status_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.access_point_status_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot access_point_status_id")
+
+        if self.band is not None and not isinstance(self.band, OcsfStringT):
+            self.band = OcsfStringT(self.band)
+
+        if self.band_id is not None and not isinstance(self.band_id, (OcsfIntegerT,)):
+            value = self.band_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.band_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot band_id")
+
+        if self.bssid is not None and not isinstance(self.bssid, OcsfMacT):
+            self.bssid = OcsfMacT(self.bssid)
+
+        if self.channel_number is not None and not isinstance(self.channel_number, OcsfIntegerT):
+            self.channel_number = OcsfIntegerT(self.channel_number)
+
+        if self.cipher is not None and not isinstance(self.cipher, OcsfStringT):
+            self.cipher = OcsfStringT(self.cipher)
+
+        if self.data_rate is not None and not isinstance(self.data_rate, OcsfFloatT):
+            self.data_rate = OcsfFloatT(self.data_rate)
+
+        if self.is_access_point_on_wired_network is not None and not isinstance(self.is_access_point_on_wired_network, OcsfBooleanT):
+            self.is_access_point_on_wired_network = OcsfBooleanT(self.is_access_point_on_wired_network)
+
+        if self.noise_floor is not None and not isinstance(self.noise_floor, OcsfIntegerT):
+            self.noise_floor = OcsfIntegerT(self.noise_floor)
+
+        if self.rssi is not None and not isinstance(self.rssi, OcsfIntegerT):
+            self.rssi = OcsfIntegerT(self.rssi)
+
+        if self.security_protocol is not None and not isinstance(self.security_protocol, OcsfStringT):
+            self.security_protocol = OcsfStringT(self.security_protocol)
+
+        if self.security_protocol_id is not None and not isinstance(self.security_protocol_id, (OcsfIntegerT,)):
+            value = self.security_protocol_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.security_protocol_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot security_protocol_id")
+
+        if self.signal_noise_ratio is not None and not isinstance(self.signal_noise_ratio, OcsfIntegerT):
+            self.signal_noise_ratio = OcsfIntegerT(self.signal_noise_ratio)
+
+        if self.signal_strength is not None and not isinstance(self.signal_strength, OcsfIntegerT):
+            self.signal_strength = OcsfIntegerT(self.signal_strength)
+
+        if self.ssid is not None and not isinstance(self.ssid, OcsfStringT):
+            self.ssid = OcsfStringT(self.ssid)
+
+        if self.standard is not None and not isinstance(self.standard, OcsfStringT):
+            self.standard = OcsfStringT(self.standard)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class OcsfWinRegKey(OcsfObjectBase):
     """
     The registry key object describes a Windows registry key.
@@ -13391,6 +14291,7 @@ class OcsfBaseEvent(YAMLRoot):
     action: Optional[Union[str, OcsfStringT]] = None
     action_id: Optional[Union[int, OcsfIntegerT]] = None
     actor: Optional[Union[dict, OcsfActor]] = None
+    additional_firewall_rules: Optional[Union[Union[dict, OcsfFirewallRuleEvaluation], list[Union[dict, OcsfFirewallRuleEvaluation]]]] = empty_list()
     attacks: Optional[Union[Union[dict, OcsfAttack], list[Union[dict, OcsfAttack]]]] = empty_list()
     authorizations: Optional[Union[Union[dict, OcsfAuthorization], list[Union[dict, OcsfAuthorization]]]] = empty_list()
     device: Optional[Union[dict, OcsfDevice]] = None
@@ -13581,6 +14482,10 @@ class OcsfBaseEvent(YAMLRoot):
         if self.actor is not None and not isinstance(self.actor, OcsfActor):
             self.actor = OcsfActor(**as_dict(self.actor))
 
+        if not isinstance(self.additional_firewall_rules, list):
+            self.additional_firewall_rules = [self.additional_firewall_rules] if self.additional_firewall_rules is not None else []
+        self.additional_firewall_rules = [v if isinstance(v, OcsfFirewallRuleEvaluation) else OcsfFirewallRuleEvaluation(**as_dict(v)) for v in self.additional_firewall_rules]
+
         if not isinstance(self.attacks, list):
             self.attacks = [self.attacks] if self.attacks is not None else []
         self.attacks = [v if isinstance(v, OcsfAttack) else OcsfAttack(**as_dict(v)) for v in self.attacks]
@@ -13692,7 +14597,9 @@ class OcsfApplicationEvent(OcsfBaseEvent):
     type_uid: Union[int, OcsfLongT] = None
     category_uid: Optional[Union[int, OcsfIntegerT]] = None
     ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
+    ai_capability: Optional[Union[dict, OcsfAiCapability]] = None
     ai_model: Optional[Union[dict, OcsfAiModel]] = None
+    ai_status: Optional[Union[dict, OcsfAiStatus]] = None
     delegation: Optional[Union[dict, OcsfDelegation]] = None
     message_context: Optional[Union[dict, OcsfMessageContext]] = None
 
@@ -13703,8 +14610,14 @@ class OcsfApplicationEvent(OcsfBaseEvent):
         if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
             self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
+        if self.ai_capability is not None and not isinstance(self.ai_capability, OcsfAiCapability):
+            self.ai_capability = OcsfAiCapability(**as_dict(self.ai_capability))
+
         if self.ai_model is not None and not isinstance(self.ai_model, OcsfAiModel):
             self.ai_model = OcsfAiModel(**as_dict(self.ai_model))
+
+        if self.ai_status is not None and not isinstance(self.ai_status, OcsfAiStatus):
+            self.ai_status = OcsfAiStatus(**as_dict(self.ai_status))
 
         if self.delegation is not None and not isinstance(self.delegation, OcsfDelegation):
             self.delegation = OcsfDelegation(**as_dict(self.delegation))
@@ -13718,7 +14631,7 @@ class OcsfApplicationEvent(OcsfBaseEvent):
 @dataclass(repr=False)
 class OcsfApiActivity(OcsfApplicationEvent):
     """
-    API events describe general CRUD (Create, Read, Update, Delete) API activities, e.g. (AWS Cloudtrail)
+    API events describe general API activities: create, read, update, delete and list.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -13892,6 +14805,7 @@ class OcsfApplicationLifecycle(OcsfApplicationEvent):
     app: Optional[Union[dict, OcsfProduct]] = None
     application: Optional[Union[dict, OcsfApplication]] = None
     activity_id: Optional[Union[int, OcsfIntegerT]] = None
+    ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
     class_uid: Optional[Union[int, OcsfIntegerT]] = None
@@ -13914,6 +14828,9 @@ class OcsfApplicationLifecycle(OcsfApplicationEvent):
                     continue
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot activity_id")
+
+        if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
+            self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
         if self.category_name is not None and not isinstance(self.category_name, OcsfStringT):
             self.category_name = OcsfStringT(self.category_name)
@@ -16460,6 +17377,10 @@ class OcsfFindingEvent(OcsfBaseEvent):
     confidence_score: Optional[Union[int, OcsfIntegerT]] = None
     device: Optional[Union[dict, OcsfDevice]] = None
     end_time: Optional[Union[int, OcsfTimestampT]] = None
+    risk_details: Optional[Union[str, OcsfStringT]] = None
+    risk_level: Optional[Union[str, OcsfStringT]] = None
+    risk_level_id: Optional[Union[int, OcsfIntegerT]] = None
+    risk_score: Optional[Union[int, OcsfIntegerT]] = None
     start_time: Optional[Union[int, OcsfTimestampT]] = None
     status: Optional[Union[str, OcsfStringT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -16468,6 +17389,7 @@ class OcsfFindingEvent(OcsfBaseEvent):
     impact: Optional[Union[str, OcsfStringT]] = None
     impact_id: Optional[Union[int, OcsfIntegerT]] = None
     impact_score: Optional[Union[int, OcsfIntegerT]] = None
+    is_declared_incident: Optional[Union[bool, OcsfBooleanT]] = None
     is_suspected_breach: Optional[Union[bool, OcsfBooleanT]] = None
     priority: Optional[Union[str, OcsfStringT]] = None
     priority_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -16476,6 +17398,7 @@ class OcsfFindingEvent(OcsfBaseEvent):
     tickets: Optional[Union[Union[dict, OcsfTicket], list[Union[dict, OcsfTicket]]]] = empty_list()
     verdict: Optional[Union[str, OcsfStringT]] = None
     verdict_id: Optional[Union[int, OcsfIntegerT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.finding_info):
@@ -16544,6 +17467,26 @@ class OcsfFindingEvent(OcsfBaseEvent):
         if self.end_time is not None and not isinstance(self.end_time, OcsfTimestampT):
             self.end_time = OcsfTimestampT(self.end_time)
 
+        if self.risk_details is not None and not isinstance(self.risk_details, OcsfStringT):
+            self.risk_details = OcsfStringT(self.risk_details)
+
+        if self.risk_level is not None and not isinstance(self.risk_level, OcsfStringT):
+            self.risk_level = OcsfStringT(self.risk_level)
+
+        if self.risk_level_id is not None and not isinstance(self.risk_level_id, (OcsfIntegerT,)):
+            value = self.risk_level_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.risk_level_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot risk_level_id")
+
+        if self.risk_score is not None and not isinstance(self.risk_score, OcsfIntegerT):
+            self.risk_score = OcsfIntegerT(self.risk_score)
+
         if self.start_time is not None and not isinstance(self.start_time, OcsfTimestampT):
             self.start_time = OcsfTimestampT(self.start_time)
 
@@ -16583,6 +17526,9 @@ class OcsfFindingEvent(OcsfBaseEvent):
 
         if self.impact_score is not None and not isinstance(self.impact_score, OcsfIntegerT):
             self.impact_score = OcsfIntegerT(self.impact_score)
+
+        if self.is_declared_incident is not None and not isinstance(self.is_declared_incident, OcsfBooleanT):
+            self.is_declared_incident = OcsfBooleanT(self.is_declared_incident)
 
         if self.is_suspected_breach is not None and not isinstance(self.is_suspected_breach, OcsfBooleanT):
             self.is_suspected_breach = OcsfBooleanT(self.is_suspected_breach)
@@ -16625,6 +17571,9 @@ class OcsfFindingEvent(OcsfBaseEvent):
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot verdict_id")
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -16665,6 +17614,7 @@ class OcsfApplicationSecurityPostureFinding(OcsfFindingEvent):
     class_name: Optional[Union[str, OcsfStringT]] = None
     comment: Optional[Union[str, OcsfStringT]] = None
     end_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -16727,6 +17677,9 @@ class OcsfApplicationSecurityPostureFinding(OcsfFindingEvent):
         if self.end_time_dt is not None and not isinstance(self.end_time_dt, OcsfDatetimeT):
             self.end_time_dt = OcsfDatetimeT(self.end_time_dt)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         if not isinstance(self.resources, list):
             self.resources = [self.resources] if self.resources is not None else []
         self.resources = [v if isinstance(v, OcsfResourceDetails) else OcsfResourceDetails(**as_dict(v)) for v in self.resources]
@@ -16785,6 +17738,7 @@ class OcsfComplianceFinding(OcsfFindingEvent):
     class_name: Optional[Union[str, OcsfStringT]] = None
     comment: Optional[Union[str, OcsfStringT]] = None
     end_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -16848,6 +17802,9 @@ class OcsfComplianceFinding(OcsfFindingEvent):
 
         if self.end_time_dt is not None and not isinstance(self.end_time_dt, OcsfDatetimeT):
             self.end_time_dt = OcsfDatetimeT(self.end_time_dt)
+
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
 
         if not isinstance(self.resources, list):
             self.resources = [self.resources] if self.resources is not None else []
@@ -16919,11 +17876,8 @@ class OcsfDataSecurityFinding(OcsfFindingEvent):
     impact_id: Optional[Union[int, OcsfIntegerT]] = None
     impact_score: Optional[Union[int, OcsfIntegerT]] = None
     is_alert: Optional[Union[bool, OcsfBooleanT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
-    risk_details: Optional[Union[str, OcsfStringT]] = None
-    risk_level: Optional[Union[str, OcsfStringT]] = None
-    risk_level_id: Optional[Union[int, OcsfIntegerT]] = None
-    risk_score: Optional[Union[int, OcsfIntegerT]] = None
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
     time_dt: Optional[Union[str, OcsfDatetimeT]] = None
@@ -17022,29 +17976,12 @@ class OcsfDataSecurityFinding(OcsfFindingEvent):
         if self.is_alert is not None and not isinstance(self.is_alert, OcsfBooleanT):
             self.is_alert = OcsfBooleanT(self.is_alert)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         if not isinstance(self.resources, list):
             self.resources = [self.resources] if self.resources is not None else []
         self.resources = [v if isinstance(v, OcsfResourceDetails) else OcsfResourceDetails(**as_dict(v)) for v in self.resources]
-
-        if self.risk_details is not None and not isinstance(self.risk_details, OcsfStringT):
-            self.risk_details = OcsfStringT(self.risk_details)
-
-        if self.risk_level is not None and not isinstance(self.risk_level, OcsfStringT):
-            self.risk_level = OcsfStringT(self.risk_level)
-
-        if self.risk_level_id is not None and not isinstance(self.risk_level_id, (OcsfIntegerT,)):
-            value = self.risk_level_id
-            for _coerce in (lambda: OcsfIntegerT(value),):
-                try:
-                    self.risk_level_id = _coerce()
-                    break
-                except (ValueError, TypeError):
-                    continue
-            else:
-                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot risk_level_id")
-
-        if self.risk_score is not None and not isinstance(self.risk_score, OcsfIntegerT):
-            self.risk_score = OcsfIntegerT(self.risk_score)
 
         if self.start_time_dt is not None and not isinstance(self.start_time_dt, OcsfDatetimeT):
             self.start_time_dt = OcsfDatetimeT(self.start_time_dt)
@@ -17096,6 +18033,9 @@ class OcsfDetectionFinding(OcsfFindingEvent):
     type_uid: Union[int, OcsfLongT] = None
     anomaly_analyses: Optional[Union[Union[dict, OcsfAnomalyAnalysis], list[Union[dict, OcsfAnomalyAnalysis]]]] = empty_list()
     evidences: Optional[Union[Union[dict, OcsfEvidences], list[Union[dict, OcsfEvidences]]]] = empty_list()
+    likelihood: Optional[Union[str, OcsfStringT]] = None
+    likelihood_id: Optional[Union[int, OcsfIntegerT]] = None
+    likelihood_score: Optional[Union[int, OcsfIntegerT]] = None
     remediation: Optional[Union[dict, OcsfRemediation]] = None
     vulnerabilities: Optional[Union[Union[dict, OcsfVulnerability], list[Union[dict, OcsfVulnerability]]]] = empty_list()
     category_name: Optional[Union[str, OcsfStringT]] = None
@@ -17108,11 +18048,7 @@ class OcsfDetectionFinding(OcsfFindingEvent):
     is_alert: Optional[Union[bool, OcsfBooleanT]] = None
     malware: Optional[Union[Union[dict, OcsfMalware], list[Union[dict, OcsfMalware]]]] = empty_list()
     malware_scan_info: Optional[Union[dict, OcsfMalwareScanInfo]] = None
-    resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
-    risk_details: Optional[Union[str, OcsfStringT]] = None
-    risk_level: Optional[Union[str, OcsfStringT]] = None
-    risk_level_id: Optional[Union[int, OcsfIntegerT]] = None
-    risk_score: Optional[Union[int, OcsfIntegerT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
     time_dt: Optional[Union[str, OcsfDatetimeT]] = None
@@ -17156,6 +18092,23 @@ class OcsfDetectionFinding(OcsfFindingEvent):
         if not isinstance(self.evidences, list):
             self.evidences = [self.evidences] if self.evidences is not None else []
         self.evidences = [v if isinstance(v, OcsfEvidences) else OcsfEvidences(**as_dict(v)) for v in self.evidences]
+
+        if self.likelihood is not None and not isinstance(self.likelihood, OcsfStringT):
+            self.likelihood = OcsfStringT(self.likelihood)
+
+        if self.likelihood_id is not None and not isinstance(self.likelihood_id, (OcsfIntegerT,)):
+            value = self.likelihood_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.likelihood_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot likelihood_id")
+
+        if self.likelihood_score is not None and not isinstance(self.likelihood_score, OcsfIntegerT):
+            self.likelihood_score = OcsfIntegerT(self.likelihood_score)
 
         if self.remediation is not None and not isinstance(self.remediation, OcsfRemediation):
             self.remediation = OcsfRemediation(**as_dict(self.remediation))
@@ -17201,29 +18154,8 @@ class OcsfDetectionFinding(OcsfFindingEvent):
         if self.malware_scan_info is not None and not isinstance(self.malware_scan_info, OcsfMalwareScanInfo):
             self.malware_scan_info = OcsfMalwareScanInfo(**as_dict(self.malware_scan_info))
 
-        if not isinstance(self.resources, list):
-            self.resources = [self.resources] if self.resources is not None else []
-        self.resources = [v if isinstance(v, OcsfResourceDetails) else OcsfResourceDetails(**as_dict(v)) for v in self.resources]
-
-        if self.risk_details is not None and not isinstance(self.risk_details, OcsfStringT):
-            self.risk_details = OcsfStringT(self.risk_details)
-
-        if self.risk_level is not None and not isinstance(self.risk_level, OcsfStringT):
-            self.risk_level = OcsfStringT(self.risk_level)
-
-        if self.risk_level_id is not None and not isinstance(self.risk_level_id, (OcsfIntegerT,)):
-            value = self.risk_level_id
-            for _coerce in (lambda: OcsfIntegerT(value),):
-                try:
-                    self.risk_level_id = _coerce()
-                    break
-                except (ValueError, TypeError):
-                    continue
-            else:
-                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot risk_level_id")
-
-        if self.risk_score is not None and not isinstance(self.risk_score, OcsfIntegerT):
-            self.risk_score = OcsfIntegerT(self.risk_score)
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
 
         if self.start_time_dt is not None and not isinstance(self.start_time_dt, OcsfDatetimeT):
             self.start_time_dt = OcsfDatetimeT(self.start_time_dt)
@@ -17282,6 +18214,7 @@ class OcsfIamAnalysisFinding(OcsfFindingEvent):
     class_name: Optional[Union[str, OcsfStringT]] = None
     comment: Optional[Union[str, OcsfStringT]] = None
     end_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -17351,6 +18284,9 @@ class OcsfIamAnalysisFinding(OcsfFindingEvent):
         if self.end_time_dt is not None and not isinstance(self.end_time_dt, OcsfDatetimeT):
             self.end_time_dt = OcsfDatetimeT(self.end_time_dt)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         if not isinstance(self.resources, list):
             self.resources = [self.resources] if self.resources is not None else []
         self.resources = [v if isinstance(v, OcsfResourceDetails) else OcsfResourceDetails(**as_dict(v)) for v in self.resources]
@@ -17405,10 +18341,13 @@ class OcsfIncidentFinding(OcsfBaseEvent):
     impact: Optional[Union[str, OcsfStringT]] = None
     impact_id: Optional[Union[int, OcsfIntegerT]] = None
     impact_score: Optional[Union[int, OcsfIntegerT]] = None
+    is_declared_incident: Optional[Union[bool, OcsfBooleanT]] = None
     is_suspected_breach: Optional[Union[bool, OcsfBooleanT]] = None
     notes: Optional[Union[Union[dict, OcsfNote], list[Union[dict, OcsfNote]]]] = empty_list()
     priority: Optional[Union[str, OcsfStringT]] = None
     priority_id: Optional[Union[int, OcsfIntegerT]] = None
+    resolved_time: Optional[Union[int, OcsfTimestampT]] = None
+    resolved_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     src_url: Optional[Union[str, OcsfUrlT]] = None
     ticket: Optional[Union[dict, OcsfTicket]] = None
     tickets: Optional[Union[Union[dict, OcsfTicket], list[Union[dict, OcsfTicket]]]] = empty_list()
@@ -17424,6 +18363,7 @@ class OcsfIncidentFinding(OcsfBaseEvent):
     confidence_score: Optional[Union[int, OcsfIntegerT]] = None
     end_time: Optional[Union[int, OcsfTimestampT]] = None
     end_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     start_time: Optional[Union[int, OcsfTimestampT]] = None
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status: Optional[Union[str, OcsfStringT]] = None
@@ -17517,6 +18457,9 @@ class OcsfIncidentFinding(OcsfBaseEvent):
         if self.impact_score is not None and not isinstance(self.impact_score, OcsfIntegerT):
             self.impact_score = OcsfIntegerT(self.impact_score)
 
+        if self.is_declared_incident is not None and not isinstance(self.is_declared_incident, OcsfBooleanT):
+            self.is_declared_incident = OcsfBooleanT(self.is_declared_incident)
+
         if self.is_suspected_breach is not None and not isinstance(self.is_suspected_breach, OcsfBooleanT):
             self.is_suspected_breach = OcsfBooleanT(self.is_suspected_breach)
 
@@ -17535,6 +18478,12 @@ class OcsfIncidentFinding(OcsfBaseEvent):
                     continue
             else:
                 raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot priority_id")
+
+        if self.resolved_time is not None and not isinstance(self.resolved_time, OcsfTimestampT):
+            self.resolved_time = OcsfTimestampT(self.resolved_time)
+
+        if self.resolved_time_dt is not None and not isinstance(self.resolved_time_dt, OcsfDatetimeT):
+            self.resolved_time_dt = OcsfDatetimeT(self.resolved_time_dt)
 
         if self.src_url is not None and not isinstance(self.src_url, OcsfUrlT):
             self.src_url = OcsfUrlT(self.src_url)
@@ -17598,6 +18547,9 @@ class OcsfIncidentFinding(OcsfBaseEvent):
 
         if self.end_time_dt is not None and not isinstance(self.end_time_dt, OcsfDatetimeT):
             self.end_time_dt = OcsfDatetimeT(self.end_time_dt)
+
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
 
         if self.start_time is not None and not isinstance(self.start_time, OcsfTimestampT):
             self.start_time = OcsfTimestampT(self.start_time)
@@ -17856,6 +18808,7 @@ class OcsfVulnerabilityFinding(OcsfFindingEvent):
     class_name: Optional[Union[str, OcsfStringT]] = None
     comment: Optional[Union[str, OcsfStringT]] = None
     end_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
     start_time_dt: Optional[Union[str, OcsfDatetimeT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
@@ -17914,6 +18867,9 @@ class OcsfVulnerabilityFinding(OcsfFindingEvent):
         if self.end_time_dt is not None and not isinstance(self.end_time_dt, OcsfDatetimeT):
             self.end_time_dt = OcsfDatetimeT(self.end_time_dt)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         if not isinstance(self.resources, list):
             self.resources = [self.resources] if self.resources is not None else []
         self.resources = [v if isinstance(v, OcsfResourceDetails) else OcsfResourceDetails(**as_dict(v)) for v in self.resources]
@@ -17964,9 +18920,12 @@ class OcsfIamEvent(OcsfBaseEvent):
     src_endpoint: Optional[Union[dict, OcsfNetworkEndpoint]] = None
     actor: Optional[Union[dict, OcsfActor]] = None
     ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
+    ai_capability: Optional[Union[dict, OcsfAiCapability]] = None
     ai_model: Optional[Union[dict, OcsfAiModel]] = None
+    ai_status: Optional[Union[dict, OcsfAiStatus]] = None
     delegation: Optional[Union[dict, OcsfDelegation]] = None
     message_context: Optional[Union[dict, OcsfMessageContext]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.category_uid):
@@ -17989,14 +18948,23 @@ class OcsfIamEvent(OcsfBaseEvent):
         if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
             self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
+        if self.ai_capability is not None and not isinstance(self.ai_capability, OcsfAiCapability):
+            self.ai_capability = OcsfAiCapability(**as_dict(self.ai_capability))
+
         if self.ai_model is not None and not isinstance(self.ai_model, OcsfAiModel):
             self.ai_model = OcsfAiModel(**as_dict(self.ai_model))
+
+        if self.ai_status is not None and not isinstance(self.ai_status, OcsfAiStatus):
+            self.ai_status = OcsfAiStatus(**as_dict(self.ai_status))
 
         if self.delegation is not None and not isinstance(self.delegation, OcsfDelegation):
             self.delegation = OcsfDelegation(**as_dict(self.delegation))
 
         if self.message_context is not None and not isinstance(self.message_context, OcsfMessageContext):
             self.message_context = OcsfMessageContext(**as_dict(self.message_context))
+
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
 
         super().__post_init__(**kwargs)
 
@@ -18027,6 +18995,7 @@ class OcsfAccountChange(OcsfIamEvent):
     user_result: Optional[Union[dict, OcsfUser]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     policy: Optional[Union[dict, OcsfPolicy]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
@@ -18081,6 +19050,9 @@ class OcsfAccountChange(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         if self.policy is not None and not isinstance(self.policy, OcsfPolicy):
             self.policy = OcsfPolicy(**as_dict(self.policy))
 
@@ -18129,6 +19101,7 @@ class OcsfAuthentication(OcsfIamEvent):
     session: Optional[Union[dict, OcsfSession]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
     status_detail: Optional[Union[str, OcsfStringT]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
@@ -18248,6 +19221,9 @@ class OcsfAuthentication(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         if self.status_detail is not None and not isinstance(self.status_detail, OcsfStringT):
             self.status_detail = OcsfStringT(self.status_detail)
 
@@ -18282,6 +19258,7 @@ class OcsfAuthorizeSession(OcsfIamEvent):
     session: Optional[Union[dict, OcsfSession]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.user):
@@ -18347,6 +19324,9 @@ class OcsfAuthorizeSession(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -18378,6 +19358,7 @@ class OcsfEntityManagement(OcsfIamEvent):
     updated_entity: Optional[Union[dict, OcsfManagedEntity]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.entity):
@@ -18438,6 +19419,9 @@ class OcsfEntityManagement(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -18477,6 +19461,7 @@ class OcsfGroupManagement(OcsfIamEvent):
     users: Optional[Union[Union[dict, OcsfUser], list[Union[dict, OcsfUser]]]] = empty_list()
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.group):
@@ -18553,6 +19538,9 @@ class OcsfGroupManagement(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -18565,7 +19553,10 @@ class OcsfRoleManagement(OcsfIamEvent):
     reflects the changes made to <code>iam_role</code>. Using discrete activities, such as <code>Assign
     Privileges</code> the state change is expressed by the <code>privileges</code> attribute. Optionally, on success,
     the <code>updated_role</code> reflects the new state of the role. Roles assigned or removed from users and groups
-    are expressed by the <code>User Management</code> and <code>Group Management</code> classes.
+    are expressed by the <code>User Management</code> and <code>Group Management</code> classes. Role Management
+    events also cover roles bound to AI agents, e.g., an agent's role being created, updated, or having privileges,
+    resources, policies, or credentials granted, revoked, attached, detached, added, or removed. The
+    <code>ai_agent</code> attribute identifies the agent associated with <code>iam_role</code>.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -18587,8 +19578,10 @@ class OcsfRoleManagement(OcsfIamEvent):
     programmatic_credentials: Optional[Union[Union[dict, OcsfProgrammaticCredential], list[Union[dict, OcsfProgrammaticCredential]]]] = empty_list()
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
     updated_role: Optional[Union[dict, OcsfIamRole]] = None
+    ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.iam_role):
@@ -18644,11 +19637,17 @@ class OcsfRoleManagement(OcsfIamEvent):
         if self.updated_role is not None and not isinstance(self.updated_role, OcsfIamRole):
             self.updated_role = OcsfIamRole(**as_dict(self.updated_role))
 
+        if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
+            self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
+
         if self.category_name is not None and not isinstance(self.category_name, OcsfStringT):
             self.category_name = OcsfStringT(self.category_name)
 
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
+
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
 
         super().__post_init__(**kwargs)
 
@@ -18679,6 +19678,7 @@ class OcsfUserAccess(OcsfIamEvent):
     resources: Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]] = empty_list()
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.user):
@@ -18737,6 +19737,9 @@ class OcsfUserAccess(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -18774,6 +19777,7 @@ class OcsfUserManagement(OcsfIamEvent):
     updated_user: Optional[Union[dict, OcsfUser]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
+    physical_site: Optional[Union[dict, OcsfPhysicalSite]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.user):
@@ -18839,6 +19843,9 @@ class OcsfUserManagement(OcsfIamEvent):
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
 
+        if self.physical_site is not None and not isinstance(self.physical_site, OcsfPhysicalSite):
+            self.physical_site = OcsfPhysicalSite(**as_dict(self.physical_site))
+
         super().__post_init__(**kwargs)
 
 
@@ -18883,7 +19890,9 @@ class OcsfNetworkEvent(OcsfBaseEvent):
     proxy_traffic: Optional[Union[dict, OcsfNetworkTraffic]] = None
     load_balancer: Optional[Union[dict, OcsfLoadBalancer]] = None
     ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
+    ai_capability: Optional[Union[dict, OcsfAiCapability]] = None
     ai_model: Optional[Union[dict, OcsfAiModel]] = None
+    ai_status: Optional[Union[dict, OcsfAiStatus]] = None
     delegation: Optional[Union[dict, OcsfDelegation]] = None
     message_context: Optional[Union[dict, OcsfMessageContext]] = None
 
@@ -18965,8 +19974,14 @@ class OcsfNetworkEvent(OcsfBaseEvent):
         if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
             self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
+        if self.ai_capability is not None and not isinstance(self.ai_capability, OcsfAiCapability):
+            self.ai_capability = OcsfAiCapability(**as_dict(self.ai_capability))
+
         if self.ai_model is not None and not isinstance(self.ai_model, OcsfAiModel):
             self.ai_model = OcsfAiModel(**as_dict(self.ai_model))
+
+        if self.ai_status is not None and not isinstance(self.ai_status, OcsfAiStatus):
+            self.ai_status = OcsfAiStatus(**as_dict(self.ai_status))
 
         if self.delegation is not None and not isinstance(self.delegation, OcsfDelegation):
             self.delegation = OcsfDelegation(**as_dict(self.delegation))
@@ -19312,6 +20327,178 @@ class OcsfDnsActivity(OcsfNetworkEvent):
 
 
 @dataclass(repr=False)
+class OcsfDnsZoneTransferActivity(OcsfNetworkEvent):
+    """
+    DNS Zone Transfer Activity events report the bulk replication of a DNS zone between name servers, as seen on the
+    network. This includes full transfers (AXFR), incremental transfers (IXFR), and change notifications (NOTIFY).
+    Unlike <code>DNS Activity</code>, which reports per-name queries and answers, this class captures whole-zone
+    semantics: SOA serials, the records that make up the zone, and the multi-message streams that carry them.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = OCSF["OcsfDnsZoneTransferActivity"]
+    class_class_curie: ClassVar[str] = "ocsf:OcsfDnsZoneTransferActivity"
+    class_name: ClassVar[str] = "OcsfDnsZoneTransferActivity"
+    class_model_uri: ClassVar[URIRef] = OCSF.OcsfDnsZoneTransferActivity
+
+    metadata: Union[dict, OcsfMetadata] = None
+    severity_id: Union[int, OcsfIntegerT] = None
+    time: Union[int, OcsfTimestampT] = None
+    category_uid: Union[int, OcsfIntegerT] = None
+    activity_id: Union[int, OcsfIntegerT] = None
+    class_uid: Union[int, OcsfIntegerT] = None
+    type_uid: Union[int, OcsfLongT] = None
+    authority: Optional[Union[Union[dict, OcsfDnsResourceRecord], list[Union[dict, OcsfDnsResourceRecord]]]] = empty_list()
+    dns_additional: Optional[Union[dict, OcsfDnsSection]] = None
+    dns_zone: Optional[Union[str, OcsfHostnameT]] = None
+    num_records: Optional[Union[int, OcsfIntegerT]] = None
+    rcode: Optional[Union[str, OcsfStringT]] = None
+    rcode_id: Optional[Union[int, OcsfIntegerT]] = None
+    records: Optional[Union[Union[dict, OcsfDnsResourceRecord], list[Union[dict, OcsfDnsResourceRecord]]]] = empty_list()
+    soa: Optional[Union[dict, OcsfDnsSoa]] = None
+    transaction_id: Optional[Union[int, OcsfIntegerT]] = None
+    transfer_type: Optional[Union[str, OcsfStringT]] = None
+    transfer_type_id: Optional[Union[int, OcsfIntegerT]] = None
+    updated_soa: Optional[Union[dict, OcsfDnsSoa]] = None
+    category_name: Optional[Union[str, OcsfStringT]] = None
+    class_name: Optional[Union[str, OcsfStringT]] = None
+    load_balancer: Optional[Union[dict, OcsfLoadBalancer]] = None
+    observation_point_id: Optional[Union[int, OcsfIntegerT]] = None
+    proxy: Optional[Union[dict, OcsfNetworkProxy]] = None
+    proxy_connection_info: Optional[Union[dict, OcsfNetworkConnectionInfo]] = None
+    proxy_endpoint: Optional[Union[dict, OcsfNetworkProxy]] = None
+    proxy_http_request: Optional[Union[dict, OcsfHttpRequest]] = None
+    proxy_http_response: Optional[Union[dict, OcsfHttpResponse]] = None
+    proxy_tls: Optional[Union[dict, OcsfTls]] = None
+    proxy_traffic: Optional[Union[dict, OcsfNetworkTraffic]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.activity_id):
+            self.MissingRequiredField("activity_id")
+        if not isinstance(self.activity_id, (OcsfIntegerT,)):
+            value = self.activity_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.activity_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot activity_id")
+
+        if self._is_empty(self.class_uid):
+            self.MissingRequiredField("class_uid")
+        if not isinstance(self.class_uid, OcsfIntegerT):
+            self.class_uid = OcsfIntegerT(self.class_uid)
+
+        if self._is_empty(self.type_uid):
+            self.MissingRequiredField("type_uid")
+        if not isinstance(self.type_uid, (OcsfLongT,)):
+            value = self.type_uid
+            for _coerce in (lambda: OcsfLongT(value),):
+                try:
+                    self.type_uid = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfLongT could be constructed from {value!r} for slot type_uid")
+
+        self._normalize_inlined_as_list(slot_name="authority", slot_type=OcsfDnsResourceRecord, key_name="rdata", keyed=False)
+
+        if self.dns_additional is not None and not isinstance(self.dns_additional, OcsfDnsSection):
+            self.dns_additional = OcsfDnsSection(**as_dict(self.dns_additional))
+
+        if self.dns_zone is not None and not isinstance(self.dns_zone, OcsfHostnameT):
+            self.dns_zone = OcsfHostnameT(self.dns_zone)
+
+        if self.num_records is not None and not isinstance(self.num_records, OcsfIntegerT):
+            self.num_records = OcsfIntegerT(self.num_records)
+
+        if self.rcode is not None and not isinstance(self.rcode, OcsfStringT):
+            self.rcode = OcsfStringT(self.rcode)
+
+        if self.rcode_id is not None and not isinstance(self.rcode_id, (OcsfIntegerT,)):
+            value = self.rcode_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.rcode_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot rcode_id")
+
+        self._normalize_inlined_as_list(slot_name="records", slot_type=OcsfDnsResourceRecord, key_name="rdata", keyed=False)
+
+        if self.soa is not None and not isinstance(self.soa, OcsfDnsSoa):
+            self.soa = OcsfDnsSoa(**as_dict(self.soa))
+
+        if self.transaction_id is not None and not isinstance(self.transaction_id, OcsfIntegerT):
+            self.transaction_id = OcsfIntegerT(self.transaction_id)
+
+        if self.transfer_type is not None and not isinstance(self.transfer_type, OcsfStringT):
+            self.transfer_type = OcsfStringT(self.transfer_type)
+
+        if self.transfer_type_id is not None and not isinstance(self.transfer_type_id, (OcsfIntegerT,)):
+            value = self.transfer_type_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.transfer_type_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot transfer_type_id")
+
+        if self.updated_soa is not None and not isinstance(self.updated_soa, OcsfDnsSoa):
+            self.updated_soa = OcsfDnsSoa(**as_dict(self.updated_soa))
+
+        if self.category_name is not None and not isinstance(self.category_name, OcsfStringT):
+            self.category_name = OcsfStringT(self.category_name)
+
+        if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
+            self.class_name = OcsfStringT(self.class_name)
+
+        if self.load_balancer is not None and not isinstance(self.load_balancer, OcsfLoadBalancer):
+            self.load_balancer = OcsfLoadBalancer(**as_dict(self.load_balancer))
+
+        if self.observation_point_id is not None and not isinstance(self.observation_point_id, (OcsfIntegerT,)):
+            value = self.observation_point_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.observation_point_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot observation_point_id")
+
+        if self.proxy is not None and not isinstance(self.proxy, OcsfNetworkProxy):
+            self.proxy = OcsfNetworkProxy(**as_dict(self.proxy))
+
+        if self.proxy_connection_info is not None and not isinstance(self.proxy_connection_info, OcsfNetworkConnectionInfo):
+            self.proxy_connection_info = OcsfNetworkConnectionInfo(**as_dict(self.proxy_connection_info))
+
+        if self.proxy_endpoint is not None and not isinstance(self.proxy_endpoint, OcsfNetworkProxy):
+            self.proxy_endpoint = OcsfNetworkProxy(**as_dict(self.proxy_endpoint))
+
+        if self.proxy_http_request is not None and not isinstance(self.proxy_http_request, OcsfHttpRequest):
+            self.proxy_http_request = OcsfHttpRequest(**as_dict(self.proxy_http_request))
+
+        if self.proxy_http_response is not None and not isinstance(self.proxy_http_response, OcsfHttpResponse):
+            self.proxy_http_response = OcsfHttpResponse(**as_dict(self.proxy_http_response))
+
+        if self.proxy_tls is not None and not isinstance(self.proxy_tls, OcsfTls):
+            self.proxy_tls = OcsfTls(**as_dict(self.proxy_tls))
+
+        if self.proxy_traffic is not None and not isinstance(self.proxy_traffic, OcsfNetworkTraffic):
+            self.proxy_traffic = OcsfNetworkTraffic(**as_dict(self.proxy_traffic))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class OcsfEmailActivity(OcsfBaseEvent):
     """
     Email Activity events report SMTP protocol and email activities including those with embedded URLs and files. See
@@ -19348,7 +20535,9 @@ class OcsfEmailActivity(OcsfBaseEvent):
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
     ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
+    ai_capability: Optional[Union[dict, OcsfAiCapability]] = None
     ai_model: Optional[Union[dict, OcsfAiModel]] = None
+    ai_status: Optional[Union[dict, OcsfAiStatus]] = None
     delegation: Optional[Union[dict, OcsfDelegation]] = None
     message_context: Optional[Union[dict, OcsfMessageContext]] = None
 
@@ -19453,8 +20642,14 @@ class OcsfEmailActivity(OcsfBaseEvent):
         if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
             self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
+        if self.ai_capability is not None and not isinstance(self.ai_capability, OcsfAiCapability):
+            self.ai_capability = OcsfAiCapability(**as_dict(self.ai_capability))
+
         if self.ai_model is not None and not isinstance(self.ai_model, OcsfAiModel):
             self.ai_model = OcsfAiModel(**as_dict(self.ai_model))
+
+        if self.ai_status is not None and not isinstance(self.ai_status, OcsfAiStatus):
+            self.ai_status = OcsfAiStatus(**as_dict(self.ai_status))
 
         if self.delegation is not None and not isinstance(self.delegation, OcsfDelegation):
             self.delegation = OcsfDelegation(**as_dict(self.delegation))
@@ -21227,7 +22422,9 @@ class OcsfSystemEvent(OcsfBaseEvent):
     category_uid: Union[int, OcsfIntegerT] = None
     device: Union[dict, OcsfDevice] = None
     ai_agent: Optional[Union[dict, OcsfAiAgent]] = None
+    ai_capability: Optional[Union[dict, OcsfAiCapability]] = None
     ai_model: Optional[Union[dict, OcsfAiModel]] = None
+    ai_status: Optional[Union[dict, OcsfAiStatus]] = None
     delegation: Optional[Union[dict, OcsfDelegation]] = None
     message_context: Optional[Union[dict, OcsfMessageContext]] = None
 
@@ -21250,8 +22447,14 @@ class OcsfSystemEvent(OcsfBaseEvent):
         if self.ai_agent is not None and not isinstance(self.ai_agent, OcsfAiAgent):
             self.ai_agent = OcsfAiAgent(**as_dict(self.ai_agent))
 
+        if self.ai_capability is not None and not isinstance(self.ai_capability, OcsfAiCapability):
+            self.ai_capability = OcsfAiCapability(**as_dict(self.ai_capability))
+
         if self.ai_model is not None and not isinstance(self.ai_model, OcsfAiModel):
             self.ai_model = OcsfAiModel(**as_dict(self.ai_model))
+
+        if self.ai_status is not None and not isinstance(self.ai_status, OcsfAiStatus):
+            self.ai_status = OcsfAiStatus(**as_dict(self.ai_status))
 
         if self.delegation is not None and not isinstance(self.delegation, OcsfDelegation):
             self.delegation = OcsfDelegation(**as_dict(self.delegation))
@@ -22040,6 +23243,8 @@ class OcsfProcessActivity(OcsfSystemEvent):
     launch_type_id: Optional[Union[int, OcsfIntegerT]] = None
     module: Optional[Union[dict, OcsfModule]] = None
     requested_permissions: Optional[Union[int, OcsfIntegerT]] = None
+    terminating_signal: Optional[Union[str, OcsfStringT]] = None
+    terminating_signal_id: Optional[Union[int, OcsfIntegerT]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
 
@@ -22124,6 +23329,20 @@ class OcsfProcessActivity(OcsfSystemEvent):
 
         if self.requested_permissions is not None and not isinstance(self.requested_permissions, OcsfIntegerT):
             self.requested_permissions = OcsfIntegerT(self.requested_permissions)
+
+        if self.terminating_signal is not None and not isinstance(self.terminating_signal, OcsfStringT):
+            self.terminating_signal = OcsfStringT(self.terminating_signal)
+
+        if self.terminating_signal_id is not None and not isinstance(self.terminating_signal_id, (OcsfIntegerT,)):
+            value = self.terminating_signal_id
+            for _coerce in (lambda: OcsfIntegerT(value),):
+                try:
+                    self.terminating_signal_id = _coerce()
+                    break
+                except (ValueError, TypeError):
+                    continue
+            else:
+                raise ValueError(f"None of the candidate types OcsfIntegerT could be constructed from {value!r} for slot terminating_signal_id")
 
         if self.category_name is not None and not isinstance(self.category_name, OcsfStringT):
             self.category_name = OcsfStringT(self.category_name)
@@ -22478,7 +23697,6 @@ class OcsfDroneFlightsActivity(OcsfUnmannedSystemsEvent):
     unmanned_system_operating_area: Optional[Union[dict, OcsfUnmannedSystemOperatingArea]] = None
     category_name: Optional[Union[str, OcsfStringT]] = None
     class_name: Optional[Union[str, OcsfStringT]] = None
-    src_endpoint: Optional[Union[dict, OcsfNetworkEndpoint]] = None
     status: Optional[Union[str, OcsfStringT]] = None
     status_id: Optional[Union[int, OcsfIntegerT]] = None
     traffic: Optional[Union[dict, OcsfNetworkTraffic]] = None
@@ -22556,9 +23774,6 @@ class OcsfDroneFlightsActivity(OcsfUnmannedSystemsEvent):
 
         if self.class_name is not None and not isinstance(self.class_name, OcsfStringT):
             self.class_name = OcsfStringT(self.class_name)
-
-        if self.src_endpoint is not None and not isinstance(self.src_endpoint, OcsfNetworkEndpoint):
-            self.src_endpoint = OcsfNetworkEndpoint(**as_dict(self.src_endpoint))
 
         if self.status is not None and not isinstance(self.status, OcsfStringT):
             self.status = OcsfStringT(self.status)
@@ -23367,6 +24582,12 @@ slots.access_list = Slot(uri=OCSF.access_list, name="access_list", curie=OCSF.cu
 slots.access_mask = Slot(uri=OCSF.access_mask, name="access_mask", curie=OCSF.curie('access_mask'),
                    model_uri=OCSF.access_mask, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.access_point_status = Slot(uri=OCSF.access_point_status, name="access_point_status", curie=OCSF.curie('access_point_status'),
+                   model_uri=OCSF.access_point_status, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.access_point_status_id = Slot(uri=OCSF.access_point_status_id, name="access_point_status_id", curie=OCSF.curie('access_point_status_id'),
+                   model_uri=OCSF.access_point_status_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.access_result = Slot(uri=OCSF.access_result, name="access_result", curie=OCSF.curie('access_result'),
                    model_uri=OCSF.access_result, domain=None, range=Optional[Union[dict, OcsfJsonValue]])
 
@@ -23460,6 +24681,9 @@ slots.attempt = Slot(uri=OCSF.attempt, name="attempt", curie=OCSF.curie('attempt
 slots.attributes = Slot(uri=OCSF.attributes, name="attributes", curie=OCSF.curie('attributes'),
                    model_uri=OCSF.attributes, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.audience = Slot(uri=OCSF.audience, name="audience", curie=OCSF.curie('audience'),
+                   model_uri=OCSF.audience, domain=None, range=Optional[Union[str, OcsfStringT]])
+
 slots.auid = Slot(uri=OCSF.auid, name="auid", curie=OCSF.curie('auid'),
                    model_uri=OCSF.auid, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -23483,6 +24707,12 @@ slots.authority_uid = Slot(uri=OCSF.authority_uid, name="authority_uid", curie=O
 
 slots.autoscale_uid = Slot(uri=OCSF.autoscale_uid, name="autoscale_uid", curie=OCSF.curie('autoscale_uid'),
                    model_uri=OCSF.autoscale_uid, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.band = Slot(uri=OCSF.band, name="band", curie=OCSF.curie('band'),
+                   model_uri=OCSF.band, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.band_id = Slot(uri=OCSF.band_id, name="band_id", curie=OCSF.curie('band_id'),
+                   model_uri=OCSF.band_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.banner = Slot(uri=OCSF.banner, name="banner", curie=OCSF.curie('banner'),
                    model_uri=OCSF.banner, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -23529,8 +24759,14 @@ slots.boundary = Slot(uri=OCSF.boundary, name="boundary", curie=OCSF.curie('boun
 slots.boundary_id = Slot(uri=OCSF.boundary_id, name="boundary_id", curie=OCSF.curie('boundary_id'),
                    model_uri=OCSF.boundary_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.bssid = Slot(uri=OCSF.bssid, name="bssid", curie=OCSF.curie('bssid'),
+                   model_uri=OCSF.bssid, domain=None, range=Optional[Union[str, OcsfMacT]])
+
 slots.build = Slot(uri=OCSF.build, name="build", curie=OCSF.curie('build'),
                    model_uri=OCSF.build, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.building = Slot(uri=OCSF.building, name="building", curie=OCSF.curie('building'),
+                   model_uri=OCSF.building, domain=None, range=Optional[Union[str, OcsfStringT]])
 
 slots.bulletin = Slot(uri=OCSF.bulletin, name="bulletin", curie=OCSF.curie('bulletin'),
                    model_uri=OCSF.bulletin, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -23552,6 +24788,24 @@ slots.bytes_missed = Slot(uri=OCSF.bytes_missed, name="bytes_missed", curie=OCSF
 
 slots.bytes_out = Slot(uri=OCSF.bytes_out, name="bytes_out", curie=OCSF.curie('bytes_out'),
                    model_uri=OCSF.bytes_out, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.bytes_processed = Slot(uri=OCSF.bytes_processed, name="bytes_processed", curie=OCSF.curie('bytes_processed'),
+                   model_uri=OCSF.bytes_processed, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.bytes_written = Slot(uri=OCSF.bytes_written, name="bytes_written", curie=OCSF.curie('bytes_written'),
+                   model_uri=OCSF.bytes_written, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.cache_scope = Slot(uri=OCSF.cache_scope, name="cache_scope", curie=OCSF.curie('cache_scope'),
+                   model_uri=OCSF.cache_scope, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.cache_scope_id = Slot(uri=OCSF.cache_scope_id, name="cache_scope_id", curie=OCSF.curie('cache_scope_id'),
+                   model_uri=OCSF.cache_scope_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.cache_ttl = Slot(uri=OCSF.cache_ttl, name="cache_ttl", curie=OCSF.curie('cache_ttl'),
+                   model_uri=OCSF.cache_ttl, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.call_stack = Slot(uri=OCSF.call_stack, name="call_stack", curie=OCSF.curie('call_stack'),
+                   model_uri=OCSF.call_stack, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
 slots.capabilities = Slot(uri=OCSF.capabilities, name="capabilities", curie=OCSF.curie('capabilities'),
                    model_uri=OCSF.capabilities, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
@@ -23591,6 +24845,9 @@ slots.certificate_chain = Slot(uri=OCSF.certificate_chain, name="certificate_cha
 
 slots.chain_uid = Slot(uri=OCSF.chain_uid, name="chain_uid", curie=OCSF.curie('chain_uid'),
                    model_uri=OCSF.chain_uid, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.channel_number = Slot(uri=OCSF.channel_number, name="channel_number", curie=OCSF.curie('channel_number'),
+                   model_uri=OCSF.channel_number, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.chassis = Slot(uri=OCSF.chassis, name="chassis", curie=OCSF.curie('chassis'),
                    model_uri=OCSF.chassis, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -23793,11 +25050,23 @@ slots.cwe_url = Slot(uri=OCSF.cwe_url, name="cwe_url", curie=OCSF.curie('cwe_url
 slots.data = Slot(uri=OCSF.data, name="data", curie=OCSF.curie('data'),
                    model_uri=OCSF.data, domain=None, range=Optional[Union[dict, OcsfJsonValue]])
 
+slots.data_bytes = Slot(uri=OCSF.data_bytes, name="data_bytes", curie=OCSF.curie('data_bytes'),
+                   model_uri=OCSF.data_bytes, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.data_bytes_in = Slot(uri=OCSF.data_bytes_in, name="data_bytes_in", curie=OCSF.curie('data_bytes_in'),
+                   model_uri=OCSF.data_bytes_in, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.data_bytes_out = Slot(uri=OCSF.data_bytes_out, name="data_bytes_out", curie=OCSF.curie('data_bytes_out'),
+                   model_uri=OCSF.data_bytes_out, domain=None, range=Optional[Union[int, OcsfLongT]])
+
 slots.data_lifecycle_state = Slot(uri=OCSF.data_lifecycle_state, name="data_lifecycle_state", curie=OCSF.curie('data_lifecycle_state'),
                    model_uri=OCSF.data_lifecycle_state, domain=None, range=Optional[Union[str, OcsfStringT]])
 
 slots.data_lifecycle_state_id = Slot(uri=OCSF.data_lifecycle_state_id, name="data_lifecycle_state_id", curie=OCSF.curie('data_lifecycle_state_id'),
                    model_uri=OCSF.data_lifecycle_state_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.data_rate = Slot(uri=OCSF.data_rate, name="data_rate", curie=OCSF.curie('data_rate'),
+                   model_uri=OCSF.data_rate, domain=None, range=Optional[Union[float, OcsfFloatT]])
 
 slots.data_sources = Slot(uri=OCSF.data_sources, name="data_sources", curie=OCSF.curie('data_sources'),
                    model_uri=OCSF.data_sources, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
@@ -23897,6 +25166,9 @@ slots.dmarc_override = Slot(uri=OCSF.dmarc_override, name="dmarc_override", curi
 
 slots.dmarc_policy = Slot(uri=OCSF.dmarc_policy, name="dmarc_policy", curie=OCSF.curie('dmarc_policy'),
                    model_uri=OCSF.dmarc_policy, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.dns_zone = Slot(uri=OCSF.dns_zone, name="dns_zone", curie=OCSF.curie('dns_zone'),
+                   model_uri=OCSF.dns_zone, domain=None, range=Optional[Union[str, OcsfHostnameT]])
 
 slots.dnssec_status = Slot(uri=OCSF.dnssec_status, name="dnssec_status", curie=OCSF.curie('dnssec_status'),
                    model_uri=OCSF.dnssec_status, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -24081,6 +25353,9 @@ slots.flag_ids = Slot(uri=OCSF.flag_ids, name="flag_ids", curie=OCSF.curie('flag
 slots.flags = Slot(uri=OCSF.flags, name="flags", curie=OCSF.curie('flags'),
                    model_uri=OCSF.flags, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
+slots.floor = Slot(uri=OCSF.floor, name="floor", curie=OCSF.curie('floor'),
+                   model_uri=OCSF.floor, domain=None, range=Optional[Union[str, OcsfStringT]])
+
 slots.format = Slot(uri=OCSF.format, name="format", curie=OCSF.curie('format'),
                    model_uri=OCSF.format, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -24165,6 +25440,15 @@ slots.hypervisor = Slot(uri=OCSF.hypervisor, name="hypervisor", curie=OCSF.curie
 slots.iccid = Slot(uri=OCSF.iccid, name="iccid", curie=OCSF.curie('iccid'),
                    model_uri=OCSF.iccid, domain=None, range=Optional[Union[str, OcsfStringT]])
 
+slots.icmp_code = Slot(uri=OCSF.icmp_code, name="icmp_code", curie=OCSF.curie('icmp_code'),
+                   model_uri=OCSF.icmp_code, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.icmp_type = Slot(uri=OCSF.icmp_type, name="icmp_type", curie=OCSF.curie('icmp_type'),
+                   model_uri=OCSF.icmp_type, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.icmp_uid = Slot(uri=OCSF.icmp_uid, name="icmp_uid", curie=OCSF.curie('icmp_uid'),
+                   model_uri=OCSF.icmp_uid, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.identifier_cookie = Slot(uri=OCSF.identifier_cookie, name="identifier_cookie", curie=OCSF.curie('identifier_cookie'),
                    model_uri=OCSF.identifier_cookie, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -24240,11 +25524,17 @@ slots.invoked_by = Slot(uri=OCSF.invoked_by, name="invoked_by", curie=OCSF.curie
 slots.ip = Slot(uri=OCSF.ip, name="ip", curie=OCSF.curie('ip'),
                    model_uri=OCSF.ip, domain=None, range=Optional[Union[str, OcsfIpT]])
 
+slots.is_access_point_on_wired_network = Slot(uri=OCSF.is_access_point_on_wired_network, name="is_access_point_on_wired_network", curie=OCSF.curie('is_access_point_on_wired_network'),
+                   model_uri=OCSF.is_access_point_on_wired_network, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.is_alert = Slot(uri=OCSF.is_alert, name="is_alert", curie=OCSF.curie('is_alert'),
                    model_uri=OCSF.is_alert, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_applied = Slot(uri=OCSF.is_applied, name="is_applied", curie=OCSF.curie('is_applied'),
                    model_uri=OCSF.is_applied, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.is_armed = Slot(uri=OCSF.is_armed, name="is_armed", curie=OCSF.curie('is_armed'),
+                   model_uri=OCSF.is_armed, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_backed_up = Slot(uri=OCSF.is_backed_up, name="is_backed_up", curie=OCSF.curie('is_backed_up'),
                    model_uri=OCSF.is_backed_up, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
@@ -24255,17 +25545,26 @@ slots.is_cleartext = Slot(uri=OCSF.is_cleartext, name="is_cleartext", curie=OCSF
 slots.is_compliant = Slot(uri=OCSF.is_compliant, name="is_compliant", curie=OCSF.curie('is_compliant'),
                    model_uri=OCSF.is_compliant, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.is_declared_incident = Slot(uri=OCSF.is_declared_incident, name="is_declared_incident", curie=OCSF.curie('is_declared_incident'),
+                   model_uri=OCSF.is_declared_incident, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.is_default = Slot(uri=OCSF.is_default, name="is_default", curie=OCSF.curie('is_default'),
                    model_uri=OCSF.is_default, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_deleted = Slot(uri=OCSF.is_deleted, name="is_deleted", curie=OCSF.curie('is_deleted'),
                    model_uri=OCSF.is_deleted, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.is_destructive = Slot(uri=OCSF.is_destructive, name="is_destructive", curie=OCSF.curie('is_destructive'),
+                   model_uri=OCSF.is_destructive, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.is_directed = Slot(uri=OCSF.is_directed, name="is_directed", curie=OCSF.curie('is_directed'),
                    model_uri=OCSF.is_directed, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_disabled = Slot(uri=OCSF.is_disabled, name="is_disabled", curie=OCSF.curie('is_disabled'),
                    model_uri=OCSF.is_disabled, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.is_elevated = Slot(uri=OCSF.is_elevated, name="is_elevated", curie=OCSF.curie('is_elevated'),
+                   model_uri=OCSF.is_elevated, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_encrypted = Slot(uri=OCSF.is_encrypted, name="is_encrypted", curie=OCSF.curie('is_encrypted'),
                    model_uri=OCSF.is_encrypted, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
@@ -24279,11 +25578,17 @@ slots.is_fix_available = Slot(uri=OCSF.is_fix_available, name="is_fix_available"
 slots.is_group_provisioning_enabled = Slot(uri=OCSF.is_group_provisioning_enabled, name="is_group_provisioning_enabled", curie=OCSF.curie('is_group_provisioning_enabled'),
                    model_uri=OCSF.is_group_provisioning_enabled, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.is_hidden = Slot(uri=OCSF.is_hidden, name="is_hidden", curie=OCSF.curie('is_hidden'),
+                   model_uri=OCSF.is_hidden, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.is_hotp = Slot(uri=OCSF.is_hotp, name="is_hotp", curie=OCSF.curie('is_hotp'),
                    model_uri=OCSF.is_hotp, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_http_only = Slot(uri=OCSF.is_http_only, name="is_http_only", curie=OCSF.curie('is_http_only'),
                    model_uri=OCSF.is_http_only, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.is_idempotent = Slot(uri=OCSF.is_idempotent, name="is_idempotent", curie=OCSF.curie('is_idempotent'),
+                   model_uri=OCSF.is_idempotent, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_locked = Slot(uri=OCSF.is_locked, name="is_locked", curie=OCSF.curie('is_locked'),
                    model_uri=OCSF.is_locked, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
@@ -24306,8 +25611,14 @@ slots.is_on_premises = Slot(uri=OCSF.is_on_premises, name="is_on_premises", curi
 slots.is_on_premises_sync_enabled = Slot(uri=OCSF.is_on_premises_sync_enabled, name="is_on_premises_sync_enabled", curie=OCSF.curie('is_on_premises_sync_enabled'),
                    model_uri=OCSF.is_on_premises_sync_enabled, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.is_open_world = Slot(uri=OCSF.is_open_world, name="is_open_world", curie=OCSF.curie('is_open_world'),
+                   model_uri=OCSF.is_open_world, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.is_personal = Slot(uri=OCSF.is_personal, name="is_personal", curie=OCSF.curie('is_personal'),
                    model_uri=OCSF.is_personal, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.is_privileged = Slot(uri=OCSF.is_privileged, name="is_privileged", curie=OCSF.curie('is_privileged'),
+                   model_uri=OCSF.is_privileged, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.is_public = Slot(uri=OCSF.is_public, name="is_public", curie=OCSF.curie('is_public'),
                    model_uri=OCSF.is_public, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
@@ -24486,6 +25797,15 @@ slots.license = Slot(uri=OCSF.license, name="license", curie=OCSF.curie('license
 slots.license_url = Slot(uri=OCSF.license_url, name="license_url", curie=OCSF.curie('license_url'),
                    model_uri=OCSF.license_url, domain=None, range=Optional[Union[str, OcsfUrlT]])
 
+slots.likelihood = Slot(uri=OCSF.likelihood, name="likelihood", curie=OCSF.curie('likelihood'),
+                   model_uri=OCSF.likelihood, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.likelihood_id = Slot(uri=OCSF.likelihood_id, name="likelihood_id", curie=OCSF.curie('likelihood_id'),
+                   model_uri=OCSF.likelihood_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.likelihood_score = Slot(uri=OCSF.likelihood_score, name="likelihood_score", curie=OCSF.curie('likelihood_score'),
+                   model_uri=OCSF.likelihood_score, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.lineage = Slot(uri=OCSF.lineage, name="lineage", curie=OCSF.curie('lineage'),
                    model_uri=OCSF.lineage, domain=None, range=Optional[Union[Union[str, OcsfFilePathT], list[Union[str, OcsfFilePathT]]]])
 
@@ -24500,6 +25820,12 @@ slots.load_type_id = Slot(uri=OCSF.load_type_id, name="load_type_id", curie=OCSF
 
 slots.loaded_modules = Slot(uri=OCSF.loaded_modules, name="loaded_modules", curie=OCSF.curie('loaded_modules'),
                    model_uri=OCSF.loaded_modules, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
+
+slots.log_facility = Slot(uri=OCSF.log_facility, name="log_facility", curie=OCSF.curie('log_facility'),
+                   model_uri=OCSF.log_facility, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.log_facility_id = Slot(uri=OCSF.log_facility_id, name="log_facility_id", curie=OCSF.curie('log_facility_id'),
+                   model_uri=OCSF.log_facility_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.log_format = Slot(uri=OCSF.log_format, name="log_format", curie=OCSF.curie('log_format'),
                    model_uri=OCSF.log_format, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -24621,6 +25947,9 @@ slots.next_run_time_dt = Slot(uri=OCSF.next_run_time_dt, name="next_run_time_dt"
 slots.nist = Slot(uri=OCSF.nist, name="nist", curie=OCSF.curie('nist'),
                    model_uri=OCSF.nist, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
+slots.noise_floor = Slot(uri=OCSF.noise_floor, name="noise_floor", curie=OCSF.curie('noise_floor'),
+                   model_uri=OCSF.noise_floor, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.num_detections = Slot(uri=OCSF.num_detections, name="num_detections", curie=OCSF.curie('num_detections'),
                    model_uri=OCSF.num_detections, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -24638,6 +25967,9 @@ slots.num_network_items = Slot(uri=OCSF.num_network_items, name="num_network_ite
 
 slots.num_processes = Slot(uri=OCSF.num_processes, name="num_processes", curie=OCSF.curie('num_processes'),
                    model_uri=OCSF.num_processes, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.num_records = Slot(uri=OCSF.num_records, name="num_records", curie=OCSF.curie('num_records'),
+                   model_uri=OCSF.num_records, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.num_registry_items = Slot(uri=OCSF.num_registry_items, name="num_registry_items", curie=OCSF.curie('num_registry_items'),
                    model_uri=OCSF.num_registry_items, domain=None, range=Optional[Union[int, OcsfIntegerT]])
@@ -24762,6 +26094,12 @@ slots.percentile = Slot(uri=OCSF.percentile, name="percentile", curie=OCSF.curie
 slots.permission = Slot(uri=OCSF.permission, name="permission", curie=OCSF.curie('permission'),
                    model_uri=OCSF.permission, domain=None, range=Optional[Union[str, OcsfStringT]])
 
+slots.permission_result = Slot(uri=OCSF.permission_result, name="permission_result", curie=OCSF.curie('permission_result'),
+                   model_uri=OCSF.permission_result, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.permission_result_id = Slot(uri=OCSF.permission_result_id, name="permission_result_id", curie=OCSF.curie('permission_result_id'),
+                   model_uri=OCSF.permission_result_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.phase = Slot(uri=OCSF.phase, name="phase", curie=OCSF.curie('phase'),
                    model_uri=OCSF.phase, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -24801,6 +26139,12 @@ slots.postal_code = Slot(uri=OCSF.postal_code, name="postal_code", curie=OCSF.cu
 slots.pre_value = Slot(uri=OCSF.pre_value, name="pre_value", curie=OCSF.curie('pre_value'),
                    model_uri=OCSF.pre_value, domain=None, range=Optional[Union[str, OcsfStringT]])
 
+slots.preauth_type = Slot(uri=OCSF.preauth_type, name="preauth_type", curie=OCSF.curie('preauth_type'),
+                   model_uri=OCSF.preauth_type, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.preauth_type_id = Slot(uri=OCSF.preauth_type_id, name="preauth_type_id", curie=OCSF.curie('preauth_type_id'),
+                   model_uri=OCSF.preauth_type_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.precision = Slot(uri=OCSF.precision, name="precision", curie=OCSF.curie('precision'),
                    model_uri=OCSF.precision, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -24812,6 +26156,9 @@ slots.prev_security_level = Slot(uri=OCSF.prev_security_level, name="prev_securi
 
 slots.prev_security_level_id = Slot(uri=OCSF.prev_security_level_id, name="prev_security_level_id", curie=OCSF.curie('prev_security_level_id'),
                    model_uri=OCSF.prev_security_level_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.primary_server = Slot(uri=OCSF.primary_server, name="primary_server", curie=OCSF.curie('primary_server'),
+                   model_uri=OCSF.primary_server, domain=None, range=Optional[Union[str, OcsfStringT]])
 
 slots.priority = Slot(uri=OCSF.priority, name="priority", curie=OCSF.curie('priority'),
                    model_uri=OCSF.priority, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -24833,6 +26180,18 @@ slots.product_uid = Slot(uri=OCSF.product_uid, name="product_uid", curie=OCSF.cu
 
 slots.profiles = Slot(uri=OCSF.profiles, name="profiles", curie=OCSF.curie('profiles'),
                    model_uri=OCSF.profiles, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
+
+slots.progress_current = Slot(uri=OCSF.progress_current, name="progress_current", curie=OCSF.curie('progress_current'),
+                   model_uri=OCSF.progress_current, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.progress_total = Slot(uri=OCSF.progress_total, name="progress_total", curie=OCSF.curie('progress_total'),
+                   model_uri=OCSF.progress_total, domain=None, range=Optional[Union[int, OcsfLongT]])
+
+slots.progress_unit = Slot(uri=OCSF.progress_unit, name="progress_unit", curie=OCSF.curie('progress_unit'),
+                   model_uri=OCSF.progress_unit, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.progress_unit_id = Slot(uri=OCSF.progress_unit_id, name="progress_unit_id", curie=OCSF.curie('progress_unit_id'),
+                   model_uri=OCSF.progress_unit_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.project_uid = Slot(uri=OCSF.project_uid, name="project_uid", curie=OCSF.curie('project_uid'),
                    model_uri=OCSF.project_uid, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -24891,6 +26250,9 @@ slots.query_type = Slot(uri=OCSF.query_type, name="query_type", curie=OCSF.curie
 slots.query_type_id = Slot(uri=OCSF.query_type_id, name="query_type_id", curie=OCSF.curie('query_type_id'),
                    model_uri=OCSF.query_type_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.queue_name = Slot(uri=OCSF.queue_name, name="queue_name", curie=OCSF.curie('queue_name'),
+                   model_uri=OCSF.queue_name, domain=None, range=Optional[Union[str, OcsfStringT]])
+
 slots.radius = Slot(uri=OCSF.radius, name="radius", curie=OCSF.curie('radius'),
                    model_uri=OCSF.radius, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -24920,6 +26282,12 @@ slots.rdata = Slot(uri=OCSF.rdata, name="rdata", curie=OCSF.curie('rdata'),
 
 slots.read_count = Slot(uri=OCSF.read_count, name="read_count", curie=OCSF.curie('read_count'),
                    model_uri=OCSF.read_count, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.received_time = Slot(uri=OCSF.received_time, name="received_time", curie=OCSF.curie('received_time'),
+                   model_uri=OCSF.received_time, domain=None, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.received_time_dt = Slot(uri=OCSF.received_time_dt, name="received_time_dt", curie=OCSF.curie('received_time_dt'),
+                   model_uri=OCSF.received_time_dt, domain=None, range=Optional[Union[str, OcsfDatetimeT]])
 
 slots.record_index_in_array = Slot(uri=OCSF.record_index_in_array, name="record_index_in_array", curie=OCSF.curie('record_index_in_array'),
                    model_uri=OCSF.record_index_in_array, domain=None, range=Optional[Union[int, OcsfIntegerT]])
@@ -24984,6 +26352,12 @@ slots.requested_permissions = Slot(uri=OCSF.requested_permissions, name="request
 slots.requirements = Slot(uri=OCSF.requirements, name="requirements", curie=OCSF.curie('requirements'),
                    model_uri=OCSF.requirements, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
+slots.resolved_time = Slot(uri=OCSF.resolved_time, name="resolved_time", curie=OCSF.curie('resolved_time'),
+                   model_uri=OCSF.resolved_time, domain=None, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.resolved_time_dt = Slot(uri=OCSF.resolved_time_dt, name="resolved_time_dt", curie=OCSF.curie('resolved_time_dt'),
+                   model_uri=OCSF.resolved_time_dt, domain=None, range=Optional[Union[str, OcsfDatetimeT]])
+
 slots.resource_type = Slot(uri=OCSF.resource_type, name="resource_type", curie=OCSF.curie('resource_type'),
                    model_uri=OCSF.resource_type, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -24995,6 +26369,9 @@ slots.response_time = Slot(uri=OCSF.response_time, name="response_time", curie=O
 
 slots.response_time_dt = Slot(uri=OCSF.response_time_dt, name="response_time_dt", curie=OCSF.curie('response_time_dt'),
                    model_uri=OCSF.response_time_dt, domain=None, range=Optional[Union[str, OcsfDatetimeT]])
+
+slots.responsible_party = Slot(uri=OCSF.responsible_party, name="responsible_party", curie=OCSF.curie('responsible_party'),
+                   model_uri=OCSF.responsible_party, domain=None, range=Optional[Union[str, OcsfStringT]])
 
 slots.return_path = Slot(uri=OCSF.return_path, name="return_path", curie=OCSF.curie('return_path'),
                    model_uri=OCSF.return_path, domain=None, range=Optional[Union[str, OcsfEmailT]])
@@ -25098,6 +26475,12 @@ slots.security_level = Slot(uri=OCSF.security_level, name="security_level", curi
 slots.security_level_id = Slot(uri=OCSF.security_level_id, name="security_level_id", curie=OCSF.curie('security_level_id'),
                    model_uri=OCSF.security_level_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.security_protocol = Slot(uri=OCSF.security_protocol, name="security_protocol", curie=OCSF.curie('security_protocol'),
+                   model_uri=OCSF.security_protocol, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.security_protocol_id = Slot(uri=OCSF.security_protocol_id, name="security_protocol_id", curie=OCSF.curie('security_protocol_id'),
+                   model_uri=OCSF.security_protocol_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.security_questions = Slot(uri=OCSF.security_questions, name="security_questions", curie=OCSF.curie('security_questions'),
                    model_uri=OCSF.security_questions, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
@@ -25170,6 +26553,9 @@ slots.severity = Slot(uri=OCSF.severity, name="severity", curie=OCSF.curie('seve
 slots.severity_id = Slot(uri=OCSF.severity_id, name="severity_id", curie=OCSF.curie('severity_id'),
                    model_uri=OCSF.severity_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.shannon_entropy = Slot(uri=OCSF.shannon_entropy, name="shannon_entropy", curie=OCSF.curie('shannon_entropy'),
+                   model_uri=OCSF.shannon_entropy, domain=None, range=Optional[Union[float, OcsfFloatT]])
+
 slots.share = Slot(uri=OCSF.share, name="share", curie=OCSF.curie('share'),
                    model_uri=OCSF.share, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -25181,6 +26567,12 @@ slots.share_type_id = Slot(uri=OCSF.share_type_id, name="share_type_id", curie=O
 
 slots.short_desc = Slot(uri=OCSF.short_desc, name="short_desc", curie=OCSF.curie('short_desc'),
                    model_uri=OCSF.short_desc, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.signal_noise_ratio = Slot(uri=OCSF.signal_noise_ratio, name="signal_noise_ratio", curie=OCSF.curie('signal_noise_ratio'),
+                   model_uri=OCSF.signal_noise_ratio, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.signal_strength = Slot(uri=OCSF.signal_strength, name="signal_strength", curie=OCSF.curie('signal_strength'),
+                   model_uri=OCSF.signal_strength, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.size = Slot(uri=OCSF.size, name="size", curie=OCSF.curie('size'),
                    model_uri=OCSF.size, domain=None, range=Optional[Union[int, OcsfLongT]])
@@ -25223,6 +26615,12 @@ slots.spf = Slot(uri=OCSF.spf, name="spf", curie=OCSF.curie('spf'),
 
 slots.src_url = Slot(uri=OCSF.src_url, name="src_url", curie=OCSF.curie('src_url'),
                    model_uri=OCSF.src_url, domain=None, range=Optional[Union[str, OcsfUrlT]])
+
+slots.ssid = Slot(uri=OCSF.ssid, name="ssid", curie=OCSF.curie('ssid'),
+                   model_uri=OCSF.ssid, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.standard = Slot(uri=OCSF.standard, name="standard", curie=OCSF.curie('standard'),
+                   model_uri=OCSF.standard, domain=None, range=Optional[Union[str, OcsfStringT]])
 
 slots.standards = Slot(uri=OCSF.standards, name="standards", curie=OCSF.curie('standards'),
                    model_uri=OCSF.standards, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
@@ -25272,6 +26670,12 @@ slots.status_details = Slot(uri=OCSF.status_details, name="status_details", curi
 slots.status_id = Slot(uri=OCSF.status_id, name="status_id", curie=OCSF.curie('status_id'),
                    model_uri=OCSF.status_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.stop_reason = Slot(uri=OCSF.stop_reason, name="stop_reason", curie=OCSF.curie('stop_reason'),
+                   model_uri=OCSF.stop_reason, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.stop_reason_id = Slot(uri=OCSF.stop_reason_id, name="stop_reason_id", curie=OCSF.curie('stop_reason_id'),
+                   model_uri=OCSF.stop_reason_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.storage_class = Slot(uri=OCSF.storage_class, name="storage_class", curie=OCSF.curie('storage_class'),
                    model_uri=OCSF.storage_class, domain=None, range=Optional[Union[str, OcsfStringT]])
 
@@ -25320,6 +26724,9 @@ slots.tag = Slot(uri=OCSF.tag, name="tag", curie=OCSF.curie('tag'),
 slots.target = Slot(uri=OCSF.target, name="target", curie=OCSF.curie('target'),
                    model_uri=OCSF.target, domain=None, range=Optional[Union[str, OcsfStringT]])
 
+slots.task_uid = Slot(uri=OCSF.task_uid, name="task_uid", curie=OCSF.curie('task_uid'),
+                   model_uri=OCSF.task_uid, domain=None, range=Optional[Union[str, OcsfStringT]])
+
 slots.tcp_flags = Slot(uri=OCSF.tcp_flags, name="tcp_flags", curie=OCSF.curie('tcp_flags'),
                    model_uri=OCSF.tcp_flags, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -25337,6 +26744,15 @@ slots.terminated_time = Slot(uri=OCSF.terminated_time, name="terminated_time", c
 
 slots.terminated_time_dt = Slot(uri=OCSF.terminated_time_dt, name="terminated_time_dt", curie=OCSF.curie('terminated_time_dt'),
                    model_uri=OCSF.terminated_time_dt, domain=None, range=Optional[Union[str, OcsfDatetimeT]])
+
+slots.terminating_signal = Slot(uri=OCSF.terminating_signal, name="terminating_signal", curie=OCSF.curie('terminating_signal'),
+                   model_uri=OCSF.terminating_signal, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.terminating_signal_id = Slot(uri=OCSF.terminating_signal_id, name="terminating_signal_id", curie=OCSF.curie('terminating_signal_id'),
+                   model_uri=OCSF.terminating_signal_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.throughput = Slot(uri=OCSF.throughput, name="throughput", curie=OCSF.curie('throughput'),
+                   model_uri=OCSF.throughput, domain=None, range=Optional[Union[int, OcsfLongT]])
 
 slots.tid = Slot(uri=OCSF.tid, name="tid", curie=OCSF.curie('tid'),
                    model_uri=OCSF.tid, domain=None, range=Optional[Union[int, OcsfIntegerT]])
@@ -25362,6 +26778,12 @@ slots.to = Slot(uri=OCSF.to, name="to", curie=OCSF.curie('to'),
 slots.to_mailboxes = Slot(uri=OCSF.to_mailboxes, name="to_mailboxes", curie=OCSF.curie('to_mailboxes'),
                    model_uri=OCSF.to_mailboxes, domain=None, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
+slots.token_elevation_type = Slot(uri=OCSF.token_elevation_type, name="token_elevation_type", curie=OCSF.curie('token_elevation_type'),
+                   model_uri=OCSF.token_elevation_type, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.token_elevation_type_id = Slot(uri=OCSF.token_elevation_type_id, name="token_elevation_type_id", curie=OCSF.curie('token_elevation_type_id'),
+                   model_uri=OCSF.token_elevation_type_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.total = Slot(uri=OCSF.total, name="total", curie=OCSF.curie('total'),
                    model_uri=OCSF.total, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -25380,11 +26802,23 @@ slots.transaction_id = Slot(uri=OCSF.transaction_id, name="transaction_id", curi
 slots.transaction_uid = Slot(uri=OCSF.transaction_uid, name="transaction_uid", curie=OCSF.curie('transaction_uid'),
                    model_uri=OCSF.transaction_uid, domain=None, range=Optional[Union[str, OcsfStringT]])
 
+slots.transfer_type = Slot(uri=OCSF.transfer_type, name="transfer_type", curie=OCSF.curie('transfer_type'),
+                   model_uri=OCSF.transfer_type, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.transfer_type_id = Slot(uri=OCSF.transfer_type_id, name="transfer_type_id", curie=OCSF.curie('transfer_type_id'),
+                   model_uri=OCSF.transfer_type_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.transmit_time = Slot(uri=OCSF.transmit_time, name="transmit_time", curie=OCSF.curie('transmit_time'),
                    model_uri=OCSF.transmit_time, domain=None, range=Optional[Union[int, OcsfTimestampT]])
 
 slots.transmit_time_dt = Slot(uri=OCSF.transmit_time_dt, name="transmit_time_dt", curie=OCSF.curie('transmit_time_dt'),
                    model_uri=OCSF.transmit_time_dt, domain=None, range=Optional[Union[str, OcsfDatetimeT]])
+
+slots.transport = Slot(uri=OCSF.transport, name="transport", curie=OCSF.curie('transport'),
+                   model_uri=OCSF.transport, domain=None, range=Optional[Union[str, OcsfStringT]])
+
+slots.transport_id = Slot(uri=OCSF.transport_id, name="transport_id", curie=OCSF.curie('transport_id'),
+                   model_uri=OCSF.transport_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.tree_uid = Slot(uri=OCSF.tree_uid, name="tree_uid", curie=OCSF.curie('tree_uid'),
                    model_uri=OCSF.tree_uid, domain=None, range=Optional[Union[str, OcsfStringT]])
@@ -25530,6 +26964,9 @@ slots.account = Slot(uri=OCSF.account, name="account", curie=OCSF.curie('account
 slots.actor = Slot(uri=OCSF.actor, name="actor", curie=OCSF.curie('actor'),
                    model_uri=OCSF.actor, domain=None, range=Optional[Union[dict, OcsfActor]])
 
+slots.additional_firewall_rules = Slot(uri=OCSF.additional_firewall_rules, name="additional_firewall_rules", curie=OCSF.curie('additional_firewall_rules'),
+                   model_uri=OCSF.additional_firewall_rules, domain=None, range=Optional[Union[Union[dict, OcsfFirewallRuleEvaluation], list[Union[dict, OcsfFirewallRuleEvaluation]]]])
+
 slots.additional_restrictions = Slot(uri=OCSF.additional_restrictions, name="additional_restrictions", curie=OCSF.curie('additional_restrictions'),
                    model_uri=OCSF.additional_restrictions, domain=None, range=Optional[Union[Union[dict, OcsfAdditionalRestriction], list[Union[dict, OcsfAdditionalRestriction]]]])
 
@@ -25551,8 +26988,14 @@ slots.agent_list = Slot(uri=OCSF.agent_list, name="agent_list", curie=OCSF.curie
 slots.ai_agent = Slot(uri=OCSF.ai_agent, name="ai_agent", curie=OCSF.curie('ai_agent'),
                    model_uri=OCSF.ai_agent, domain=None, range=Optional[Union[dict, OcsfAiAgent]])
 
+slots.ai_capability = Slot(uri=OCSF.ai_capability, name="ai_capability", curie=OCSF.curie('ai_capability'),
+                   model_uri=OCSF.ai_capability, domain=None, range=Optional[Union[dict, OcsfAiCapability]])
+
 slots.ai_model = Slot(uri=OCSF.ai_model, name="ai_model", curie=OCSF.curie('ai_model'),
                    model_uri=OCSF.ai_model, domain=None, range=Optional[Union[dict, OcsfAiModel]])
+
+slots.ai_status = Slot(uri=OCSF.ai_status, name="ai_status", curie=OCSF.curie('ai_status'),
+                   model_uri=OCSF.ai_status, domain=None, range=Optional[Union[dict, OcsfAiStatus]])
 
 slots.aircraft = Slot(uri=OCSF.aircraft, name="aircraft", curie=OCSF.curie('aircraft'),
                    model_uri=OCSF.aircraft, domain=None, range=Optional[Union[dict, OcsfAircraft]])
@@ -25628,6 +27071,9 @@ slots.autonomous_system = Slot(uri=OCSF.autonomous_system, name="autonomous_syst
 
 slots.avg_timespan = Slot(uri=OCSF.avg_timespan, name="avg_timespan", curie=OCSF.curie('avg_timespan'),
                    model_uri=OCSF.avg_timespan, domain=None, range=Optional[Union[dict, OcsfTimespan]])
+
+slots.baseline_fingerprint = Slot(uri=OCSF.baseline_fingerprint, name="baseline_fingerprint", curie=OCSF.curie('baseline_fingerprint'),
+                   model_uri=OCSF.baseline_fingerprint, domain=None, range=Optional[Union[dict, OcsfFingerprint]])
 
 slots.baselines = Slot(uri=OCSF.baselines, name="baselines", curie=OCSF.curie('baselines'),
                    model_uri=OCSF.baselines, domain=None, range=Optional[Union[Union[dict, OcsfBaseline], list[Union[dict, OcsfBaseline]]]])
@@ -25746,6 +27192,9 @@ slots.dce_rpc = Slot(uri=OCSF.dce_rpc, name="dce_rpc", curie=OCSF.curie('dce_rpc
 slots.delegation = Slot(uri=OCSF.delegation, name="delegation", curie=OCSF.curie('delegation'),
                    model_uri=OCSF.delegation, domain=None, range=Optional[Union[dict, OcsfDelegation]])
 
+slots.desc_fingerprint = Slot(uri=OCSF.desc_fingerprint, name="desc_fingerprint", curie=OCSF.curie('desc_fingerprint'),
+                   model_uri=OCSF.desc_fingerprint, domain=None, range=Optional[Union[dict, OcsfFingerprint]])
+
 slots.desktop_display = Slot(uri=OCSF.desktop_display, name="desktop_display", curie=OCSF.curie('desktop_display'),
                    model_uri=OCSF.desktop_display, domain=None, range=Optional[Union[dict, OcsfDisplay]])
 
@@ -25760,6 +27209,9 @@ slots.digest = Slot(uri=OCSF.digest, name="digest", curie=OCSF.curie('digest'),
 
 slots.discovery_details = Slot(uri=OCSF.discovery_details, name="discovery_details", curie=OCSF.curie('discovery_details'),
                    model_uri=OCSF.discovery_details, domain=None, range=Optional[Union[Union[dict, OcsfDiscoveryDetails], list[Union[dict, OcsfDiscoveryDetails]]]])
+
+slots.dns_additional = Slot(uri=OCSF.dns_additional, name="dns_additional", curie=OCSF.curie('dns_additional'),
+                   model_uri=OCSF.dns_additional, domain=None, range=Optional[Union[dict, OcsfDnsSection]])
 
 slots.domain_contact = Slot(uri=OCSF.domain_contact, name="domain_contact", curie=OCSF.curie('domain_contact'),
                    model_uri=OCSF.domain_contact, domain=None, range=Optional[Union[dict, OcsfDomainContact]])
@@ -25808,6 +27260,9 @@ slots.epss = Slot(uri=OCSF.epss, name="epss", curie=OCSF.curie('epss'),
 
 slots.evidences = Slot(uri=OCSF.evidences, name="evidences", curie=OCSF.curie('evidences'),
                    model_uri=OCSF.evidences, domain=None, range=Optional[Union[Union[dict, OcsfEvidences], list[Union[dict, OcsfEvidences]]]])
+
+slots.expire_interval = Slot(uri=OCSF.expire_interval, name="expire_interval", curie=OCSF.curie('expire_interval'),
+                   model_uri=OCSF.expire_interval, domain=None, range=Optional[Union[dict, OcsfTimespan]])
 
 slots.extension = Slot(uri=OCSF.extension, name="extension", curie=OCSF.curie('extension'),
                    model_uri=OCSF.extension, domain=None, range=Optional[Union[dict, OcsfExtension]])
@@ -25911,6 +27366,9 @@ slots.idp = Slot(uri=OCSF.idp, name="idp", curie=OCSF.curie('idp'),
 slots.image = Slot(uri=OCSF.image, name="image", curie=OCSF.curie('image'),
                    model_uri=OCSF.image, domain=None, range=Optional[Union[dict, OcsfImage]])
 
+slots.input_schema_fingerprint = Slot(uri=OCSF.input_schema_fingerprint, name="input_schema_fingerprint", curie=OCSF.curie('input_schema_fingerprint'),
+                   model_uri=OCSF.input_schema_fingerprint, domain=None, range=Optional[Union[dict, OcsfFingerprint]])
+
 slots.ja3_hash = Slot(uri=OCSF.ja3_hash, name="ja3_hash", curie=OCSF.curie('ja3_hash'),
                    model_uri=OCSF.ja3_hash, domain=None, range=Optional[Union[dict, OcsfFingerprint]])
 
@@ -25977,6 +27435,9 @@ slots.metadata = Slot(uri=OCSF.metadata, name="metadata", curie=OCSF.curie('meta
 slots.metrics = Slot(uri=OCSF.metrics, name="metrics", curie=OCSF.curie('metrics'),
                    model_uri=OCSF.metrics, domain=None, range=Optional[Union[Union[dict, OcsfMetric], list[Union[dict, OcsfMetric]]]])
 
+slots.minimum_ttl = Slot(uri=OCSF.minimum_ttl, name="minimum_ttl", curie=OCSF.curie('minimum_ttl'),
+                   model_uri=OCSF.minimum_ttl, domain=None, range=Optional[Union[dict, OcsfTimespan]])
+
 slots.mitigation = Slot(uri=OCSF.mitigation, name="mitigation", curie=OCSF.curie('mitigation'),
                    model_uri=OCSF.mitigation, domain=None, range=Optional[Union[dict, OcsfMitigation]])
 
@@ -26025,6 +27486,9 @@ slots.os = Slot(uri=OCSF.os, name="os", curie=OCSF.curie('os'),
 slots.osint = Slot(uri=OCSF.osint, name="osint", curie=OCSF.curie('osint'),
                    model_uri=OCSF.osint, domain=None, range=Optional[Union[Union[dict, OcsfOsint], list[Union[dict, OcsfOsint]]]])
 
+slots.output_schema_fingerprint = Slot(uri=OCSF.output_schema_fingerprint, name="output_schema_fingerprint", curie=OCSF.curie('output_schema_fingerprint'),
+                   model_uri=OCSF.output_schema_fingerprint, domain=None, range=Optional[Union[dict, OcsfFingerprint]])
+
 slots.owner = Slot(uri=OCSF.owner, name="owner", curie=OCSF.curie('owner'),
                    model_uri=OCSF.owner, domain=None, range=Optional[Union[dict, OcsfUser]])
 
@@ -26054,6 +27518,9 @@ slots.peripheral_devices = Slot(uri=OCSF.peripheral_devices, name="peripheral_de
 
 slots.permission_analysis_results = Slot(uri=OCSF.permission_analysis_results, name="permission_analysis_results", curie=OCSF.curie('permission_analysis_results'),
                    model_uri=OCSF.permission_analysis_results, domain=None, range=Optional[Union[Union[dict, OcsfPermissionAnalysisResult], list[Union[dict, OcsfPermissionAnalysisResult]]]])
+
+slots.physical_site = Slot(uri=OCSF.physical_site, name="physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.physical_site, domain=None, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.policies = Slot(uri=OCSF.policies, name="policies", curie=OCSF.curie('policies'),
                    model_uri=OCSF.policies, domain=None, range=Optional[Union[Union[dict, OcsfPolicy], list[Union[dict, OcsfPolicy]]]])
@@ -26142,6 +27609,9 @@ slots.raw_data_hash = Slot(uri=OCSF.raw_data_hash, name="raw_data_hash", curie=O
 slots.records = Slot(uri=OCSF.records, name="records", curie=OCSF.curie('records'),
                    model_uri=OCSF.records, domain=None, range=Optional[Union[Union[dict, OcsfDnsResourceRecord], list[Union[dict, OcsfDnsResourceRecord]]]])
 
+slots.refresh_interval = Slot(uri=OCSF.refresh_interval, name="refresh_interval", curie=OCSF.curie('refresh_interval'),
+                   model_uri=OCSF.refresh_interval, domain=None, range=Optional[Union[dict, OcsfTimespan]])
+
 slots.reg_key = Slot(uri=OCSF.reg_key, name="reg_key", curie=OCSF.curie('reg_key'),
                    model_uri=OCSF.reg_key, domain=None, range=Optional[Union[dict, OcsfWinRegKey]])
 
@@ -26196,6 +27666,9 @@ slots.response = Slot(uri=OCSF.response, name="response", curie=OCSF.curie('resp
 slots.response_additional = Slot(uri=OCSF.response_additional, name="response_additional", curie=OCSF.curie('response_additional'),
                    model_uri=OCSF.response_additional, domain=None, range=Optional[Union[dict, OcsfDnsSection]])
 
+slots.retry_interval = Slot(uri=OCSF.retry_interval, name="retry_interval", curie=OCSF.curie('retry_interval'),
+                   model_uri=OCSF.retry_interval, domain=None, range=Optional[Union[dict, OcsfTimespan]])
+
 slots.rpc_interface = Slot(uri=OCSF.rpc_interface, name="rpc_interface", curie=OCSF.curie('rpc_interface'),
                    model_uri=OCSF.rpc_interface, domain=None, range=Optional[Union[dict, OcsfRpcInterface]])
 
@@ -26247,11 +27720,20 @@ slots.service_privilege_analysis_list = Slot(uri=OCSF.service_privilege_analysis
 slots.session = Slot(uri=OCSF.session, name="session", curie=OCSF.curie('session'),
                    model_uri=OCSF.session, domain=None, range=Optional[Union[dict, OcsfSession]])
 
+slots.session_key_encryption_details = Slot(uri=OCSF.session_key_encryption_details, name="session_key_encryption_details", curie=OCSF.curie('session_key_encryption_details'),
+                   model_uri=OCSF.session_key_encryption_details, domain=None, range=Optional[Union[dict, OcsfEncryptionDetails]])
+
 slots.signature = Slot(uri=OCSF.signature, name="signature", curie=OCSF.curie('signature'),
                    model_uri=OCSF.signature, domain=None, range=Optional[Union[dict, OcsfDigitalSignature]])
 
 slots.signatures = Slot(uri=OCSF.signatures, name="signatures", curie=OCSF.curie('signatures'),
                    model_uri=OCSF.signatures, domain=None, range=Optional[Union[Union[dict, OcsfDigitalSignature], list[Union[dict, OcsfDigitalSignature]]]])
+
+slots.site_zone = Slot(uri=OCSF.site_zone, name="site_zone", curie=OCSF.curie('site_zone'),
+                   model_uri=OCSF.site_zone, domain=None, range=Optional[Union[dict, OcsfSiteZone]])
+
+slots.soa = Slot(uri=OCSF.soa, name="soa", curie=OCSF.curie('soa'),
+                   model_uri=OCSF.soa, domain=None, range=Optional[Union[dict, OcsfDnsSoa]])
 
 slots.software_components = Slot(uri=OCSF.software_components, name="software_components", curie=OCSF.curie('software_components'),
                    model_uri=OCSF.software_components, domain=None, range=Optional[Union[Union[dict, OcsfSoftwareComponent], list[Union[dict, OcsfSoftwareComponent]]]])
@@ -26361,6 +27843,9 @@ slots.updated_resources = Slot(uri=OCSF.updated_resources, name="updated_resourc
 slots.updated_role = Slot(uri=OCSF.updated_role, name="updated_role", curie=OCSF.curie('updated_role'),
                    model_uri=OCSF.updated_role, domain=None, range=Optional[Union[dict, OcsfIamRole]])
 
+slots.updated_soa = Slot(uri=OCSF.updated_soa, name="updated_soa", curie=OCSF.curie('updated_soa'),
+                   model_uri=OCSF.updated_soa, domain=None, range=Optional[Union[dict, OcsfDnsSoa]])
+
 slots.updated_user = Slot(uri=OCSF.updated_user, name="updated_user", curie=OCSF.curie('updated_user'),
                    model_uri=OCSF.updated_user, domain=None, range=Optional[Union[dict, OcsfUser]])
 
@@ -26399,6 +27884,9 @@ slots.web_resources_result = Slot(uri=OCSF.web_resources_result, name="web_resou
 
 slots.whois = Slot(uri=OCSF.whois, name="whois", curie=OCSF.curie('whois'),
                    model_uri=OCSF.whois, domain=None, range=Optional[Union[dict, OcsfWhois]])
+
+slots.wifi = Slot(uri=OCSF.wifi, name="wifi", curie=OCSF.curie('wifi'),
+                   model_uri=OCSF.wifi, domain=None, range=Optional[Union[dict, OcsfWifi]])
 
 slots.win_resource = Slot(uri=OCSF.win_resource, name="win_resource", curie=OCSF.curie('win_resource'),
                    model_uri=OCSF.win_resource, domain=None, range=Optional[Union[dict, OcsfWinResource]])
@@ -26463,8 +27951,14 @@ slots.ocsfFacts__ocsf_superseded_by = Slot(uri=OCSF.ocsf_superseded_by, name="oc
 slots.OcsfAiOperationProfile_ai_agent = Slot(uri=OCSF.ai_agent, name="OcsfAiOperationProfile_ai_agent", curie=OCSF.curie('ai_agent'),
                    model_uri=OCSF.OcsfAiOperationProfile_ai_agent, domain=None, range=Optional[Union[dict, "OcsfAiAgent"]])
 
+slots.OcsfAiOperationProfile_ai_capability = Slot(uri=OCSF.ai_capability, name="OcsfAiOperationProfile_ai_capability", curie=OCSF.curie('ai_capability'),
+                   model_uri=OCSF.OcsfAiOperationProfile_ai_capability, domain=None, range=Optional[Union[dict, "OcsfAiCapability"]])
+
 slots.OcsfAiOperationProfile_ai_model = Slot(uri=OCSF.ai_model, name="OcsfAiOperationProfile_ai_model", curie=OCSF.curie('ai_model'),
                    model_uri=OCSF.OcsfAiOperationProfile_ai_model, domain=None, range=Optional[Union[dict, "OcsfAiModel"]])
+
+slots.OcsfAiOperationProfile_ai_status = Slot(uri=OCSF.ai_status, name="OcsfAiOperationProfile_ai_status", curie=OCSF.curie('ai_status'),
+                   model_uri=OCSF.OcsfAiOperationProfile_ai_status, domain=None, range=Optional[Union[dict, "OcsfAiStatus"]])
 
 slots.OcsfAiOperationProfile_delegation = Slot(uri=OCSF.delegation, name="OcsfAiOperationProfile_delegation", curie=OCSF.curie('delegation'),
                    model_uri=OCSF.OcsfAiOperationProfile_delegation, domain=None, range=Optional[Union[dict, "OcsfDelegation"]])
@@ -26516,6 +28010,9 @@ slots.OcsfIncidentProfile_impact_id = Slot(uri=OCSF.impact_id, name="OcsfInciden
 
 slots.OcsfIncidentProfile_impact_score = Slot(uri=OCSF.impact_score, name="OcsfIncidentProfile_impact_score", curie=OCSF.curie('impact_score'),
                    model_uri=OCSF.OcsfIncidentProfile_impact_score, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfIncidentProfile_is_declared_incident = Slot(uri=OCSF.is_declared_incident, name="OcsfIncidentProfile_is_declared_incident", curie=OCSF.curie('is_declared_incident'),
+                   model_uri=OCSF.OcsfIncidentProfile_is_declared_incident, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.OcsfIncidentProfile_is_suspected_breach = Slot(uri=OCSF.is_suspected_breach, name="OcsfIncidentProfile_is_suspected_breach", curie=OCSF.curie('is_suspected_breach'),
                    model_uri=OCSF.OcsfIncidentProfile_is_suspected_breach, domain=None, range=Optional[Union[bool, OcsfBooleanT]])
@@ -26583,6 +28080,9 @@ slots.OcsfNetworkProxyProfile_proxy_traffic = Slot(uri=OCSF.proxy_traffic, name=
 slots.OcsfOsintProfile_osint = Slot(uri=OCSF.osint, name="OcsfOsintProfile_osint", curie=OCSF.curie('osint'),
                    model_uri=OCSF.OcsfOsintProfile_osint, domain=None, range=Optional[Union[Union[dict, "OcsfOsint"], list[Union[dict, "OcsfOsint"]]]])
 
+slots.OcsfPhysicalSiteProfile_physical_site = Slot(uri=OCSF.physical_site, name="OcsfPhysicalSiteProfile_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfPhysicalSiteProfile_physical_site, domain=None, range=Optional[Union[dict, "OcsfPhysicalSite"]])
+
 slots.OcsfRecordIntegrityProfile_attestation_list = Slot(uri=OCSF.attestation_list, name="OcsfRecordIntegrityProfile_attestation_list", curie=OCSF.curie('attestation_list'),
                    model_uri=OCSF.OcsfRecordIntegrityProfile_attestation_list, domain=None, range=Optional[Union[Union[dict, "OcsfAttestation"], list[Union[dict, "OcsfAttestation"]]]])
 
@@ -26591,6 +28091,9 @@ slots.OcsfSecurityControlProfile_action = Slot(uri=OCSF.action, name="OcsfSecuri
 
 slots.OcsfSecurityControlProfile_action_id = Slot(uri=OCSF.action_id, name="OcsfSecurityControlProfile_action_id", curie=OCSF.curie('action_id'),
                    model_uri=OCSF.OcsfSecurityControlProfile_action_id, domain=None, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfSecurityControlProfile_additional_firewall_rules = Slot(uri=OCSF.additional_firewall_rules, name="OcsfSecurityControlProfile_additional_firewall_rules", curie=OCSF.curie('additional_firewall_rules'),
+                   model_uri=OCSF.OcsfSecurityControlProfile_additional_firewall_rules, domain=None, range=Optional[Union[Union[dict, "OcsfFirewallRuleEvaluation"], list[Union[dict, "OcsfFirewallRuleEvaluation"]]]])
 
 slots.OcsfSecurityControlProfile_attacks = Slot(uri=OCSF.attacks, name="OcsfSecurityControlProfile_attacks", curie=OCSF.curie('attacks'),
                    model_uri=OCSF.OcsfSecurityControlProfile_attacks, domain=None, range=Optional[Union[Union[dict, "OcsfAttack"], list[Union[dict, "OcsfAttack"]]]])
@@ -26913,8 +28416,89 @@ slots.OcsfAiAgent_type_id = Slot(uri=OCSF.type_id, name="OcsfAiAgent_type_id", c
 slots.OcsfAiAgent_uid = Slot(uri=OCSF.uid, name="OcsfAiAgent_uid", curie=OCSF.curie('uid'),
                    model_uri=OCSF.OcsfAiAgent_uid, domain=OcsfAiAgent, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfAiAgent_uuid = Slot(uri=OCSF.uuid, name="OcsfAiAgent_uuid", curie=OCSF.curie('uuid'),
+                   model_uri=OCSF.OcsfAiAgent_uuid, domain=OcsfAiAgent, range=Optional[Union[str, OcsfUuidT]])
+
 slots.OcsfAiAgent_version = Slot(uri=OCSF.version, name="OcsfAiAgent_version", curie=OCSF.curie('version'),
                    model_uri=OCSF.OcsfAiAgent_version, domain=OcsfAiAgent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_baseline_fingerprint = Slot(uri=OCSF.baseline_fingerprint, name="OcsfAiCapability_baseline_fingerprint", curie=OCSF.curie('baseline_fingerprint'),
+                   model_uri=OCSF.OcsfAiCapability_baseline_fingerprint, domain=OcsfAiCapability, range=Optional[Union[dict, "OcsfFingerprint"]])
+
+slots.OcsfAiCapability_cache_scope = Slot(uri=OCSF.cache_scope, name="OcsfAiCapability_cache_scope", curie=OCSF.curie('cache_scope'),
+                   model_uri=OCSF.OcsfAiCapability_cache_scope, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_cache_scope_id = Slot(uri=OCSF.cache_scope_id, name="OcsfAiCapability_cache_scope_id", curie=OCSF.curie('cache_scope_id'),
+                   model_uri=OCSF.OcsfAiCapability_cache_scope_id, domain=OcsfAiCapability, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfAiCapability_cache_ttl = Slot(uri=OCSF.cache_ttl, name="OcsfAiCapability_cache_ttl", curie=OCSF.curie('cache_ttl'),
+                   model_uri=OCSF.OcsfAiCapability_cache_ttl, domain=OcsfAiCapability, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfAiCapability_desc_fingerprint = Slot(uri=OCSF.desc_fingerprint, name="OcsfAiCapability_desc_fingerprint", curie=OCSF.curie('desc_fingerprint'),
+                   model_uri=OCSF.OcsfAiCapability_desc_fingerprint, domain=OcsfAiCapability, range=Optional[Union[dict, "OcsfFingerprint"]])
+
+slots.OcsfAiCapability_input_schema_fingerprint = Slot(uri=OCSF.input_schema_fingerprint, name="OcsfAiCapability_input_schema_fingerprint", curie=OCSF.curie('input_schema_fingerprint'),
+                   model_uri=OCSF.OcsfAiCapability_input_schema_fingerprint, domain=OcsfAiCapability, range=Optional[Union[dict, "OcsfFingerprint"]])
+
+slots.OcsfAiCapability_is_destructive = Slot(uri=OCSF.is_destructive, name="OcsfAiCapability_is_destructive", curie=OCSF.curie('is_destructive'),
+                   model_uri=OCSF.OcsfAiCapability_is_destructive, domain=OcsfAiCapability, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.OcsfAiCapability_is_idempotent = Slot(uri=OCSF.is_idempotent, name="OcsfAiCapability_is_idempotent", curie=OCSF.curie('is_idempotent'),
+                   model_uri=OCSF.OcsfAiCapability_is_idempotent, domain=OcsfAiCapability, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.OcsfAiCapability_is_open_world = Slot(uri=OCSF.is_open_world, name="OcsfAiCapability_is_open_world", curie=OCSF.curie('is_open_world'),
+                   model_uri=OCSF.OcsfAiCapability_is_open_world, domain=OcsfAiCapability, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.OcsfAiCapability_is_readonly = Slot(uri=OCSF.is_readonly, name="OcsfAiCapability_is_readonly", curie=OCSF.curie('is_readonly'),
+                   model_uri=OCSF.OcsfAiCapability_is_readonly, domain=OcsfAiCapability, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.OcsfAiCapability_mime_type = Slot(uri=OCSF.mime_type, name="OcsfAiCapability_mime_type", curie=OCSF.curie('mime_type'),
+                   model_uri=OCSF.OcsfAiCapability_mime_type, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_name = Slot(uri=OCSF.name, name="OcsfAiCapability_name", curie=OCSF.curie('name'),
+                   model_uri=OCSF.OcsfAiCapability_name, domain=OcsfAiCapability, range=Union[str, OcsfStringT])
+
+slots.OcsfAiCapability_namespace = Slot(uri=OCSF.namespace, name="OcsfAiCapability_namespace", curie=OCSF.curie('namespace'),
+                   model_uri=OCSF.OcsfAiCapability_namespace, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_output_schema_fingerprint = Slot(uri=OCSF.output_schema_fingerprint, name="OcsfAiCapability_output_schema_fingerprint", curie=OCSF.curie('output_schema_fingerprint'),
+                   model_uri=OCSF.OcsfAiCapability_output_schema_fingerprint, domain=OcsfAiCapability, range=Optional[Union[dict, "OcsfFingerprint"]])
+
+slots.OcsfAiCapability_service = Slot(uri=OCSF.service, name="OcsfAiCapability_service", curie=OCSF.curie('service'),
+                   model_uri=OCSF.OcsfAiCapability_service, domain=OcsfAiCapability, range=Optional[Union[dict, "OcsfService"]])
+
+slots.OcsfAiCapability_source = Slot(uri=OCSF.source, name="OcsfAiCapability_source", curie=OCSF.curie('source'),
+                   model_uri=OCSF.OcsfAiCapability_source, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_source_id = Slot(uri=OCSF.source_id, name="OcsfAiCapability_source_id", curie=OCSF.curie('source_id'),
+                   model_uri=OCSF.OcsfAiCapability_source_id, domain=OcsfAiCapability, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfAiCapability_task_uid = Slot(uri=OCSF.task_uid, name="OcsfAiCapability_task_uid", curie=OCSF.curie('task_uid'),
+                   model_uri=OCSF.OcsfAiCapability_task_uid, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_transaction_uid = Slot(uri=OCSF.transaction_uid, name="OcsfAiCapability_transaction_uid", curie=OCSF.curie('transaction_uid'),
+                   model_uri=OCSF.OcsfAiCapability_transaction_uid, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_transport = Slot(uri=OCSF.transport, name="OcsfAiCapability_transport", curie=OCSF.curie('transport'),
+                   model_uri=OCSF.OcsfAiCapability_transport, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_transport_id = Slot(uri=OCSF.transport_id, name="OcsfAiCapability_transport_id", curie=OCSF.curie('transport_id'),
+                   model_uri=OCSF.OcsfAiCapability_transport_id, domain=OcsfAiCapability, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfAiCapability_type = Slot(uri=OCSF.type, name="OcsfAiCapability_type", curie=OCSF.curie('type'),
+                   model_uri=OCSF.OcsfAiCapability_type, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_type_id = Slot(uri=OCSF.type_id, name="OcsfAiCapability_type_id", curie=OCSF.curie('type_id'),
+                   model_uri=OCSF.OcsfAiCapability_type_id, domain=OcsfAiCapability, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfAiCapability_uid = Slot(uri=OCSF.uid, name="OcsfAiCapability_uid", curie=OCSF.curie('uid'),
+                   model_uri=OCSF.OcsfAiCapability_uid, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiCapability_uri = Slot(uri=OCSF.uri, name="OcsfAiCapability_uri", curie=OCSF.curie('uri'),
+                   model_uri=OCSF.OcsfAiCapability_uri, domain=OcsfAiCapability, range=Optional[Union[str, OcsfUrlT]])
+
+slots.OcsfAiCapability_version = Slot(uri=OCSF.version, name="OcsfAiCapability_version", curie=OCSF.curie('version'),
+                   model_uri=OCSF.OcsfAiCapability_version, domain=OcsfAiCapability, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfAiModel_ai_provider = Slot(uri=OCSF.ai_provider, name="OcsfAiModel_ai_provider", curie=OCSF.curie('ai_provider'),
                    model_uri=OCSF.OcsfAiModel_ai_provider, domain=OcsfAiModel, range=Union[str, OcsfStringT])
@@ -26927,6 +28511,18 @@ slots.OcsfAiModel_uid = Slot(uri=OCSF.uid, name="OcsfAiModel_uid", curie=OCSF.cu
 
 slots.OcsfAiModel_version = Slot(uri=OCSF.version, name="OcsfAiModel_version", curie=OCSF.curie('version'),
                    model_uri=OCSF.OcsfAiModel_version, domain=OcsfAiModel, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiStatus_permission_result = Slot(uri=OCSF.permission_result, name="OcsfAiStatus_permission_result", curie=OCSF.curie('permission_result'),
+                   model_uri=OCSF.OcsfAiStatus_permission_result, domain=OcsfAiStatus, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiStatus_permission_result_id = Slot(uri=OCSF.permission_result_id, name="OcsfAiStatus_permission_result_id", curie=OCSF.curie('permission_result_id'),
+                   model_uri=OCSF.OcsfAiStatus_permission_result_id, domain=OcsfAiStatus, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfAiStatus_stop_reason = Slot(uri=OCSF.stop_reason, name="OcsfAiStatus_stop_reason", curie=OCSF.curie('stop_reason'),
+                   model_uri=OCSF.OcsfAiStatus_stop_reason, domain=OcsfAiStatus, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAiStatus_stop_reason_id = Slot(uri=OCSF.stop_reason_id, name="OcsfAiStatus_stop_reason_id", curie=OCSF.curie('stop_reason_id'),
+                   model_uri=OCSF.OcsfAiStatus_stop_reason_id, domain=OcsfAiStatus, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.OcsfAircraft_location = Slot(uri=OCSF.location, name="OcsfAircraft_location", curie=OCSF.curie('location'),
                    model_uri=OCSF.OcsfAircraft_location, domain=OcsfAircraft, range=Optional[Union[dict, "OcsfLocation"]])
@@ -27030,6 +28626,12 @@ slots.OcsfApi_token = Slot(uri=OCSF.token, name="OcsfApi_token", curie=OCSF.curi
 slots.OcsfApi_version = Slot(uri=OCSF.version, name="OcsfApi_version", curie=OCSF.curie('version'),
                    model_uri=OCSF.OcsfApi_version, domain=OcsfApi, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfApplication_created_time = Slot(uri=OCSF.created_time, name="OcsfApplication_created_time", curie=OCSF.curie('created_time'),
+                   model_uri=OCSF.OcsfApplication_created_time, domain=OcsfApplication, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfApplication_created_time_dt = Slot(uri=OCSF.created_time_dt, name="OcsfApplication_created_time_dt", curie=OCSF.curie('created_time_dt'),
+                   model_uri=OCSF.OcsfApplication_created_time_dt, domain=OcsfApplication, range=Optional[Union[str, OcsfDatetimeT]])
+
 slots.OcsfApplication_criticality = Slot(uri=OCSF.criticality, name="OcsfApplication_criticality", curie=OCSF.curie('criticality'),
                    model_uri=OCSF.OcsfApplication_criticality, domain=OcsfApplication, range=Optional[Union[str, OcsfStringT]])
 
@@ -27039,6 +28641,12 @@ slots.OcsfApplication_data = Slot(uri=OCSF.data, name="OcsfApplication_data", cu
 slots.OcsfApplication_desc = Slot(uri=OCSF.desc, name="OcsfApplication_desc", curie=OCSF.curie('desc'),
                    model_uri=OCSF.OcsfApplication_desc, domain=OcsfApplication, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfApplication_first_seen_time = Slot(uri=OCSF.first_seen_time, name="OcsfApplication_first_seen_time", curie=OCSF.curie('first_seen_time'),
+                   model_uri=OCSF.OcsfApplication_first_seen_time, domain=OcsfApplication, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfApplication_first_seen_time_dt = Slot(uri=OCSF.first_seen_time_dt, name="OcsfApplication_first_seen_time_dt", curie=OCSF.curie('first_seen_time_dt'),
+                   model_uri=OCSF.OcsfApplication_first_seen_time_dt, domain=OcsfApplication, range=Optional[Union[str, OcsfDatetimeT]])
+
 slots.OcsfApplication_group = Slot(uri=OCSF.group, name="OcsfApplication_group", curie=OCSF.curie('group'),
                    model_uri=OCSF.OcsfApplication_group, domain=OcsfApplication, range=Optional[Union[dict, "OcsfGroup"]])
 
@@ -27047,6 +28655,18 @@ slots.OcsfApplication_hostname = Slot(uri=OCSF.hostname, name="OcsfApplication_h
 
 slots.OcsfApplication_labels = Slot(uri=OCSF.labels, name="OcsfApplication_labels", curie=OCSF.curie('labels'),
                    model_uri=OCSF.OcsfApplication_labels, domain=OcsfApplication, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
+
+slots.OcsfApplication_last_seen_time = Slot(uri=OCSF.last_seen_time, name="OcsfApplication_last_seen_time", curie=OCSF.curie('last_seen_time'),
+                   model_uri=OCSF.OcsfApplication_last_seen_time, domain=OcsfApplication, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfApplication_last_seen_time_dt = Slot(uri=OCSF.last_seen_time_dt, name="OcsfApplication_last_seen_time_dt", curie=OCSF.curie('last_seen_time_dt'),
+                   model_uri=OCSF.OcsfApplication_last_seen_time_dt, domain=OcsfApplication, range=Optional[Union[str, OcsfDatetimeT]])
+
+slots.OcsfApplication_modified_time = Slot(uri=OCSF.modified_time, name="OcsfApplication_modified_time", curie=OCSF.curie('modified_time'),
+                   model_uri=OCSF.OcsfApplication_modified_time, domain=OcsfApplication, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfApplication_modified_time_dt = Slot(uri=OCSF.modified_time_dt, name="OcsfApplication_modified_time_dt", curie=OCSF.curie('modified_time_dt'),
+                   model_uri=OCSF.OcsfApplication_modified_time_dt, domain=OcsfApplication, range=Optional[Union[str, OcsfDatetimeT]])
 
 slots.OcsfApplication_name = Slot(uri=OCSF.name, name="OcsfApplication_name", curie=OCSF.curie('name'),
                    model_uri=OCSF.OcsfApplication_name, domain=OcsfApplication, range=Optional[Union[str, OcsfStringT]])
@@ -27065,6 +28685,9 @@ slots.OcsfApplication_resource_relationship = Slot(uri=OCSF.resource_relationshi
 
 slots.OcsfApplication_sbom = Slot(uri=OCSF.sbom, name="OcsfApplication_sbom", curie=OCSF.curie('sbom'),
                    model_uri=OCSF.OcsfApplication_sbom, domain=OcsfApplication, range=Optional[Union[dict, "OcsfSbom"]])
+
+slots.OcsfApplication_src_url = Slot(uri=OCSF.src_url, name="OcsfApplication_src_url", curie=OCSF.curie('src_url'),
+                   model_uri=OCSF.OcsfApplication_src_url, domain=OcsfApplication, range=Optional[Union[str, OcsfUrlT]])
 
 slots.OcsfApplication_tags = Slot(uri=OCSF.tags, name="OcsfApplication_tags", curie=OCSF.curie('tags'),
                    model_uri=OCSF.OcsfApplication_tags, domain=OcsfApplication, range=Optional[Union[Union[dict, "OcsfKeyValueObject"], list[Union[dict, "OcsfKeyValueObject"]]]])
@@ -27218,6 +28841,9 @@ slots.OcsfAuthenticationToken_is_renewable = Slot(uri=OCSF.is_renewable, name="O
 
 slots.OcsfAuthenticationToken_kerberos_flags = Slot(uri=OCSF.kerberos_flags, name="OcsfAuthenticationToken_kerberos_flags", curie=OCSF.curie('kerberos_flags'),
                    model_uri=OCSF.OcsfAuthenticationToken_kerberos_flags, domain=OcsfAuthenticationToken, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfAuthenticationToken_session_key_encryption_details = Slot(uri=OCSF.session_key_encryption_details, name="OcsfAuthenticationToken_session_key_encryption_details", curie=OCSF.curie('session_key_encryption_details'),
+                   model_uri=OCSF.OcsfAuthenticationToken_session_key_encryption_details, domain=OcsfAuthenticationToken, range=Optional[Union[dict, "OcsfEncryptionDetails"]])
 
 slots.OcsfAuthenticationToken_type = Slot(uri=OCSF.type, name="OcsfAuthenticationToken_type", curie=OCSF.curie('type'),
                    model_uri=OCSF.OcsfAuthenticationToken_type, domain=OcsfAuthenticationToken, range=Optional[Union[str, OcsfStringT]])
@@ -27437,6 +29063,9 @@ slots.OcsfContainer_hash = Slot(uri=OCSF.hash, name="OcsfContainer_hash", curie=
 
 slots.OcsfContainer_image = Slot(uri=OCSF.image, name="OcsfContainer_image", curie=OCSF.curie('image'),
                    model_uri=OCSF.OcsfContainer_image, domain=OcsfContainer, range=Optional[Union[dict, "OcsfImage"]])
+
+slots.OcsfContainer_is_privileged = Slot(uri=OCSF.is_privileged, name="OcsfContainer_is_privileged", curie=OCSF.curie('is_privileged'),
+                   model_uri=OCSF.OcsfContainer_is_privileged, domain=OcsfContainer, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.OcsfContainer_labels = Slot(uri=OCSF.labels, name="OcsfContainer_labels", curie=OCSF.curie('labels'),
                    model_uri=OCSF.OcsfContainer_labels, domain=OcsfContainer, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
@@ -27750,17 +29379,29 @@ slots.OcsfDceRpc_opnum = Slot(uri=OCSF.opnum, name="OcsfDceRpc_opnum", curie=OCS
 slots.OcsfDceRpc_rpc_interface = Slot(uri=OCSF.rpc_interface, name="OcsfDceRpc_rpc_interface", curie=OCSF.curie('rpc_interface'),
                    model_uri=OCSF.OcsfDceRpc_rpc_interface, domain=OcsfDceRpc, range=Union[dict, "OcsfRpcInterface"])
 
+slots.OcsfDelegation_audience = Slot(uri=OCSF.audience, name="OcsfDelegation_audience", curie=OCSF.curie('audience'),
+                   model_uri=OCSF.OcsfDelegation_audience, domain=OcsfDelegation, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfDelegation_created_time = Slot(uri=OCSF.created_time, name="OcsfDelegation_created_time", curie=OCSF.curie('created_time'),
                    model_uri=OCSF.OcsfDelegation_created_time, domain=OcsfDelegation, range=Optional[Union[int, OcsfTimestampT]])
 
 slots.OcsfDelegation_created_time_dt = Slot(uri=OCSF.created_time_dt, name="OcsfDelegation_created_time_dt", curie=OCSF.curie('created_time_dt'),
                    model_uri=OCSF.OcsfDelegation_created_time_dt, domain=OcsfDelegation, range=Optional[Union[str, OcsfDatetimeT]])
 
+slots.OcsfDelegation_expiration_time = Slot(uri=OCSF.expiration_time, name="OcsfDelegation_expiration_time", curie=OCSF.curie('expiration_time'),
+                   model_uri=OCSF.OcsfDelegation_expiration_time, domain=OcsfDelegation, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfDelegation_expiration_time_dt = Slot(uri=OCSF.expiration_time_dt, name="OcsfDelegation_expiration_time_dt", curie=OCSF.curie('expiration_time_dt'),
+                   model_uri=OCSF.OcsfDelegation_expiration_time_dt, domain=OcsfDelegation, range=Optional[Union[str, OcsfDatetimeT]])
+
 slots.OcsfDelegation_issuer_uid = Slot(uri=OCSF.issuer_uid, name="OcsfDelegation_issuer_uid", curie=OCSF.curie('issuer_uid'),
                    model_uri=OCSF.OcsfDelegation_issuer_uid, domain=OcsfDelegation, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfDelegation_parent_uid = Slot(uri=OCSF.parent_uid, name="OcsfDelegation_parent_uid", curie=OCSF.curie('parent_uid'),
                    model_uri=OCSF.OcsfDelegation_parent_uid, domain=OcsfDelegation, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDelegation_scopes = Slot(uri=OCSF.scopes, name="OcsfDelegation_scopes", curie=OCSF.curie('scopes'),
+                   model_uri=OCSF.OcsfDelegation_scopes, domain=OcsfDelegation, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
 slots.OcsfDelegation_uid = Slot(uri=OCSF.uid, name="OcsfDelegation_uid", curie=OCSF.curie('uid'),
                    model_uri=OCSF.OcsfDelegation_uid, domain=OcsfDelegation, range=Union[str, OcsfStringT])
@@ -27963,6 +29604,9 @@ slots.OcsfDigitalSignature_state = Slot(uri=OCSF.state, name="OcsfDigitalSignatu
 slots.OcsfDigitalSignature_state_id = Slot(uri=OCSF.state_id, name="OcsfDigitalSignature_state_id", curie=OCSF.curie('state_id'),
                    model_uri=OCSF.OcsfDigitalSignature_state_id, domain=OcsfDigitalSignature, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.OcsfDigitalSignature_value = Slot(uri=OCSF.value, name="OcsfDigitalSignature_value", curie=OCSF.curie('value'),
+                   model_uri=OCSF.OcsfDigitalSignature_value, domain=OcsfDigitalSignature, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfDiscoveryDetails_count = Slot(uri=OCSF.count, name="OcsfDiscoveryDetails_count", curie=OCSF.curie('count'),
                    model_uri=OCSF.OcsfDiscoveryDetails_count, domain=OcsfDiscoveryDetails, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -28029,6 +29673,27 @@ slots.OcsfDnsSection_records = Slot(uri=OCSF.records, name="OcsfDnsSection_recor
 slots.OcsfDnsSection_tsig = Slot(uri=OCSF.tsig, name="OcsfDnsSection_tsig", curie=OCSF.curie('tsig'),
                    model_uri=OCSF.OcsfDnsSection_tsig, domain=OcsfDnsSection, range=Optional[Union[dict, "OcsfTsig"]])
 
+slots.OcsfDnsSoa_expire_interval = Slot(uri=OCSF.expire_interval, name="OcsfDnsSoa_expire_interval", curie=OCSF.curie('expire_interval'),
+                   model_uri=OCSF.OcsfDnsSoa_expire_interval, domain=OcsfDnsSoa, range=Optional[Union[dict, "OcsfTimespan"]])
+
+slots.OcsfDnsSoa_minimum_ttl = Slot(uri=OCSF.minimum_ttl, name="OcsfDnsSoa_minimum_ttl", curie=OCSF.curie('minimum_ttl'),
+                   model_uri=OCSF.OcsfDnsSoa_minimum_ttl, domain=OcsfDnsSoa, range=Optional[Union[dict, "OcsfTimespan"]])
+
+slots.OcsfDnsSoa_primary_server = Slot(uri=OCSF.primary_server, name="OcsfDnsSoa_primary_server", curie=OCSF.curie('primary_server'),
+                   model_uri=OCSF.OcsfDnsSoa_primary_server, domain=OcsfDnsSoa, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDnsSoa_refresh_interval = Slot(uri=OCSF.refresh_interval, name="OcsfDnsSoa_refresh_interval", curie=OCSF.curie('refresh_interval'),
+                   model_uri=OCSF.OcsfDnsSoa_refresh_interval, domain=OcsfDnsSoa, range=Optional[Union[dict, "OcsfTimespan"]])
+
+slots.OcsfDnsSoa_responsible_party = Slot(uri=OCSF.responsible_party, name="OcsfDnsSoa_responsible_party", curie=OCSF.curie('responsible_party'),
+                   model_uri=OCSF.OcsfDnsSoa_responsible_party, domain=OcsfDnsSoa, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDnsSoa_retry_interval = Slot(uri=OCSF.retry_interval, name="OcsfDnsSoa_retry_interval", curie=OCSF.curie('retry_interval'),
+                   model_uri=OCSF.OcsfDnsSoa_retry_interval, domain=OcsfDnsSoa, range=Optional[Union[dict, "OcsfTimespan"]])
+
+slots.OcsfDnsSoa_sequence_number = Slot(uri=OCSF.sequence_number, name="OcsfDnsSoa_sequence_number", curie=OCSF.curie('sequence_number'),
+                   model_uri=OCSF.OcsfDnsSoa_sequence_number, domain=OcsfDnsSoa, range=Optional[Union[int, OcsfLongT]])
+
 slots.OcsfDomainContact_email_addr = Slot(uri=OCSF.email_addr, name="OcsfDomainContact_email_addr", curie=OCSF.curie('email_addr'),
                    model_uri=OCSF.OcsfDomainContact_email_addr, domain=OcsfDomainContact, range=Optional[Union[str, OcsfEmailT]])
 
@@ -28067,6 +29732,9 @@ slots.OcsfEdge_data = Slot(uri=OCSF.data, name="OcsfEdge_data", curie=OCSF.curie
 
 slots.OcsfEdge_is_directed = Slot(uri=OCSF.is_directed, name="OcsfEdge_is_directed", curie=OCSF.curie('is_directed'),
                    model_uri=OCSF.OcsfEdge_is_directed, domain=OcsfEdge, range=Optional[Union[bool, OcsfBooleanT]])
+
+slots.OcsfEdge_labels = Slot(uri=OCSF.labels, name="OcsfEdge_labels", curie=OCSF.curie('labels'),
+                   model_uri=OCSF.OcsfEdge_labels, domain=OcsfEdge, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
 slots.OcsfEdge_name = Slot(uri=OCSF.name, name="OcsfEdge_name", curie=OCSF.curie('name'),
                    model_uri=OCSF.OcsfEdge_name, domain=OcsfEdge, range=Optional[Union[str, OcsfStringT]])
@@ -28353,6 +30021,9 @@ slots.OcsfFile_is_deleted = Slot(uri=OCSF.is_deleted, name="OcsfFile_is_deleted"
 slots.OcsfFile_is_encrypted = Slot(uri=OCSF.is_encrypted, name="OcsfFile_is_encrypted", curie=OCSF.curie('is_encrypted'),
                    model_uri=OCSF.OcsfFile_is_encrypted, domain=OcsfFile, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.OcsfFile_is_hidden = Slot(uri=OCSF.is_hidden, name="OcsfFile_is_hidden", curie=OCSF.curie('is_hidden'),
+                   model_uri=OCSF.OcsfFile_is_hidden, domain=OcsfFile, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.OcsfFile_is_public = Slot(uri=OCSF.is_public, name="OcsfFile_is_public", curie=OCSF.curie('is_public'),
                    model_uri=OCSF.OcsfFile_is_public, domain=OcsfFile, range=Optional[Union[bool, OcsfBooleanT]])
 
@@ -28379,6 +30050,9 @@ slots.OcsfFile_path = Slot(uri=OCSF.path, name="OcsfFile_path", curie=OCSF.curie
 
 slots.OcsfFile_product = Slot(uri=OCSF.product, name="OcsfFile_product", curie=OCSF.curie('product'),
                    model_uri=OCSF.OcsfFile_product, domain=OcsfFile, range=Optional[Union[dict, "OcsfProduct"]])
+
+slots.OcsfFile_shannon_entropy = Slot(uri=OCSF.shannon_entropy, name="OcsfFile_shannon_entropy", curie=OCSF.curie('shannon_entropy'),
+                   model_uri=OCSF.OcsfFile_shannon_entropy, domain=OcsfFile, range=Optional[Union[float, OcsfFloatT]])
 
 slots.OcsfFile_signature = Slot(uri=OCSF.signature, name="OcsfFile_signature", curie=OCSF.curie('signature'),
                    model_uri=OCSF.OcsfFile_signature, domain=OcsfFile, range=Optional[Union[dict, OcsfDigitalSignature]])
@@ -28500,8 +30174,17 @@ slots.OcsfFindingInfo_product = Slot(uri=OCSF.product, name="OcsfFindingInfo_pro
 slots.OcsfFindingInfo_product_uid = Slot(uri=OCSF.product_uid, name="OcsfFindingInfo_product_uid", curie=OCSF.curie('product_uid'),
                    model_uri=OCSF.OcsfFindingInfo_product_uid, domain=OcsfFindingInfo, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfFindingInfo_query_info = Slot(uri=OCSF.query_info, name="OcsfFindingInfo_query_info", curie=OCSF.curie('query_info'),
+                   model_uri=OCSF.OcsfFindingInfo_query_info, domain=OcsfFindingInfo, range=Optional[Union[dict, "OcsfQueryInfo"]])
+
 slots.OcsfFindingInfo_related_analytics = Slot(uri=OCSF.related_analytics, name="OcsfFindingInfo_related_analytics", curie=OCSF.curie('related_analytics'),
                    model_uri=OCSF.OcsfFindingInfo_related_analytics, domain=OcsfFindingInfo, range=Optional[Union[Union[dict, OcsfAnalytic], list[Union[dict, OcsfAnalytic]]]])
+
+slots.OcsfFindingInfo_resolved_time = Slot(uri=OCSF.resolved_time, name="OcsfFindingInfo_resolved_time", curie=OCSF.curie('resolved_time'),
+                   model_uri=OCSF.OcsfFindingInfo_resolved_time, domain=OcsfFindingInfo, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfFindingInfo_resolved_time_dt = Slot(uri=OCSF.resolved_time_dt, name="OcsfFindingInfo_resolved_time_dt", curie=OCSF.curie('resolved_time_dt'),
+                   model_uri=OCSF.OcsfFindingInfo_resolved_time_dt, domain=OcsfFindingInfo, range=Optional[Union[str, OcsfDatetimeT]])
 
 slots.OcsfFindingInfo_src_url = Slot(uri=OCSF.src_url, name="OcsfFindingInfo_src_url", curie=OCSF.curie('src_url'),
                    model_uri=OCSF.OcsfFindingInfo_src_url, domain=OcsfFindingInfo, range=Optional[Union[str, OcsfUrlT]])
@@ -28566,11 +30249,38 @@ slots.OcsfRule_version = Slot(uri=OCSF.version, name="OcsfRule_version", curie=O
 slots.OcsfFirewallRule_condition = Slot(uri=OCSF.condition, name="OcsfFirewallRule_condition", curie=OCSF.curie('condition'),
                    model_uri=OCSF.OcsfFirewallRule_condition, domain=OcsfFirewallRule, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfFirewallRule_desc = Slot(uri=OCSF.desc, name="OcsfFirewallRule_desc", curie=OCSF.curie('desc'),
+                   model_uri=OCSF.OcsfFirewallRule_desc, domain=OcsfFirewallRule, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfFirewallRule_duration = Slot(uri=OCSF.duration, name="OcsfFirewallRule_duration", curie=OCSF.curie('duration'),
                    model_uri=OCSF.OcsfFirewallRule_duration, domain=OcsfFirewallRule, range=Optional[Union[int, OcsfLongT]])
 
+slots.OcsfFirewallRule_name = Slot(uri=OCSF.name, name="OcsfFirewallRule_name", curie=OCSF.curie('name'),
+                   model_uri=OCSF.OcsfFirewallRule_name, domain=OcsfFirewallRule, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFirewallRule_uid = Slot(uri=OCSF.uid, name="OcsfFirewallRule_uid", curie=OCSF.curie('uid'),
+                   model_uri=OCSF.OcsfFirewallRule_uid, domain=OcsfFirewallRule, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFirewallRuleEvaluation_action = Slot(uri=OCSF.action, name="OcsfFirewallRuleEvaluation_action", curie=OCSF.curie('action'),
+                   model_uri=OCSF.OcsfFirewallRuleEvaluation_action, domain=OcsfFirewallRuleEvaluation, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFirewallRuleEvaluation_action_id = Slot(uri=OCSF.action_id, name="OcsfFirewallRuleEvaluation_action_id", curie=OCSF.curie('action_id'),
+                   model_uri=OCSF.OcsfFirewallRuleEvaluation_action_id, domain=OcsfFirewallRuleEvaluation, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfFirewallRuleEvaluation_disposition = Slot(uri=OCSF.disposition, name="OcsfFirewallRuleEvaluation_disposition", curie=OCSF.curie('disposition'),
+                   model_uri=OCSF.OcsfFirewallRuleEvaluation_disposition, domain=OcsfFirewallRuleEvaluation, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFirewallRuleEvaluation_disposition_id = Slot(uri=OCSF.disposition_id, name="OcsfFirewallRuleEvaluation_disposition_id", curie=OCSF.curie('disposition_id'),
+                   model_uri=OCSF.OcsfFirewallRuleEvaluation_disposition_id, domain=OcsfFirewallRuleEvaluation, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.OcsfFunctionInvocation_error = Slot(uri=OCSF.error, name="OcsfFunctionInvocation_error", curie=OCSF.curie('error'),
                    model_uri=OCSF.OcsfFunctionInvocation_error, domain=OcsfFunctionInvocation, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFunctionInvocation_parameters = Slot(uri=OCSF.parameters, name="OcsfFunctionInvocation_parameters", curie=OCSF.curie('parameters'),
+                   model_uri=OCSF.OcsfFunctionInvocation_parameters, domain=OcsfFunctionInvocation, range=Optional[Union[Union[dict, "OcsfParameter"], list[Union[dict, "OcsfParameter"]]]])
+
+slots.OcsfFunctionInvocation_return_value = Slot(uri=OCSF.return_value, name="OcsfFunctionInvocation_return_value", curie=OCSF.curie('return_value'),
+                   model_uri=OCSF.OcsfFunctionInvocation_return_value, domain=OcsfFunctionInvocation, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfGpuInfo_model = Slot(uri=OCSF.model, name="OcsfGpuInfo_model", curie=OCSF.curie('model'),
                    model_uri=OCSF.OcsfGpuInfo_model, domain=OcsfGpuInfo, range=Optional[Union[str, OcsfStringT]])
@@ -28821,6 +30531,12 @@ slots.OcsfJa4Fingerprint_type_id = Slot(uri=OCSF.type_id, name="OcsfJa4Fingerpri
 slots.OcsfJa4Fingerprint_value = Slot(uri=OCSF.value, name="OcsfJa4Fingerprint_value", curie=OCSF.curie('value'),
                    model_uri=OCSF.OcsfJa4Fingerprint_value, domain=OcsfJa4Fingerprint, range=Union[str, OcsfStringT])
 
+slots.OcsfJob_bytes_processed = Slot(uri=OCSF.bytes_processed, name="OcsfJob_bytes_processed", curie=OCSF.curie('bytes_processed'),
+                   model_uri=OCSF.OcsfJob_bytes_processed, domain=OcsfJob, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfJob_bytes_written = Slot(uri=OCSF.bytes_written, name="OcsfJob_bytes_written", curie=OCSF.curie('bytes_written'),
+                   model_uri=OCSF.OcsfJob_bytes_written, domain=OcsfJob, range=Optional[Union[int, OcsfLongT]])
+
 slots.OcsfJob_cmd_line = Slot(uri=OCSF.cmd_line, name="OcsfJob_cmd_line", curie=OCSF.curie('cmd_line'),
                    model_uri=OCSF.OcsfJob_cmd_line, domain=OcsfJob, range=Optional[Union[str, OcsfStringT]])
 
@@ -28854,11 +30570,29 @@ slots.OcsfJob_next_run_time = Slot(uri=OCSF.next_run_time, name="OcsfJob_next_ru
 slots.OcsfJob_next_run_time_dt = Slot(uri=OCSF.next_run_time_dt, name="OcsfJob_next_run_time_dt", curie=OCSF.curie('next_run_time_dt'),
                    model_uri=OCSF.OcsfJob_next_run_time_dt, domain=OcsfJob, range=Optional[Union[str, OcsfDatetimeT]])
 
+slots.OcsfJob_progress_current = Slot(uri=OCSF.progress_current, name="OcsfJob_progress_current", curie=OCSF.curie('progress_current'),
+                   model_uri=OCSF.OcsfJob_progress_current, domain=OcsfJob, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfJob_progress_total = Slot(uri=OCSF.progress_total, name="OcsfJob_progress_total", curie=OCSF.curie('progress_total'),
+                   model_uri=OCSF.OcsfJob_progress_total, domain=OcsfJob, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfJob_progress_unit = Slot(uri=OCSF.progress_unit, name="OcsfJob_progress_unit", curie=OCSF.curie('progress_unit'),
+                   model_uri=OCSF.OcsfJob_progress_unit, domain=OcsfJob, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfJob_progress_unit_id = Slot(uri=OCSF.progress_unit_id, name="OcsfJob_progress_unit_id", curie=OCSF.curie('progress_unit_id'),
+                   model_uri=OCSF.OcsfJob_progress_unit_id, domain=OcsfJob, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfJob_queue_name = Slot(uri=OCSF.queue_name, name="OcsfJob_queue_name", curie=OCSF.curie('queue_name'),
+                   model_uri=OCSF.OcsfJob_queue_name, domain=OcsfJob, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfJob_run_state = Slot(uri=OCSF.run_state, name="OcsfJob_run_state", curie=OCSF.curie('run_state'),
                    model_uri=OCSF.OcsfJob_run_state, domain=OcsfJob, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfJob_run_state_id = Slot(uri=OCSF.run_state_id, name="OcsfJob_run_state_id", curie=OCSF.curie('run_state_id'),
                    model_uri=OCSF.OcsfJob_run_state_id, domain=OcsfJob, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfJob_throughput = Slot(uri=OCSF.throughput, name="OcsfJob_throughput", curie=OCSF.curie('throughput'),
+                   model_uri=OCSF.OcsfJob_throughput, domain=OcsfJob, range=Optional[Union[int, OcsfLongT]])
 
 slots.OcsfJob_type = Slot(uri=OCSF.type, name="OcsfJob_type", curie=OCSF.curie('type'),
                    model_uri=OCSF.OcsfJob_type, domain=OcsfJob, range=Optional[Union[str, OcsfStringT]])
@@ -29088,6 +30822,12 @@ slots.OcsfLocation_desc = Slot(uri=OCSF.desc, name="OcsfLocation_desc", curie=OC
 slots.OcsfLocation_isp = Slot(uri=OCSF.isp, name="OcsfLocation_isp", curie=OCSF.curie('isp'),
                    model_uri=OCSF.OcsfLocation_isp, domain=OcsfLocation, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfLocation_physical_site = Slot(uri=OCSF.physical_site, name="OcsfLocation_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfLocation_physical_site, domain=OcsfLocation, range=Optional[Union[dict, "OcsfPhysicalSite"]])
+
+slots.OcsfLocation_postal_code = Slot(uri=OCSF.postal_code, name="OcsfLocation_postal_code", curie=OCSF.curie('postal_code'),
+                   model_uri=OCSF.OcsfLocation_postal_code, domain=OcsfLocation, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfLocation_provider = Slot(uri=OCSF.provider, name="OcsfLocation_provider", curie=OCSF.curie('provider'),
                    model_uri=OCSF.OcsfLocation_provider, domain=OcsfLocation, range=Optional[Union[str, OcsfStringT]])
 
@@ -29129,6 +30869,12 @@ slots.OcsfLogger_name = Slot(uri=OCSF.name, name="OcsfLogger_name", curie=OCSF.c
 
 slots.OcsfLogger_product = Slot(uri=OCSF.product, name="OcsfLogger_product", curie=OCSF.curie('product'),
                    model_uri=OCSF.OcsfLogger_product, domain=OcsfLogger, range=Optional[Union[dict, "OcsfProduct"]])
+
+slots.OcsfLogger_received_time = Slot(uri=OCSF.received_time, name="OcsfLogger_received_time", curie=OCSF.curie('received_time'),
+                   model_uri=OCSF.OcsfLogger_received_time, domain=OcsfLogger, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfLogger_received_time_dt = Slot(uri=OCSF.received_time_dt, name="OcsfLogger_received_time_dt", curie=OCSF.curie('received_time_dt'),
+                   model_uri=OCSF.OcsfLogger_received_time_dt, domain=OcsfLogger, range=Optional[Union[str, OcsfDatetimeT]])
 
 slots.OcsfLogger_transmit_time = Slot(uri=OCSF.transmit_time, name="OcsfLogger_transmit_time", curie=OCSF.curie('transmit_time'),
                    model_uri=OCSF.OcsfLogger_transmit_time, domain=OcsfLogger, range=Optional[Union[int, OcsfTimestampT]])
@@ -29334,6 +31080,12 @@ slots.OcsfMetadata_processed_time_dt = Slot(uri=OCSF.processed_time_dt, name="Oc
 slots.OcsfMetadata_product = Slot(uri=OCSF.product, name="OcsfMetadata_product", curie=OCSF.curie('product'),
                    model_uri=OCSF.OcsfMetadata_product, domain=OcsfMetadata, range=Union[dict, "OcsfProduct"])
 
+slots.OcsfMetadata_received_time = Slot(uri=OCSF.received_time, name="OcsfMetadata_received_time", curie=OCSF.curie('received_time'),
+                   model_uri=OCSF.OcsfMetadata_received_time, domain=OcsfMetadata, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfMetadata_received_time_dt = Slot(uri=OCSF.received_time_dt, name="OcsfMetadata_received_time_dt", curie=OCSF.curie('received_time_dt'),
+                   model_uri=OCSF.OcsfMetadata_received_time_dt, domain=OcsfMetadata, range=Optional[Union[str, OcsfDatetimeT]])
+
 slots.OcsfMetadata_reporter = Slot(uri=OCSF.reporter, name="OcsfMetadata_reporter", curie=OCSF.curie('reporter'),
                    model_uri=OCSF.OcsfMetadata_reporter, domain=OcsfMetadata, range=Optional[Union[dict, "OcsfReporter"]])
 
@@ -29427,6 +31179,9 @@ slots.OcsfNetworkConnectionInfo_protocol_ver_id = Slot(uri=OCSF.protocol_ver_id,
 slots.OcsfNetworkConnectionInfo_uid = Slot(uri=OCSF.uid, name="OcsfNetworkConnectionInfo_uid", curie=OCSF.curie('uid'),
                    model_uri=OCSF.OcsfNetworkConnectionInfo_uid, domain=OcsfNetworkConnectionInfo, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfNetworkEndpoint_domain = Slot(uri=OCSF.domain, name="OcsfNetworkEndpoint_domain", curie=OCSF.curie('domain'),
+                   model_uri=OCSF.OcsfNetworkEndpoint_domain, domain=OcsfNetworkEndpoint, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfNetworkEndpoint_fingerprints = Slot(uri=OCSF.fingerprints, name="OcsfNetworkEndpoint_fingerprints", curie=OCSF.curie('fingerprints'),
                    model_uri=OCSF.OcsfNetworkEndpoint_fingerprints, domain=OcsfNetworkEndpoint, range=Optional[Union[Union[dict, OcsfFingerprint], list[Union[dict, OcsfFingerprint]]]])
 
@@ -29447,6 +31202,9 @@ slots.OcsfNetworkEndpoint_type_id = Slot(uri=OCSF.type_id, name="OcsfNetworkEndp
 
 slots.OcsfNetworkEndpoint_uid = Slot(uri=OCSF.uid, name="OcsfNetworkEndpoint_uid", curie=OCSF.curie('uid'),
                    model_uri=OCSF.OcsfNetworkEndpoint_uid, domain=OcsfNetworkEndpoint, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfNetworkEndpoint_wifi = Slot(uri=OCSF.wifi, name="OcsfNetworkEndpoint_wifi", curie=OCSF.curie('wifi'),
+                   model_uri=OCSF.OcsfNetworkEndpoint_wifi, domain=OcsfNetworkEndpoint, range=Optional[Union[dict, "OcsfWifi"]])
 
 slots.OcsfNetworkInterface_hostname = Slot(uri=OCSF.hostname, name="OcsfNetworkInterface_hostname", curie=OCSF.curie('hostname'),
                    model_uri=OCSF.OcsfNetworkInterface_hostname, domain=OcsfNetworkInterface, range=Optional[Union[str, OcsfHostnameT]])
@@ -29469,6 +31227,9 @@ slots.OcsfNetworkInterface_type_id = Slot(uri=OCSF.type_id, name="OcsfNetworkInt
 slots.OcsfNetworkInterface_uid = Slot(uri=OCSF.uid, name="OcsfNetworkInterface_uid", curie=OCSF.curie('uid'),
                    model_uri=OCSF.OcsfNetworkInterface_uid, domain=OcsfNetworkInterface, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfNetworkInterface_wifi = Slot(uri=OCSF.wifi, name="OcsfNetworkInterface_wifi", curie=OCSF.curie('wifi'),
+                   model_uri=OCSF.OcsfNetworkInterface_wifi, domain=OcsfNetworkInterface, range=Optional[Union[dict, "OcsfWifi"]])
+
 slots.OcsfNetworkTraffic_bytes = Slot(uri=OCSF.bytes, name="OcsfNetworkTraffic_bytes", curie=OCSF.curie('bytes'),
                    model_uri=OCSF.OcsfNetworkTraffic_bytes, domain=OcsfNetworkTraffic, range=Optional[Union[int, OcsfLongT]])
 
@@ -29489,6 +31250,15 @@ slots.OcsfNetworkTraffic_chunks_in = Slot(uri=OCSF.chunks_in, name="OcsfNetworkT
 
 slots.OcsfNetworkTraffic_chunks_out = Slot(uri=OCSF.chunks_out, name="OcsfNetworkTraffic_chunks_out", curie=OCSF.curie('chunks_out'),
                    model_uri=OCSF.OcsfNetworkTraffic_chunks_out, domain=OcsfNetworkTraffic, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfNetworkTraffic_data_bytes = Slot(uri=OCSF.data_bytes, name="OcsfNetworkTraffic_data_bytes", curie=OCSF.curie('data_bytes'),
+                   model_uri=OCSF.OcsfNetworkTraffic_data_bytes, domain=OcsfNetworkTraffic, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfNetworkTraffic_data_bytes_in = Slot(uri=OCSF.data_bytes_in, name="OcsfNetworkTraffic_data_bytes_in", curie=OCSF.curie('data_bytes_in'),
+                   model_uri=OCSF.OcsfNetworkTraffic_data_bytes_in, domain=OcsfNetworkTraffic, range=Optional[Union[int, OcsfLongT]])
+
+slots.OcsfNetworkTraffic_data_bytes_out = Slot(uri=OCSF.data_bytes_out, name="OcsfNetworkTraffic_data_bytes_out", curie=OCSF.curie('data_bytes_out'),
+                   model_uri=OCSF.OcsfNetworkTraffic_data_bytes_out, domain=OcsfNetworkTraffic, range=Optional[Union[int, OcsfLongT]])
 
 slots.OcsfNetworkTraffic_end_time = Slot(uri=OCSF.end_time, name="OcsfNetworkTraffic_end_time", curie=OCSF.curie('end_time'),
                    model_uri=OCSF.OcsfNetworkTraffic_end_time, domain=OcsfNetworkTraffic, range=Optional[Union[int, OcsfTimestampT]])
@@ -29519,6 +31289,9 @@ slots.OcsfNode_data = Slot(uri=OCSF.data, name="OcsfNode_data", curie=OCSF.curie
 
 slots.OcsfNode_desc = Slot(uri=OCSF.desc, name="OcsfNode_desc", curie=OCSF.curie('desc'),
                    model_uri=OCSF.OcsfNode_desc, domain=OcsfNode, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfNode_labels = Slot(uri=OCSF.labels, name="OcsfNode_labels", curie=OCSF.curie('labels'),
+                   model_uri=OCSF.OcsfNode_labels, domain=OcsfNode, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
 slots.OcsfNode_name = Slot(uri=OCSF.name, name="OcsfNode_name", curie=OCSF.curie('name'),
                    model_uri=OCSF.OcsfNode_name, domain=OcsfNode, range=Optional[Union[str, OcsfStringT]])
@@ -29624,6 +31397,12 @@ slots.OcsfOs_country = Slot(uri=OCSF.country, name="OcsfOs_country", curie=OCSF.
 
 slots.OcsfOs_name = Slot(uri=OCSF.name, name="OcsfOs_name", curie=OCSF.curie('name'),
                    model_uri=OCSF.OcsfOs_name, domain=OcsfOs, range=Union[str, OcsfStringT])
+
+slots.OcsfOs_sp_name = Slot(uri=OCSF.sp_name, name="OcsfOs_sp_name", curie=OCSF.curie('sp_name'),
+                   model_uri=OCSF.OcsfOs_sp_name, domain=OcsfOs, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfOs_sp_ver = Slot(uri=OCSF.sp_ver, name="OcsfOs_sp_ver", curie=OCSF.curie('sp_ver'),
+                   model_uri=OCSF.OcsfOs_sp_ver, domain=OcsfOs, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.OcsfOs_type = Slot(uri=OCSF.type, name="OcsfOs_type", curie=OCSF.curie('type'),
                    model_uri=OCSF.OcsfOs_type, domain=OcsfOs, range=Optional[Union[str, OcsfStringT]])
@@ -29852,6 +31631,21 @@ slots.OcsfPermissionAnalysisResult_unused_privileges_count = Slot(uri=OCSF.unuse
 
 slots.OcsfPermissionAnalysisResult_unused_services_count = Slot(uri=OCSF.unused_services_count, name="OcsfPermissionAnalysisResult_unused_services_count", curie=OCSF.curie('unused_services_count'),
                    model_uri=OCSF.OcsfPermissionAnalysisResult_unused_services_count, domain=OcsfPermissionAnalysisResult, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfPhysicalSite_building = Slot(uri=OCSF.building, name="OcsfPhysicalSite_building", curie=OCSF.curie('building'),
+                   model_uri=OCSF.OcsfPhysicalSite_building, domain=OcsfPhysicalSite, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfPhysicalSite_floor = Slot(uri=OCSF.floor, name="OcsfPhysicalSite_floor", curie=OCSF.curie('floor'),
+                   model_uri=OCSF.OcsfPhysicalSite_floor, domain=OcsfPhysicalSite, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfPhysicalSite_name = Slot(uri=OCSF.name, name="OcsfPhysicalSite_name", curie=OCSF.curie('name'),
+                   model_uri=OCSF.OcsfPhysicalSite_name, domain=OcsfPhysicalSite, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfPhysicalSite_site_zone = Slot(uri=OCSF.site_zone, name="OcsfPhysicalSite_site_zone", curie=OCSF.curie('site_zone'),
+                   model_uri=OCSF.OcsfPhysicalSite_site_zone, domain=OcsfPhysicalSite, range=Optional[Union[dict, "OcsfSiteZone"]])
+
+slots.OcsfPhysicalSite_uid = Slot(uri=OCSF.uid, name="OcsfPhysicalSite_uid", curie=OCSF.curie('uid'),
+                   model_uri=OCSF.OcsfPhysicalSite_uid, domain=OcsfPhysicalSite, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfPolicy_data = Slot(uri=OCSF.data, name="OcsfPolicy_data", curie=OCSF.curie('data'),
                    model_uri=OCSF.OcsfPolicy_data, domain=OcsfPolicy, range=Optional[Union[dict, OcsfJsonValue]])
@@ -30105,6 +31899,9 @@ slots.OcsfRelatedEvent_created_time_dt = Slot(uri=OCSF.created_time_dt, name="Oc
 slots.OcsfRelatedEvent_desc = Slot(uri=OCSF.desc, name="OcsfRelatedEvent_desc", curie=OCSF.curie('desc'),
                    model_uri=OCSF.OcsfRelatedEvent_desc, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfRelatedEvent_finding_info = Slot(uri=OCSF.finding_info, name="OcsfRelatedEvent_finding_info", curie=OCSF.curie('finding_info'),
+                   model_uri=OCSF.OcsfRelatedEvent_finding_info, domain=OcsfRelatedEvent, range=Optional[Union[dict, OcsfFindingInfo]])
+
 slots.OcsfRelatedEvent_first_seen_time = Slot(uri=OCSF.first_seen_time, name="OcsfRelatedEvent_first_seen_time", curie=OCSF.curie('first_seen_time'),
                    model_uri=OCSF.OcsfRelatedEvent_first_seen_time, domain=OcsfRelatedEvent, range=Optional[Union[int, OcsfTimestampT]])
 
@@ -30129,6 +31926,21 @@ slots.OcsfRelatedEvent_product = Slot(uri=OCSF.product, name="OcsfRelatedEvent_p
 slots.OcsfRelatedEvent_product_uid = Slot(uri=OCSF.product_uid, name="OcsfRelatedEvent_product_uid", curie=OCSF.curie('product_uid'),
                    model_uri=OCSF.OcsfRelatedEvent_product_uid, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfRelatedEvent_raw_data = Slot(uri=OCSF.raw_data, name="OcsfRelatedEvent_raw_data", curie=OCSF.curie('raw_data'),
+                   model_uri=OCSF.OcsfRelatedEvent_raw_data, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfRelatedEvent_risk_details = Slot(uri=OCSF.risk_details, name="OcsfRelatedEvent_risk_details", curie=OCSF.curie('risk_details'),
+                   model_uri=OCSF.OcsfRelatedEvent_risk_details, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfRelatedEvent_risk_level = Slot(uri=OCSF.risk_level, name="OcsfRelatedEvent_risk_level", curie=OCSF.curie('risk_level'),
+                   model_uri=OCSF.OcsfRelatedEvent_risk_level, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfRelatedEvent_risk_level_id = Slot(uri=OCSF.risk_level_id, name="OcsfRelatedEvent_risk_level_id", curie=OCSF.curie('risk_level_id'),
+                   model_uri=OCSF.OcsfRelatedEvent_risk_level_id, domain=OcsfRelatedEvent, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfRelatedEvent_risk_score = Slot(uri=OCSF.risk_score, name="OcsfRelatedEvent_risk_score", curie=OCSF.curie('risk_score'),
+                   model_uri=OCSF.OcsfRelatedEvent_risk_score, domain=OcsfRelatedEvent, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.OcsfRelatedEvent_severity_id = Slot(uri=OCSF.severity_id, name="OcsfRelatedEvent_severity_id", curie=OCSF.curie('severity_id'),
                    model_uri=OCSF.OcsfRelatedEvent_severity_id, domain=OcsfRelatedEvent, range=Optional[Union[int, OcsfIntegerT]])
 
@@ -30146,6 +31958,9 @@ slots.OcsfRelatedEvent_traits = Slot(uri=OCSF.traits, name="OcsfRelatedEvent_tra
 
 slots.OcsfRelatedEvent_type = Slot(uri=OCSF.type, name="OcsfRelatedEvent_type", curie=OCSF.curie('type'),
                    model_uri=OCSF.OcsfRelatedEvent_type, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfRelatedEvent_type_id = Slot(uri=OCSF.type_id, name="OcsfRelatedEvent_type_id", curie=OCSF.curie('type_id'),
+                   model_uri=OCSF.OcsfRelatedEvent_type_id, domain=OcsfRelatedEvent, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.OcsfRelatedEvent_type_name = Slot(uri=OCSF.type_name, name="OcsfRelatedEvent_type_name", curie=OCSF.curie('type_name'),
                    model_uri=OCSF.OcsfRelatedEvent_type_name, domain=OcsfRelatedEvent, range=Optional[Union[str, OcsfStringT]])
@@ -30495,6 +32310,9 @@ slots.OcsfSession_expiration_time = Slot(uri=OCSF.expiration_time, name="OcsfSes
 slots.OcsfSession_expiration_time_dt = Slot(uri=OCSF.expiration_time_dt, name="OcsfSession_expiration_time_dt", curie=OCSF.curie('expiration_time_dt'),
                    model_uri=OCSF.OcsfSession_expiration_time_dt, domain=OcsfSession, range=Optional[Union[str, OcsfDatetimeT]])
 
+slots.OcsfSession_is_elevated = Slot(uri=OCSF.is_elevated, name="OcsfSession_is_elevated", curie=OCSF.curie('is_elevated'),
+                   model_uri=OCSF.OcsfSession_is_elevated, domain=OcsfSession, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.OcsfSession_is_remote = Slot(uri=OCSF.is_remote, name="OcsfSession_is_remote", curie=OCSF.curie('is_remote'),
                    model_uri=OCSF.OcsfSession_is_remote, domain=OcsfSession, range=Optional[Union[bool, OcsfBooleanT]])
 
@@ -30512,6 +32330,12 @@ slots.OcsfSession_uid_alt = Slot(uri=OCSF.uid_alt, name="OcsfSession_uid_alt", c
 
 slots.OcsfSession_uuid = Slot(uri=OCSF.uuid, name="OcsfSession_uuid", curie=OCSF.curie('uuid'),
                    model_uri=OCSF.OcsfSession_uuid, domain=OcsfSession, range=Optional[Union[str, OcsfUuidT]])
+
+slots.OcsfSiteZone_type = Slot(uri=OCSF.type, name="OcsfSiteZone_type", curie=OCSF.curie('type'),
+                   model_uri=OCSF.OcsfSiteZone_type, domain=OcsfSiteZone, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfSiteZone_type_id = Slot(uri=OCSF.type_id, name="OcsfSiteZone_type_id", curie=OCSF.curie('type_id'),
+                   model_uri=OCSF.OcsfSiteZone_type_id, domain=OcsfSiteZone, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.OcsfSoftwareComponent_author = Slot(uri=OCSF.author, name="OcsfSoftwareComponent_author", curie=OCSF.curie('author'),
                    model_uri=OCSF.OcsfSoftwareComponent_author, domain=OcsfSoftwareComponent, range=Optional[Union[str, OcsfStringT]])
@@ -30858,6 +32682,9 @@ slots.OcsfTrace_uid = Slot(uri=OCSF.uid, name="OcsfTrace_uid", curie=OCSF.curie(
 slots.OcsfTrait_category = Slot(uri=OCSF.category, name="OcsfTrait_category", curie=OCSF.curie('category'),
                    model_uri=OCSF.OcsfTrait_category, domain=OcsfTrait, range=Optional[Union[str, OcsfStringT]])
 
+slots.OcsfTrait_desc = Slot(uri=OCSF.desc, name="OcsfTrait_desc", curie=OCSF.curie('desc'),
+                   model_uri=OCSF.OcsfTrait_desc, domain=OcsfTrait, range=Optional[Union[str, OcsfStringT]])
+
 slots.OcsfTrait_name = Slot(uri=OCSF.name, name="OcsfTrait_name", curie=OCSF.curie('name'),
                    model_uri=OCSF.OcsfTrait_name, domain=OcsfTrait, range=Optional[Union[str, OcsfStringT]])
 
@@ -31035,6 +32862,9 @@ slots.OcsfVendorAttributes_severity = Slot(uri=OCSF.severity, name="OcsfVendorAt
 slots.OcsfVendorAttributes_severity_id = Slot(uri=OCSF.severity_id, name="OcsfVendorAttributes_severity_id", curie=OCSF.curie('severity_id'),
                    model_uri=OCSF.OcsfVendorAttributes_severity_id, domain=OcsfVendorAttributes, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.OcsfVulnerability_advisory = Slot(uri=OCSF.advisory, name="OcsfVulnerability_advisory", curie=OCSF.curie('advisory'),
+                   model_uri=OCSF.OcsfVulnerability_advisory, domain=OcsfVulnerability, range=Optional[Union[dict, OcsfAdvisory]])
+
 slots.OcsfVulnerability_category = Slot(uri=OCSF.category, name="OcsfVulnerability_category", curie=OCSF.curie('category'),
                    model_uri=OCSF.OcsfVulnerability_category, domain=OcsfVulnerability, range=Optional[Union[str, OcsfStringT]])
 
@@ -31154,6 +32984,36 @@ slots.OcsfWhois_status = Slot(uri=OCSF.status, name="OcsfWhois_status", curie=OC
 
 slots.OcsfWhois_subnet = Slot(uri=OCSF.subnet, name="OcsfWhois_subnet", curie=OCSF.curie('subnet'),
                    model_uri=OCSF.OcsfWhois_subnet, domain=OcsfWhois, range=Optional[Union[str, OcsfSubnetT]])
+
+slots.OcsfWifi_band = Slot(uri=OCSF.band, name="OcsfWifi_band", curie=OCSF.curie('band'),
+                   model_uri=OCSF.OcsfWifi_band, domain=OcsfWifi, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfWifi_band_id = Slot(uri=OCSF.band_id, name="OcsfWifi_band_id", curie=OCSF.curie('band_id'),
+                   model_uri=OCSF.OcsfWifi_band_id, domain=OcsfWifi, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfWifi_bssid = Slot(uri=OCSF.bssid, name="OcsfWifi_bssid", curie=OCSF.curie('bssid'),
+                   model_uri=OCSF.OcsfWifi_bssid, domain=OcsfWifi, range=Optional[Union[str, OcsfMacT]])
+
+slots.OcsfWifi_channel_number = Slot(uri=OCSF.channel_number, name="OcsfWifi_channel_number", curie=OCSF.curie('channel_number'),
+                   model_uri=OCSF.OcsfWifi_channel_number, domain=OcsfWifi, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfWifi_cipher = Slot(uri=OCSF.cipher, name="OcsfWifi_cipher", curie=OCSF.curie('cipher'),
+                   model_uri=OCSF.OcsfWifi_cipher, domain=OcsfWifi, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfWifi_rssi = Slot(uri=OCSF.rssi, name="OcsfWifi_rssi", curie=OCSF.curie('rssi'),
+                   model_uri=OCSF.OcsfWifi_rssi, domain=OcsfWifi, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfWifi_security_protocol = Slot(uri=OCSF.security_protocol, name="OcsfWifi_security_protocol", curie=OCSF.curie('security_protocol'),
+                   model_uri=OCSF.OcsfWifi_security_protocol, domain=OcsfWifi, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfWifi_security_protocol_id = Slot(uri=OCSF.security_protocol_id, name="OcsfWifi_security_protocol_id", curie=OCSF.curie('security_protocol_id'),
+                   model_uri=OCSF.OcsfWifi_security_protocol_id, domain=OcsfWifi, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfWifi_ssid = Slot(uri=OCSF.ssid, name="OcsfWifi_ssid", curie=OCSF.curie('ssid'),
+                   model_uri=OCSF.OcsfWifi_ssid, domain=OcsfWifi, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfWifi_standard = Slot(uri=OCSF.standard, name="OcsfWifi_standard", curie=OCSF.curie('standard'),
+                   model_uri=OCSF.OcsfWifi_standard, domain=OcsfWifi, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfWinRegKey_modified_time = Slot(uri=OCSF.modified_time, name="OcsfWinRegKey_modified_time", curie=OCSF.curie('modified_time'),
                    model_uri=OCSF.OcsfWinRegKey_modified_time, domain=OcsfWinRegKey, range=Optional[Union[int, OcsfTimestampT]])
@@ -31307,6 +33167,9 @@ slots.OcsfApplicationError_type_uid = Slot(uri=OCSF.type_uid, name="OcsfApplicat
 
 slots.OcsfApplicationLifecycle_activity_id = Slot(uri=OCSF.activity_id, name="OcsfApplicationLifecycle_activity_id", curie=OCSF.curie('activity_id'),
                    model_uri=OCSF.OcsfApplicationLifecycle_activity_id, domain=OcsfApplicationLifecycle, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfApplicationLifecycle_ai_agent = Slot(uri=OCSF.ai_agent, name="OcsfApplicationLifecycle_ai_agent", curie=OCSF.curie('ai_agent'),
+                   model_uri=OCSF.OcsfApplicationLifecycle_ai_agent, domain=OcsfApplicationLifecycle, range=Optional[Union[dict, OcsfAiAgent]])
 
 slots.OcsfApplicationLifecycle_app = Slot(uri=OCSF.app, name="OcsfApplicationLifecycle_app", curie=OCSF.curie('app'),
                    model_uri=OCSF.OcsfApplicationLifecycle_app, domain=OcsfApplicationLifecycle, range=Optional[Union[dict, OcsfProduct]])
@@ -31631,6 +33494,9 @@ slots.OcsfBaseEvent_activity_name = Slot(uri=OCSF.activity_name, name="OcsfBaseE
 
 slots.OcsfBaseEvent_actor = Slot(uri=OCSF.actor, name="OcsfBaseEvent_actor", curie=OCSF.curie('actor'),
                    model_uri=OCSF.OcsfBaseEvent_actor, domain=OcsfBaseEvent, range=Optional[Union[dict, OcsfActor]])
+
+slots.OcsfBaseEvent_additional_firewall_rules = Slot(uri=OCSF.additional_firewall_rules, name="OcsfBaseEvent_additional_firewall_rules", curie=OCSF.curie('additional_firewall_rules'),
+                   model_uri=OCSF.OcsfBaseEvent_additional_firewall_rules, domain=OcsfBaseEvent, range=Optional[Union[Union[dict, OcsfFirewallRuleEvaluation], list[Union[dict, OcsfFirewallRuleEvaluation]]]])
 
 slots.OcsfBaseEvent_attacks = Slot(uri=OCSF.attacks, name="OcsfBaseEvent_attacks", curie=OCSF.curie('attacks'),
                    model_uri=OCSF.OcsfBaseEvent_attacks, domain=OcsfBaseEvent, range=Optional[Union[Union[dict, OcsfAttack], list[Union[dict, OcsfAttack]]]])
@@ -32313,6 +34179,18 @@ slots.OcsfFindingEvent_notes = Slot(uri=OCSF.notes, name="OcsfFindingEvent_notes
 slots.OcsfFindingEvent_resources = Slot(uri=OCSF.resources, name="OcsfFindingEvent_resources", curie=OCSF.curie('resources'),
                    model_uri=OCSF.OcsfFindingEvent_resources, domain=OcsfFindingEvent, range=Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]])
 
+slots.OcsfFindingEvent_risk_details = Slot(uri=OCSF.risk_details, name="OcsfFindingEvent_risk_details", curie=OCSF.curie('risk_details'),
+                   model_uri=OCSF.OcsfFindingEvent_risk_details, domain=OcsfFindingEvent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFindingEvent_risk_level = Slot(uri=OCSF.risk_level, name="OcsfFindingEvent_risk_level", curie=OCSF.curie('risk_level'),
+                   model_uri=OCSF.OcsfFindingEvent_risk_level, domain=OcsfFindingEvent, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfFindingEvent_risk_level_id = Slot(uri=OCSF.risk_level_id, name="OcsfFindingEvent_risk_level_id", curie=OCSF.curie('risk_level_id'),
+                   model_uri=OCSF.OcsfFindingEvent_risk_level_id, domain=OcsfFindingEvent, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfFindingEvent_risk_score = Slot(uri=OCSF.risk_score, name="OcsfFindingEvent_risk_score", curie=OCSF.curie('risk_score'),
+                   model_uri=OCSF.OcsfFindingEvent_risk_score, domain=OcsfFindingEvent, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.OcsfFindingEvent_start_time = Slot(uri=OCSF.start_time, name="OcsfFindingEvent_start_time", curie=OCSF.curie('start_time'),
                    model_uri=OCSF.OcsfFindingEvent_start_time, domain=OcsfFindingEvent, range=Optional[Union[int, OcsfTimestampT]])
 
@@ -32351,6 +34229,9 @@ slots.OcsfApplicationSecurityPostureFinding_compliance = Slot(uri=OCSF.complianc
 
 slots.OcsfApplicationSecurityPostureFinding_end_time_dt = Slot(uri=OCSF.end_time_dt, name="OcsfApplicationSecurityPostureFinding_end_time_dt", curie=OCSF.curie('end_time_dt'),
                    model_uri=OCSF.OcsfApplicationSecurityPostureFinding_end_time_dt, domain=OcsfApplicationSecurityPostureFinding, range=Optional[Union[str, OcsfDatetimeT]])
+
+slots.OcsfApplicationSecurityPostureFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfApplicationSecurityPostureFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfApplicationSecurityPostureFinding_physical_site, domain=OcsfApplicationSecurityPostureFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfApplicationSecurityPostureFinding_remediation = Slot(uri=OCSF.remediation, name="OcsfApplicationSecurityPostureFinding_remediation", curie=OCSF.curie('remediation'),
                    model_uri=OCSF.OcsfApplicationSecurityPostureFinding_remediation, domain=OcsfApplicationSecurityPostureFinding, range=Optional[Union[dict, OcsfRemediation]])
@@ -32396,6 +34277,9 @@ slots.OcsfComplianceFinding_end_time_dt = Slot(uri=OCSF.end_time_dt, name="OcsfC
 
 slots.OcsfComplianceFinding_evidences = Slot(uri=OCSF.evidences, name="OcsfComplianceFinding_evidences", curie=OCSF.curie('evidences'),
                    model_uri=OCSF.OcsfComplianceFinding_evidences, domain=OcsfComplianceFinding, range=Optional[Union[Union[dict, OcsfEvidences], list[Union[dict, OcsfEvidences]]]])
+
+slots.OcsfComplianceFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfComplianceFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfComplianceFinding_physical_site, domain=OcsfComplianceFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfComplianceFinding_remediation = Slot(uri=OCSF.remediation, name="OcsfComplianceFinding_remediation", curie=OCSF.curie('remediation'),
                    model_uri=OCSF.OcsfComplianceFinding_remediation, domain=OcsfComplianceFinding, range=Optional[Union[dict, OcsfRemediation]])
@@ -32472,20 +34356,11 @@ slots.OcsfDataSecurityFinding_impact_score = Slot(uri=OCSF.impact_score, name="O
 slots.OcsfDataSecurityFinding_is_alert = Slot(uri=OCSF.is_alert, name="OcsfDataSecurityFinding_is_alert", curie=OCSF.curie('is_alert'),
                    model_uri=OCSF.OcsfDataSecurityFinding_is_alert, domain=OcsfDataSecurityFinding, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.OcsfDataSecurityFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfDataSecurityFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfDataSecurityFinding_physical_site, domain=OcsfDataSecurityFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfDataSecurityFinding_resources = Slot(uri=OCSF.resources, name="OcsfDataSecurityFinding_resources", curie=OCSF.curie('resources'),
                    model_uri=OCSF.OcsfDataSecurityFinding_resources, domain=OcsfDataSecurityFinding, range=Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]])
-
-slots.OcsfDataSecurityFinding_risk_details = Slot(uri=OCSF.risk_details, name="OcsfDataSecurityFinding_risk_details", curie=OCSF.curie('risk_details'),
-                   model_uri=OCSF.OcsfDataSecurityFinding_risk_details, domain=OcsfDataSecurityFinding, range=Optional[Union[str, OcsfStringT]])
-
-slots.OcsfDataSecurityFinding_risk_level = Slot(uri=OCSF.risk_level, name="OcsfDataSecurityFinding_risk_level", curie=OCSF.curie('risk_level'),
-                   model_uri=OCSF.OcsfDataSecurityFinding_risk_level, domain=OcsfDataSecurityFinding, range=Optional[Union[str, OcsfStringT]])
-
-slots.OcsfDataSecurityFinding_risk_level_id = Slot(uri=OCSF.risk_level_id, name="OcsfDataSecurityFinding_risk_level_id", curie=OCSF.curie('risk_level_id'),
-                   model_uri=OCSF.OcsfDataSecurityFinding_risk_level_id, domain=OcsfDataSecurityFinding, range=Optional[Union[int, OcsfIntegerT]])
-
-slots.OcsfDataSecurityFinding_risk_score = Slot(uri=OCSF.risk_score, name="OcsfDataSecurityFinding_risk_score", curie=OCSF.curie('risk_score'),
-                   model_uri=OCSF.OcsfDataSecurityFinding_risk_score, domain=OcsfDataSecurityFinding, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.OcsfDataSecurityFinding_src_endpoint = Slot(uri=OCSF.src_endpoint, name="OcsfDataSecurityFinding_src_endpoint", curie=OCSF.curie('src_endpoint'),
                    model_uri=OCSF.OcsfDataSecurityFinding_src_endpoint, domain=OcsfDataSecurityFinding, range=Optional[Union[dict, OcsfNetworkEndpoint]])
@@ -32541,29 +34416,26 @@ slots.OcsfDetectionFinding_impact_score = Slot(uri=OCSF.impact_score, name="Ocsf
 slots.OcsfDetectionFinding_is_alert = Slot(uri=OCSF.is_alert, name="OcsfDetectionFinding_is_alert", curie=OCSF.curie('is_alert'),
                    model_uri=OCSF.OcsfDetectionFinding_is_alert, domain=OcsfDetectionFinding, range=Optional[Union[bool, OcsfBooleanT]])
 
+slots.OcsfDetectionFinding_likelihood = Slot(uri=OCSF.likelihood, name="OcsfDetectionFinding_likelihood", curie=OCSF.curie('likelihood'),
+                   model_uri=OCSF.OcsfDetectionFinding_likelihood, domain=OcsfDetectionFinding, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDetectionFinding_likelihood_id = Slot(uri=OCSF.likelihood_id, name="OcsfDetectionFinding_likelihood_id", curie=OCSF.curie('likelihood_id'),
+                   model_uri=OCSF.OcsfDetectionFinding_likelihood_id, domain=OcsfDetectionFinding, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfDetectionFinding_likelihood_score = Slot(uri=OCSF.likelihood_score, name="OcsfDetectionFinding_likelihood_score", curie=OCSF.curie('likelihood_score'),
+                   model_uri=OCSF.OcsfDetectionFinding_likelihood_score, domain=OcsfDetectionFinding, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.OcsfDetectionFinding_malware = Slot(uri=OCSF.malware, name="OcsfDetectionFinding_malware", curie=OCSF.curie('malware'),
                    model_uri=OCSF.OcsfDetectionFinding_malware, domain=OcsfDetectionFinding, range=Optional[Union[Union[dict, OcsfMalware], list[Union[dict, OcsfMalware]]]])
 
 slots.OcsfDetectionFinding_malware_scan_info = Slot(uri=OCSF.malware_scan_info, name="OcsfDetectionFinding_malware_scan_info", curie=OCSF.curie('malware_scan_info'),
                    model_uri=OCSF.OcsfDetectionFinding_malware_scan_info, domain=OcsfDetectionFinding, range=Optional[Union[dict, OcsfMalwareScanInfo]])
 
+slots.OcsfDetectionFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfDetectionFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfDetectionFinding_physical_site, domain=OcsfDetectionFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfDetectionFinding_remediation = Slot(uri=OCSF.remediation, name="OcsfDetectionFinding_remediation", curie=OCSF.curie('remediation'),
                    model_uri=OCSF.OcsfDetectionFinding_remediation, domain=OcsfDetectionFinding, range=Optional[Union[dict, OcsfRemediation]])
-
-slots.OcsfDetectionFinding_resources = Slot(uri=OCSF.resources, name="OcsfDetectionFinding_resources", curie=OCSF.curie('resources'),
-                   model_uri=OCSF.OcsfDetectionFinding_resources, domain=OcsfDetectionFinding, range=Optional[Union[Union[dict, OcsfResourceDetails], list[Union[dict, OcsfResourceDetails]]]])
-
-slots.OcsfDetectionFinding_risk_details = Slot(uri=OCSF.risk_details, name="OcsfDetectionFinding_risk_details", curie=OCSF.curie('risk_details'),
-                   model_uri=OCSF.OcsfDetectionFinding_risk_details, domain=OcsfDetectionFinding, range=Optional[Union[str, OcsfStringT]])
-
-slots.OcsfDetectionFinding_risk_level = Slot(uri=OCSF.risk_level, name="OcsfDetectionFinding_risk_level", curie=OCSF.curie('risk_level'),
-                   model_uri=OCSF.OcsfDetectionFinding_risk_level, domain=OcsfDetectionFinding, range=Optional[Union[str, OcsfStringT]])
-
-slots.OcsfDetectionFinding_risk_level_id = Slot(uri=OCSF.risk_level_id, name="OcsfDetectionFinding_risk_level_id", curie=OCSF.curie('risk_level_id'),
-                   model_uri=OCSF.OcsfDetectionFinding_risk_level_id, domain=OcsfDetectionFinding, range=Optional[Union[int, OcsfIntegerT]])
-
-slots.OcsfDetectionFinding_risk_score = Slot(uri=OCSF.risk_score, name="OcsfDetectionFinding_risk_score", curie=OCSF.curie('risk_score'),
-                   model_uri=OCSF.OcsfDetectionFinding_risk_score, domain=OcsfDetectionFinding, range=Optional[Union[int, OcsfIntegerT]])
 
 slots.OcsfDetectionFinding_start_time_dt = Slot(uri=OCSF.start_time_dt, name="OcsfDetectionFinding_start_time_dt", curie=OCSF.curie('start_time_dt'),
                    model_uri=OCSF.OcsfDetectionFinding_start_time_dt, domain=OcsfDetectionFinding, range=Optional[Union[str, OcsfDatetimeT]])
@@ -32609,6 +34481,9 @@ slots.OcsfIamAnalysisFinding_identity_activity_metrics = Slot(uri=OCSF.identity_
 
 slots.OcsfIamAnalysisFinding_permission_analysis_results = Slot(uri=OCSF.permission_analysis_results, name="OcsfIamAnalysisFinding_permission_analysis_results", curie=OCSF.curie('permission_analysis_results'),
                    model_uri=OCSF.OcsfIamAnalysisFinding_permission_analysis_results, domain=OcsfIamAnalysisFinding, range=Optional[Union[Union[dict, OcsfPermissionAnalysisResult], list[Union[dict, OcsfPermissionAnalysisResult]]]])
+
+slots.OcsfIamAnalysisFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfIamAnalysisFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfIamAnalysisFinding_physical_site, domain=OcsfIamAnalysisFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfIamAnalysisFinding_remediation = Slot(uri=OCSF.remediation, name="OcsfIamAnalysisFinding_remediation", curie=OCSF.curie('remediation'),
                    model_uri=OCSF.OcsfIamAnalysisFinding_remediation, domain=OcsfIamAnalysisFinding, range=Optional[Union[dict, OcsfRemediation]])
@@ -32691,17 +34566,29 @@ slots.OcsfIncidentFinding_impact_id = Slot(uri=OCSF.impact_id, name="OcsfInciden
 slots.OcsfIncidentFinding_impact_score = Slot(uri=OCSF.impact_score, name="OcsfIncidentFinding_impact_score", curie=OCSF.curie('impact_score'),
                    model_uri=OCSF.OcsfIncidentFinding_impact_score, domain=OcsfIncidentFinding, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.OcsfIncidentFinding_is_declared_incident = Slot(uri=OCSF.is_declared_incident, name="OcsfIncidentFinding_is_declared_incident", curie=OCSF.curie('is_declared_incident'),
+                   model_uri=OCSF.OcsfIncidentFinding_is_declared_incident, domain=OcsfIncidentFinding, range=Optional[Union[bool, OcsfBooleanT]])
+
 slots.OcsfIncidentFinding_is_suspected_breach = Slot(uri=OCSF.is_suspected_breach, name="OcsfIncidentFinding_is_suspected_breach", curie=OCSF.curie('is_suspected_breach'),
                    model_uri=OCSF.OcsfIncidentFinding_is_suspected_breach, domain=OcsfIncidentFinding, range=Optional[Union[bool, OcsfBooleanT]])
 
 slots.OcsfIncidentFinding_notes = Slot(uri=OCSF.notes, name="OcsfIncidentFinding_notes", curie=OCSF.curie('notes'),
                    model_uri=OCSF.OcsfIncidentFinding_notes, domain=OcsfIncidentFinding, range=Optional[Union[Union[dict, OcsfNote], list[Union[dict, OcsfNote]]]])
 
+slots.OcsfIncidentFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfIncidentFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfIncidentFinding_physical_site, domain=OcsfIncidentFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfIncidentFinding_priority = Slot(uri=OCSF.priority, name="OcsfIncidentFinding_priority", curie=OCSF.curie('priority'),
                    model_uri=OCSF.OcsfIncidentFinding_priority, domain=OcsfIncidentFinding, range=Optional[Union[str, OcsfStringT]])
 
 slots.OcsfIncidentFinding_priority_id = Slot(uri=OCSF.priority_id, name="OcsfIncidentFinding_priority_id", curie=OCSF.curie('priority_id'),
                    model_uri=OCSF.OcsfIncidentFinding_priority_id, domain=OcsfIncidentFinding, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfIncidentFinding_resolved_time = Slot(uri=OCSF.resolved_time, name="OcsfIncidentFinding_resolved_time", curie=OCSF.curie('resolved_time'),
+                   model_uri=OCSF.OcsfIncidentFinding_resolved_time, domain=OcsfIncidentFinding, range=Optional[Union[int, OcsfTimestampT]])
+
+slots.OcsfIncidentFinding_resolved_time_dt = Slot(uri=OCSF.resolved_time_dt, name="OcsfIncidentFinding_resolved_time_dt", curie=OCSF.curie('resolved_time_dt'),
+                   model_uri=OCSF.OcsfIncidentFinding_resolved_time_dt, domain=OcsfIncidentFinding, range=Optional[Union[str, OcsfDatetimeT]])
 
 slots.OcsfIncidentFinding_src_url = Slot(uri=OCSF.src_url, name="OcsfIncidentFinding_src_url", curie=OCSF.curie('src_url'),
                    model_uri=OCSF.OcsfIncidentFinding_src_url, domain=OcsfIncidentFinding, range=Optional[Union[str, OcsfUrlT]])
@@ -32847,6 +34734,9 @@ slots.OcsfVulnerabilityFinding_comment = Slot(uri=OCSF.comment, name="OcsfVulner
 slots.OcsfVulnerabilityFinding_end_time_dt = Slot(uri=OCSF.end_time_dt, name="OcsfVulnerabilityFinding_end_time_dt", curie=OCSF.curie('end_time_dt'),
                    model_uri=OCSF.OcsfVulnerabilityFinding_end_time_dt, domain=OcsfVulnerabilityFinding, range=Optional[Union[str, OcsfDatetimeT]])
 
+slots.OcsfVulnerabilityFinding_physical_site = Slot(uri=OCSF.physical_site, name="OcsfVulnerabilityFinding_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfVulnerabilityFinding_physical_site, domain=OcsfVulnerabilityFinding, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfVulnerabilityFinding_resource = Slot(uri=OCSF.resource, name="OcsfVulnerabilityFinding_resource", curie=OCSF.curie('resource'),
                    model_uri=OCSF.OcsfVulnerabilityFinding_resource, domain=OcsfVulnerabilityFinding, range=Optional[Union[dict, OcsfResourceDetails]])
 
@@ -32897,6 +34787,9 @@ slots.OcsfAccountChange_class_name = Slot(uri=OCSF.class_name, name="OcsfAccount
 
 slots.OcsfAccountChange_class_uid = Slot(uri=OCSF.class_uid, name="OcsfAccountChange_class_uid", curie=OCSF.curie('class_uid'),
                    model_uri=OCSF.OcsfAccountChange_class_uid, domain=OcsfAccountChange, range=Union[int, OcsfIntegerT])
+
+slots.OcsfAccountChange_physical_site = Slot(uri=OCSF.physical_site, name="OcsfAccountChange_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfAccountChange_physical_site, domain=OcsfAccountChange, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfAccountChange_policies = Slot(uri=OCSF.policies, name="OcsfAccountChange_policies", curie=OCSF.curie('policies'),
                    model_uri=OCSF.OcsfAccountChange_policies, domain=OcsfAccountChange, range=Optional[Union[Union[dict, OcsfPolicy], list[Union[dict, OcsfPolicy]]]])
@@ -32970,6 +34863,9 @@ slots.OcsfAuthentication_logon_type = Slot(uri=OCSF.logon_type, name="OcsfAuthen
 slots.OcsfAuthentication_logon_type_id = Slot(uri=OCSF.logon_type_id, name="OcsfAuthentication_logon_type_id", curie=OCSF.curie('logon_type_id'),
                    model_uri=OCSF.OcsfAuthentication_logon_type_id, domain=OcsfAuthentication, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.OcsfAuthentication_physical_site = Slot(uri=OCSF.physical_site, name="OcsfAuthentication_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfAuthentication_physical_site, domain=OcsfAuthentication, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfAuthentication_service = Slot(uri=OCSF.service, name="OcsfAuthentication_service", curie=OCSF.curie('service'),
                    model_uri=OCSF.OcsfAuthentication_service, domain=OcsfAuthentication, range=Optional[Union[dict, OcsfService]])
 
@@ -33008,6 +34904,9 @@ slots.OcsfAuthorizeSession_groups = Slot(uri=OCSF.groups, name="OcsfAuthorizeSes
 
 slots.OcsfAuthorizeSession_iam_roles = Slot(uri=OCSF.iam_roles, name="OcsfAuthorizeSession_iam_roles", curie=OCSF.curie('iam_roles'),
                    model_uri=OCSF.OcsfAuthorizeSession_iam_roles, domain=OcsfAuthorizeSession, range=Optional[Union[Union[dict, OcsfIamRole], list[Union[dict, OcsfIamRole]]]])
+
+slots.OcsfAuthorizeSession_physical_site = Slot(uri=OCSF.physical_site, name="OcsfAuthorizeSession_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfAuthorizeSession_physical_site, domain=OcsfAuthorizeSession, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfAuthorizeSession_privileges = Slot(uri=OCSF.privileges, name="OcsfAuthorizeSession_privileges", curie=OCSF.curie('privileges'),
                    model_uri=OCSF.OcsfAuthorizeSession_privileges, domain=OcsfAuthorizeSession, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
@@ -33048,6 +34947,9 @@ slots.OcsfEntityManagement_entity = Slot(uri=OCSF.entity, name="OcsfEntityManage
 slots.OcsfEntityManagement_entity_result = Slot(uri=OCSF.entity_result, name="OcsfEntityManagement_entity_result", curie=OCSF.curie('entity_result'),
                    model_uri=OCSF.OcsfEntityManagement_entity_result, domain=OcsfEntityManagement, range=Optional[Union[dict, OcsfManagedEntity]])
 
+slots.OcsfEntityManagement_physical_site = Slot(uri=OCSF.physical_site, name="OcsfEntityManagement_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfEntityManagement_physical_site, domain=OcsfEntityManagement, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfEntityManagement_type_uid = Slot(uri=OCSF.type_uid, name="OcsfEntityManagement_type_uid", curie=OCSF.curie('type_uid'),
                    model_uri=OCSF.OcsfEntityManagement_type_uid, domain=OcsfEntityManagement, range=Union[int, OcsfLongT])
 
@@ -33071,6 +34973,9 @@ slots.OcsfGroupManagement_group = Slot(uri=OCSF.group, name="OcsfGroupManagement
 
 slots.OcsfGroupManagement_iam_roles = Slot(uri=OCSF.iam_roles, name="OcsfGroupManagement_iam_roles", curie=OCSF.curie('iam_roles'),
                    model_uri=OCSF.OcsfGroupManagement_iam_roles, domain=OcsfGroupManagement, range=Optional[Union[Union[dict, OcsfIamRole], list[Union[dict, OcsfIamRole]]]])
+
+slots.OcsfGroupManagement_physical_site = Slot(uri=OCSF.physical_site, name="OcsfGroupManagement_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfGroupManagement_physical_site, domain=OcsfGroupManagement, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfGroupManagement_policies = Slot(uri=OCSF.policies, name="OcsfGroupManagement_policies", curie=OCSF.curie('policies'),
                    model_uri=OCSF.OcsfGroupManagement_policies, domain=OcsfGroupManagement, range=Optional[Union[Union[dict, OcsfPolicy], list[Union[dict, OcsfPolicy]]]])
@@ -33102,6 +35007,9 @@ slots.OcsfGroupManagement_users = Slot(uri=OCSF.users, name="OcsfGroupManagement
 slots.OcsfRoleManagement_activity_id = Slot(uri=OCSF.activity_id, name="OcsfRoleManagement_activity_id", curie=OCSF.curie('activity_id'),
                    model_uri=OCSF.OcsfRoleManagement_activity_id, domain=OcsfRoleManagement, range=Union[int, OcsfIntegerT])
 
+slots.OcsfRoleManagement_ai_agent = Slot(uri=OCSF.ai_agent, name="OcsfRoleManagement_ai_agent", curie=OCSF.curie('ai_agent'),
+                   model_uri=OCSF.OcsfRoleManagement_ai_agent, domain=OcsfRoleManagement, range=Optional[Union[dict, OcsfAiAgent]])
+
 slots.OcsfRoleManagement_category_name = Slot(uri=OCSF.category_name, name="OcsfRoleManagement_category_name", curie=OCSF.curie('category_name'),
                    model_uri=OCSF.OcsfRoleManagement_category_name, domain=OcsfRoleManagement, range=Optional[Union[str, OcsfStringT]])
 
@@ -33113,6 +35021,9 @@ slots.OcsfRoleManagement_class_uid = Slot(uri=OCSF.class_uid, name="OcsfRoleMana
 
 slots.OcsfRoleManagement_iam_role = Slot(uri=OCSF.iam_role, name="OcsfRoleManagement_iam_role", curie=OCSF.curie('iam_role'),
                    model_uri=OCSF.OcsfRoleManagement_iam_role, domain=OcsfRoleManagement, range=Union[dict, OcsfIamRole])
+
+slots.OcsfRoleManagement_physical_site = Slot(uri=OCSF.physical_site, name="OcsfRoleManagement_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfRoleManagement_physical_site, domain=OcsfRoleManagement, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfRoleManagement_policies = Slot(uri=OCSF.policies, name="OcsfRoleManagement_policies", curie=OCSF.curie('policies'),
                    model_uri=OCSF.OcsfRoleManagement_policies, domain=OcsfRoleManagement, range=Optional[Union[Union[dict, OcsfPolicy], list[Union[dict, OcsfPolicy]]]])
@@ -33147,6 +35058,9 @@ slots.OcsfUserAccess_class_uid = Slot(uri=OCSF.class_uid, name="OcsfUserAccess_c
 slots.OcsfUserAccess_iam_role = Slot(uri=OCSF.iam_role, name="OcsfUserAccess_iam_role", curie=OCSF.curie('iam_role'),
                    model_uri=OCSF.OcsfUserAccess_iam_role, domain=OcsfUserAccess, range=Optional[Union[dict, OcsfIamRole]])
 
+slots.OcsfUserAccess_physical_site = Slot(uri=OCSF.physical_site, name="OcsfUserAccess_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfUserAccess_physical_site, domain=OcsfUserAccess, range=Optional[Union[dict, OcsfPhysicalSite]])
+
 slots.OcsfUserAccess_privileges = Slot(uri=OCSF.privileges, name="OcsfUserAccess_privileges", curie=OCSF.curie('privileges'),
                    model_uri=OCSF.OcsfUserAccess_privileges, domain=OcsfUserAccess, range=Optional[Union[Union[str, OcsfStringT], list[Union[str, OcsfStringT]]]])
 
@@ -33179,6 +35093,9 @@ slots.OcsfUserManagement_class_uid = Slot(uri=OCSF.class_uid, name="OcsfUserMana
 
 slots.OcsfUserManagement_iam_roles = Slot(uri=OCSF.iam_roles, name="OcsfUserManagement_iam_roles", curie=OCSF.curie('iam_roles'),
                    model_uri=OCSF.OcsfUserManagement_iam_roles, domain=OcsfUserManagement, range=Optional[Union[Union[dict, OcsfIamRole], list[Union[dict, OcsfIamRole]]]])
+
+slots.OcsfUserManagement_physical_site = Slot(uri=OCSF.physical_site, name="OcsfUserManagement_physical_site", curie=OCSF.curie('physical_site'),
+                   model_uri=OCSF.OcsfUserManagement_physical_site, domain=OcsfUserManagement, range=Optional[Union[dict, OcsfPhysicalSite]])
 
 slots.OcsfUserManagement_policies = Slot(uri=OCSF.policies, name="OcsfUserManagement_policies", curie=OCSF.curie('policies'),
                    model_uri=OCSF.OcsfUserManagement_policies, domain=OcsfUserManagement, range=Optional[Union[Union[dict, OcsfPolicy], list[Union[dict, OcsfPolicy]]]])
@@ -33398,6 +35315,84 @@ slots.OcsfDnsActivity_transaction_id = Slot(uri=OCSF.transaction_id, name="OcsfD
 
 slots.OcsfDnsActivity_type_uid = Slot(uri=OCSF.type_uid, name="OcsfDnsActivity_type_uid", curie=OCSF.curie('type_uid'),
                    model_uri=OCSF.OcsfDnsActivity_type_uid, domain=OcsfDnsActivity, range=Union[int, OcsfLongT])
+
+slots.OcsfDnsZoneTransferActivity_activity_id = Slot(uri=OCSF.activity_id, name="OcsfDnsZoneTransferActivity_activity_id", curie=OCSF.curie('activity_id'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_activity_id, domain=OcsfDnsZoneTransferActivity, range=Union[int, OcsfIntegerT])
+
+slots.OcsfDnsZoneTransferActivity_authority = Slot(uri=OCSF.authority, name="OcsfDnsZoneTransferActivity_authority", curie=OCSF.curie('authority'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_authority, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[Union[dict, OcsfDnsResourceRecord], list[Union[dict, OcsfDnsResourceRecord]]]])
+
+slots.OcsfDnsZoneTransferActivity_category_name = Slot(uri=OCSF.category_name, name="OcsfDnsZoneTransferActivity_category_name", curie=OCSF.curie('category_name'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_category_name, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDnsZoneTransferActivity_class_name = Slot(uri=OCSF.class_name, name="OcsfDnsZoneTransferActivity_class_name", curie=OCSF.curie('class_name'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_class_name, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDnsZoneTransferActivity_class_uid = Slot(uri=OCSF.class_uid, name="OcsfDnsZoneTransferActivity_class_uid", curie=OCSF.curie('class_uid'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_class_uid, domain=OcsfDnsZoneTransferActivity, range=Union[int, OcsfIntegerT])
+
+slots.OcsfDnsZoneTransferActivity_dns_additional = Slot(uri=OCSF.dns_additional, name="OcsfDnsZoneTransferActivity_dns_additional", curie=OCSF.curie('dns_additional'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_dns_additional, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfDnsSection]])
+
+slots.OcsfDnsZoneTransferActivity_dns_zone = Slot(uri=OCSF.dns_zone, name="OcsfDnsZoneTransferActivity_dns_zone", curie=OCSF.curie('dns_zone'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_dns_zone, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[str, OcsfHostnameT]])
+
+slots.OcsfDnsZoneTransferActivity_load_balancer = Slot(uri=OCSF.load_balancer, name="OcsfDnsZoneTransferActivity_load_balancer", curie=OCSF.curie('load_balancer'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_load_balancer, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfLoadBalancer]])
+
+slots.OcsfDnsZoneTransferActivity_num_records = Slot(uri=OCSF.num_records, name="OcsfDnsZoneTransferActivity_num_records", curie=OCSF.curie('num_records'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_num_records, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfDnsZoneTransferActivity_observation_point_id = Slot(uri=OCSF.observation_point_id, name="OcsfDnsZoneTransferActivity_observation_point_id", curie=OCSF.curie('observation_point_id'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_observation_point_id, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfDnsZoneTransferActivity_proxy = Slot(uri=OCSF.proxy, name="OcsfDnsZoneTransferActivity_proxy", curie=OCSF.curie('proxy'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfNetworkProxy]])
+
+slots.OcsfDnsZoneTransferActivity_proxy_connection_info = Slot(uri=OCSF.proxy_connection_info, name="OcsfDnsZoneTransferActivity_proxy_connection_info", curie=OCSF.curie('proxy_connection_info'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy_connection_info, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfNetworkConnectionInfo]])
+
+slots.OcsfDnsZoneTransferActivity_proxy_endpoint = Slot(uri=OCSF.proxy_endpoint, name="OcsfDnsZoneTransferActivity_proxy_endpoint", curie=OCSF.curie('proxy_endpoint'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy_endpoint, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfNetworkProxy]])
+
+slots.OcsfDnsZoneTransferActivity_proxy_http_request = Slot(uri=OCSF.proxy_http_request, name="OcsfDnsZoneTransferActivity_proxy_http_request", curie=OCSF.curie('proxy_http_request'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy_http_request, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfHttpRequest]])
+
+slots.OcsfDnsZoneTransferActivity_proxy_http_response = Slot(uri=OCSF.proxy_http_response, name="OcsfDnsZoneTransferActivity_proxy_http_response", curie=OCSF.curie('proxy_http_response'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy_http_response, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfHttpResponse]])
+
+slots.OcsfDnsZoneTransferActivity_proxy_tls = Slot(uri=OCSF.proxy_tls, name="OcsfDnsZoneTransferActivity_proxy_tls", curie=OCSF.curie('proxy_tls'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy_tls, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfTls]])
+
+slots.OcsfDnsZoneTransferActivity_proxy_traffic = Slot(uri=OCSF.proxy_traffic, name="OcsfDnsZoneTransferActivity_proxy_traffic", curie=OCSF.curie('proxy_traffic'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_proxy_traffic, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfNetworkTraffic]])
+
+slots.OcsfDnsZoneTransferActivity_rcode = Slot(uri=OCSF.rcode, name="OcsfDnsZoneTransferActivity_rcode", curie=OCSF.curie('rcode'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_rcode, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDnsZoneTransferActivity_rcode_id = Slot(uri=OCSF.rcode_id, name="OcsfDnsZoneTransferActivity_rcode_id", curie=OCSF.curie('rcode_id'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_rcode_id, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfDnsZoneTransferActivity_records = Slot(uri=OCSF.records, name="OcsfDnsZoneTransferActivity_records", curie=OCSF.curie('records'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_records, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[Union[dict, OcsfDnsResourceRecord], list[Union[dict, OcsfDnsResourceRecord]]]])
+
+slots.OcsfDnsZoneTransferActivity_soa = Slot(uri=OCSF.soa, name="OcsfDnsZoneTransferActivity_soa", curie=OCSF.curie('soa'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_soa, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfDnsSoa]])
+
+slots.OcsfDnsZoneTransferActivity_transaction_id = Slot(uri=OCSF.transaction_id, name="OcsfDnsZoneTransferActivity_transaction_id", curie=OCSF.curie('transaction_id'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_transaction_id, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfDnsZoneTransferActivity_transfer_type = Slot(uri=OCSF.transfer_type, name="OcsfDnsZoneTransferActivity_transfer_type", curie=OCSF.curie('transfer_type'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_transfer_type, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfDnsZoneTransferActivity_transfer_type_id = Slot(uri=OCSF.transfer_type_id, name="OcsfDnsZoneTransferActivity_transfer_type_id", curie=OCSF.curie('transfer_type_id'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_transfer_type_id, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[int, OcsfIntegerT]])
+
+slots.OcsfDnsZoneTransferActivity_type_uid = Slot(uri=OCSF.type_uid, name="OcsfDnsZoneTransferActivity_type_uid", curie=OCSF.curie('type_uid'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_type_uid, domain=OcsfDnsZoneTransferActivity, range=Union[int, OcsfLongT])
+
+slots.OcsfDnsZoneTransferActivity_updated_soa = Slot(uri=OCSF.updated_soa, name="OcsfDnsZoneTransferActivity_updated_soa", curie=OCSF.curie('updated_soa'),
+                   model_uri=OCSF.OcsfDnsZoneTransferActivity_updated_soa, domain=OcsfDnsZoneTransferActivity, range=Optional[Union[dict, OcsfDnsSoa]])
 
 slots.OcsfEmailActivity_activity_id = Slot(uri=OCSF.activity_id, name="OcsfEmailActivity_activity_id", curie=OCSF.curie('activity_id'),
                    model_uri=OCSF.OcsfEmailActivity_activity_id, domain=OcsfEmailActivity, range=Union[int, OcsfIntegerT])
@@ -34458,6 +36453,12 @@ slots.OcsfProcessActivity_process = Slot(uri=OCSF.process, name="OcsfProcessActi
 slots.OcsfProcessActivity_requested_permissions = Slot(uri=OCSF.requested_permissions, name="OcsfProcessActivity_requested_permissions", curie=OCSF.curie('requested_permissions'),
                    model_uri=OCSF.OcsfProcessActivity_requested_permissions, domain=OcsfProcessActivity, range=Optional[Union[int, OcsfIntegerT]])
 
+slots.OcsfProcessActivity_terminating_signal = Slot(uri=OCSF.terminating_signal, name="OcsfProcessActivity_terminating_signal", curie=OCSF.curie('terminating_signal'),
+                   model_uri=OCSF.OcsfProcessActivity_terminating_signal, domain=OcsfProcessActivity, range=Optional[Union[str, OcsfStringT]])
+
+slots.OcsfProcessActivity_terminating_signal_id = Slot(uri=OCSF.terminating_signal_id, name="OcsfProcessActivity_terminating_signal_id", curie=OCSF.curie('terminating_signal_id'),
+                   model_uri=OCSF.OcsfProcessActivity_terminating_signal_id, domain=OcsfProcessActivity, range=Optional[Union[int, OcsfIntegerT]])
+
 slots.OcsfProcessActivity_type_uid = Slot(uri=OCSF.type_uid, name="OcsfProcessActivity_type_uid", curie=OCSF.curie('type_uid'),
                    model_uri=OCSF.OcsfProcessActivity_type_uid, domain=OcsfProcessActivity, range=Union[int, OcsfLongT])
 
@@ -34592,9 +36593,6 @@ slots.OcsfDroneFlightsActivity_comment = Slot(uri=OCSF.comment, name="OcsfDroneF
 
 slots.OcsfDroneFlightsActivity_protocol_name = Slot(uri=OCSF.protocol_name, name="OcsfDroneFlightsActivity_protocol_name", curie=OCSF.curie('protocol_name'),
                    model_uri=OCSF.OcsfDroneFlightsActivity_protocol_name, domain=OcsfDroneFlightsActivity, range=Optional[Union[str, OcsfStringT]])
-
-slots.OcsfDroneFlightsActivity_src_endpoint = Slot(uri=OCSF.src_endpoint, name="OcsfDroneFlightsActivity_src_endpoint", curie=OCSF.curie('src_endpoint'),
-                   model_uri=OCSF.OcsfDroneFlightsActivity_src_endpoint, domain=OcsfDroneFlightsActivity, range=Optional[Union[dict, OcsfNetworkEndpoint]])
 
 slots.OcsfDroneFlightsActivity_status = Slot(uri=OCSF.status, name="OcsfDroneFlightsActivity_status", curie=OCSF.curie('status'),
                    model_uri=OCSF.OcsfDroneFlightsActivity_status, domain=OcsfDroneFlightsActivity, range=Optional[Union[str, OcsfStringT]])

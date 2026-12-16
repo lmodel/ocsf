@@ -3,12 +3,12 @@ id: https://w3id.org/lmodel/ocsf/ocsf_events_system
 name: ocsf_events_system
 title: 'OCSF event classes: System Activity'
 description: System Activity events.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -72,7 +72,7 @@ classes:
       ocsf_key: clipboard_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     slots:
       - clipboard
@@ -155,7 +155,7 @@ classes:
       ocsf_key: device_power_state_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:HardwareDeviceStateEvent
@@ -246,12 +246,28 @@ classes:
       ocsf_key: event_log_actvity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
-      ocsf_constraints: '{"at_least_one": ["log_file", "log_name", "log_provider", "log_type",
+        macos/macos_users osint physical_site record_integrity security_control
+      ocsf_constraints: '{"at_least_one": ["file", "log_name", "log_provider", "log_type",
         "log_type_id"]}'
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:EventLogEvent
+    any_of:
+      - slot_conditions:
+          file:
+            required: true
+      - slot_conditions:
+          log_name:
+            required: true
+      - slot_conditions:
+          log_provider:
+            required: true
+      - slot_conditions:
+          log_type:
+            required: true
+      - slot_conditions:
+          log_type_id:
+            required: true
     slots:
       - dst_endpoint
       - file
@@ -416,7 +432,7 @@ classes:
       ocsf_key: file_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:FileEvent
@@ -585,7 +601,7 @@ classes:
       ocsf_key: kernel_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:KernelEvent
@@ -651,7 +667,7 @@ classes:
       ocsf_key: kernel_extension_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:KernelModuleEvent
@@ -716,7 +732,7 @@ classes:
       ocsf_key: memory_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:MemoryEvent
@@ -751,7 +767,10 @@ classes:
             description: 'Read (Example: <code>ReadProcessMemory</code>)'
           - equals_number: 8
             title: Write
-            description: 'Write (Example: <code>WriteProcessMemory</code>)'
+            description: 'Write (Example: <code>WriteProcessMemory</code>, or on Linux a write
+              to the target process memory file <code>/proc/[pid]/mem</code>)'
+            see_also:
+              - https://man7.org/linux/man-pages/man5/proc_pid_mem.5.html
           - equals_number: 9
             title: Map View
             description: 'Map View (Example: <code>MapViewOfFile2</code>)'
@@ -815,7 +834,10 @@ classes:
             description: 'Read (Example: <code>ReadProcessMemory</code>)'
           - equals_number: 100408
             title: 'Memory Activity: Write'
-            description: 'Write (Example: <code>WriteProcessMemory</code>)'
+            description: 'Write (Example: <code>WriteProcessMemory</code>, or on Linux a write
+              to the target process memory file <code>/proc/[pid]/mem</code>)'
+            see_also:
+              - https://man7.org/linux/man-pages/man5/proc_pid_mem.5.html
           - equals_number: 100409
             title: 'Memory Activity: Map View'
             description: 'Map View (Example: <code>MapViewOfFile2</code>)'
@@ -837,7 +859,7 @@ classes:
       ocsf_key: module_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:LoadLibraryEvent
@@ -912,7 +934,7 @@ classes:
       ocsf_key: peripheral_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     slots:
       - peripheral_device
@@ -997,7 +1019,7 @@ classes:
       ocsf_key: process_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:ProcessEvent
@@ -1011,6 +1033,8 @@ classes:
       - module
       - process
       - requested_permissions
+      - terminating_signal
+      - terminating_signal_id
     slot_usage:
       activity_id:
         any_of:
@@ -1108,6 +1132,15 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      terminating_signal:
+        recommended: true
+        annotations:
+          ocsf_group: primary
+      terminating_signal_id:
+        recommended: true
+        annotations:
+          ocsf_group: primary
+          ocsf_sibling: terminating_signal
       type_uid:
         any_of:
           - equals_number: 100700
@@ -1161,7 +1194,7 @@ classes:
       ocsf_key: scheduled_job_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     related_mappings:
       - d3f:ScheduledJobEvent
@@ -1244,7 +1277,7 @@ classes:
       ocsf_key: script_activity
       ocsf_category: system
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_associations: '{"actor.user": ["device"], "device": ["actor.user"]}'
     slots:
       - script

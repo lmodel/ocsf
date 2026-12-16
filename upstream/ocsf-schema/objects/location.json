@@ -4,7 +4,13 @@
   "description": "The Geo Location object describes a geographical location, usually associated with an IP address.",
   "extends": "object",
   "name": "location",
+  "profiles": [
+    "physical_site"
+  ],
   "attributes": {
+    "$include": [
+      "profiles/physical_site.json"
+    ],
     "aerial_height": {
       "requirement": "optional"
     },
@@ -57,7 +63,7 @@
       "requirement": "optional"
     },
     "postal_code": {
-      "requirement": "optional"
+      "requirement": "recommended"
     },
     "pressure_altitude": {
       "requirement": "optional"
@@ -68,7 +74,7 @@
     },
     "region": {
       "description": "The alphanumeric code that identifies the principal subdivision (e.g. province or state) of the country. For example, 'CH-VD' for the Canton of Vaud, Switzerland",
-      "requirement": "optional",
+      "requirement": "recommended",
       "references": [
         {
           "description": "ISO Region Codes",
@@ -85,6 +91,7 @@
     "at_least_one": [
       "city",
       "country",
+      "physical_site",
       "postal_code",
       "region"
     ]

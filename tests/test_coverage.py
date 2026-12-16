@@ -1,6 +1,6 @@
 """Walks OCSF's compiled schema beside the LinkML schema, in both directions.
 
-`upstream/ocsf-compiled-1.9.0.json` is what OCSF's own compiler makes of the pinned
+`upstream/ocsf-compiled-1.10.0.json` is what OCSF's own compiler makes of the pinned
 tag. Each class and object in it is compared with the class whose `ocsf_key`
 annotation names it, as LinkML reads that class. The comparison covers its keys, then
 for each key the caption, description, range, cardinality, requirement, value list,
@@ -10,7 +10,6 @@ A difference fails, so a fact of OCSF's cannot go missing and none can be added.
 """
 
 import json
-import re
 from functools import cache
 from pathlib import Path
 
@@ -20,7 +19,7 @@ from tests.ocsf_rules import own_constant, view
 
 ROOT = Path(__file__).parent.parent
 COMPILED = json.loads(
-    (ROOT / "upstream" / "ocsf-compiled-1.9.0.json").read_text("utf-8")
+    (ROOT / "upstream" / "ocsf-compiled-1.10.0.json").read_text("utf-8")
 )
 SOURCE = ROOT / "upstream" / "ocsf-schema"
 DICTIONARY = COMPILED["dictionary"]["attributes"]
@@ -363,7 +362,7 @@ def test_every_data_type_is_rendered():
 
 
 def test_the_one_bad_address_is_ocsfs():
-    """OCSF 1.9.0 writes one reference address with a stray `href='`, which the
+    """OCSF 1.10.0 writes one reference address with a stray `href='`, which the
     converter leaves off. A second such address would need a look, not a strip."""
     found = set()
 
@@ -391,9 +390,4 @@ def test_the_faults_this_schema_works_around_are_still_there():
     """Each is reported in docs/about.md, and a new edition should clear them."""
     classes = COMPILED["classes"]
     assert "event_log_actvity" in classes
-    assert "log_file" in classes["event_log_actvity"]["constraints"]["at_least_one"]
-    assert "log_file" not in classes["event_log_actvity"]["attributes"]
     assert "device.os.sp_name" in classes["patch_state"]["constraints"]["at_least_one"]
-    datetime = TYPES["datetime_t"]
-    assert "2024-09-10 23:20:50.520789Z" in datetime["description"]
-    assert not re.search(datetime["regex"], "2024-09-10 23:20:50.520789Z")

@@ -6,12 +6,12 @@ description: Identity & Access Management (IAM) events relate to the supervision
   authentication and access control model. Examples of such events are the success or failure
   of authentication, granting of authority, password change, entity change, privileged use
   etc.
-version: 1.9.0
-source: https://github.com/ocsf/ocsf-schema/tree/1.9.0
+version: 1.10.0
+source: https://github.com/ocsf/ocsf-schema/tree/1.10
 license: Apache-2.0
 see_also:
   - https://lmodel.github.io/ocsf
-  - https://schema.ocsf.io/1.9.0/
+  - https://schema.ocsf.io/1.10.0/
 prefixes:
   ocsf: https://w3id.org/lmodel/ocsf/
   linkml: https://w3id.org/linkml/
@@ -41,6 +41,7 @@ classes:
     is_a: OcsfBaseEvent
     mixins:
       - OcsfAiOperationProfile
+      - OcsfPhysicalSiteProfile
     in_subset:
       - ocsf_category_iam
     instantiates:
@@ -48,7 +49,7 @@ classes:
     annotations:
       ocsf_key: iam
       ocsf_category: iam
-      ocsf_profiles: ai_operation
+      ocsf_profiles: ai_operation physical_site
     slots:
       - http_request
       - http_response
@@ -89,7 +90,7 @@ classes:
       ocsf_key: account_change
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.9.0
       ocsf_superseded_by: user_management
     slots:
@@ -155,6 +156,10 @@ classes:
         description: 'The event class name, as defined by class_uid value: <code>Account Change</code>.'
       class_uid:
         equals_number: 3001
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       policies:
         description: Details about the IAM policies associated with the Attach/Detach Policy
           activities.
@@ -241,7 +246,7 @@ classes:
       ocsf_key: authentication
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["service", "dst_endpoint"]}'
       ocsf_associations: '{"actor.user": ["src_endpoint"], "dst_endpoint": ["user"], "src_endpoint":
         ["actor.user"], "user": ["dst_endpoint"]}'
@@ -382,6 +387,10 @@ classes:
         annotations:
           ocsf_group: primary
           ocsf_sibling: logon_type
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       service:
         description: The service or gateway to which the user or process is being authenticated
         recommended: true
@@ -443,7 +452,7 @@ classes:
       ocsf_key: authorize_session
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_constraints: '{"at_least_one": ["privileges", "groups", "iam_roles"]}'
       ocsf_associations: '{"session": ["user"], "user": ["session"]}'
     related_mappings:
@@ -515,6 +524,10 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       privileges:
         description: The list of sensitive privileges, assigned to the new user session.
         recommended: true
@@ -560,7 +573,7 @@ classes:
       ocsf_key: entity_management
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     slots:
       - access_list
       - access_mask
@@ -649,6 +662,10 @@ classes:
           ocsf_group: primary
           ocsf_deprecated_since: 1.9.0
           ocsf_superseded_by: updated_entity
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       type_uid:
         any_of:
           - equals_number: 300400
@@ -726,7 +743,7 @@ classes:
       ocsf_key: group_management
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     related_mappings:
       - d3f:GroupManagementEvent
     slots:
@@ -820,6 +837,10 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       policies:
         description: Details about the IAM policies associated with the Attach/Detach Policy
           activities.
@@ -935,7 +956,11 @@ classes:
       as <code>Assign Privileges</code> the state change is expressed by the <code>privileges</code>
       attribute. Optionally, on success, the <code>updated_role</code> reflects the new state
       of the role. Roles assigned or removed from users and groups are expressed by the <code>User
-      Management</code> and <code>Group Management</code> classes.'
+      Management</code> and <code>Group Management</code> classes. Role Management events
+      also cover roles bound to AI agents, e.g., an agent''s role being created, updated,
+      or having privileges, resources, policies, or credentials granted, revoked, attached,
+      detached, added, or removed. The <code>ai_agent</code> attribute identifies the agent
+      associated with <code>iam_role</code>.'
     class_uri: ocsf:OcsfRoleManagement
     see_also:
       - https://d3fend.mitre.org/event/d3f:PermissionGrantingEvent/
@@ -948,7 +973,7 @@ classes:
       ocsf_key: role_management
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     related_mappings:
       - d3f:PermissionGrantingEvent
     slots:
@@ -1010,6 +1035,11 @@ classes:
             title: Other
             description: The event activity is not mapped. See the <code>activity_name</code>
               attribute, which contains a data source specific value.
+      ai_agent:
+        description: The AI agent that <code>iam_role</code> is provisioned for or bound to,
+          e.g., an agent's execution role or the permission set governing an agentic service.
+          Populate when the role being managed belongs to an AI agent rather than a human
+          user or service.
       category_name:
         description: 'The event category name, as defined by category_uid value: <code>Identity
           & Access Management</code>.'
@@ -1022,6 +1052,10 @@ classes:
         required: true
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       policies:
         description: Details about the IAM policies associated with the Attach/Detach Policy
           activities.
@@ -1111,7 +1145,7 @@ classes:
       ocsf_key: user_access
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
       ocsf_deprecated_since: 1.9.0
       ocsf_superseded_by: user_management
     related_mappings:
@@ -1157,6 +1191,10 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       privileges:
         description: List of privileges assigned to a user.
         recommended: true
@@ -1221,7 +1259,7 @@ classes:
       ocsf_key: user_management
       ocsf_category: iam
       ocsf_profiles: ai_operation cloud container data_classification datetime host linux/linux_users
-        macos/macos_users osint record_integrity security_control
+        macos/macos_users osint physical_site record_integrity security_control
     related_mappings:
       - d3f:PermissionGrantingEvent
     slots:
@@ -1331,6 +1369,10 @@ classes:
         recommended: true
         annotations:
           ocsf_group: primary
+      physical_site:
+        annotations:
+          ocsf_group: context
+          ocsf_profiles: physical_site
       policies:
         description: Details about the IAM policies associated with the Attach/Detach Policy
           activities.

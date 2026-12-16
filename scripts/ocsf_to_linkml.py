@@ -4,7 +4,7 @@
 The schema renders what OCSF's compiler makes of the pinned tag, because that is
 what the framework means: `extends`, `$include`, extension patches, profiles and
 the datetime siblings all resolve there. So the facts about each class and object
-come from `upstream/ocsf-compiled-1.9.0.json`, the compiler's unchanged output. The
+come from `upstream/ocsf-compiled-1.10.0.json`, the compiler's unchanged output. The
 compiler leaves out what it folds away, and only OCSF's source files say that: the
 abstract parents such as `iam` and `_entity`, and which attributes each profile
 brings. Those come from `upstream/ocsf-schema/`.
@@ -41,14 +41,17 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "upstream" / "ocsf-schema"
-COMPILED = ROOT / "upstream" / "ocsf-compiled-1.9.0.json"
+COMPILED = ROOT / "upstream" / "ocsf-compiled-1.10.0.json"
 MAPPINGS = ROOT / "scripts" / "ocsf_mappings.yaml"
 OUT = ROOT / "src" / "ocsf" / "schema"
 
-VERSION = "1.9.0"
-SOURCE_URL = f"https://github.com/ocsf/ocsf-schema/tree/{VERSION}"
+# OCSF's version, as its version.json gives it, and the git tag of that release, which
+# for 1.10.0 is `1.10`.
+VERSION = "1.10.0"
+TAG = "1.10"
+SOURCE_URL = f"https://github.com/ocsf/ocsf-schema/tree/{TAG}"
 UMBRELLA_ID = "https://w3id.org/lmodel/ocsf"
-SEE_ALSO = ["https://lmodel.github.io/ocsf", "https://schema.ocsf.io/1.9.0/"]
+SEE_ALSO = ["https://lmodel.github.io/ocsf", f"https://schema.ocsf.io/{VERSION}/"]
 OBJECT_ROOT = "OcsfObjectBase"
 FACTS = "ocsf:OcsfFacts"
 
@@ -228,7 +231,7 @@ def read_extension_items(ext_dirs: dict[str, Path], folder: str) -> dict[str, li
 
 
 def references(item: dict) -> list[str]:
-    """A reference's address. OCSF 1.9.0's email_activity writes one with a stray
+    """A reference's address. OCSF 1.10.0's email_activity writes one with a stray
     `href='` in front, which LinkML refuses as a URI, so the address alone is kept."""
     return [
         ref["url"].removeprefix("href='")
@@ -806,7 +809,9 @@ def build(compiled: dict) -> tuple[Model, dict]:
             }
             uid = category_uid(category)
             if uid is not None:
-                constants["category_uid"][uid] = compiled["categories"]["attributes"][category]
+                constants["category_uid"][uid] = compiled["categories"]["attributes"][
+                    category
+                ]
                 attributes["category_uid"] = dict(
                     model.effective(name, "category_uid"), equals_number=uid
                 )
@@ -820,7 +825,9 @@ def build(compiled: dict) -> tuple[Model, dict]:
                     values = entry["enum"]
                     facets.pop("any_of")
                     facets["equals_number"] = int(next(iter(values)))
-                    constants[slot][facets["equals_number"]] = next(iter(values.values()))
+                    constants[slot][facets["equals_number"]] = next(
+                        iter(values.values())
+                    )
                 attributes[slot] = facets
             cls.update(
                 constraint_expressions(item.get("constraints", {}), item["attributes"])
@@ -865,7 +872,10 @@ def list_constants_of_parents(
     for (name, slot), held in lists.items():
         usage = model.classes[name]["slot_usage"][slot]
         model.classes[name]["slot_usage"][slot] = OrderedDict(
-            ("any_of", [enum_entry(str(value), constants[slot][value]) for value in held])
+            (
+                "any_of",
+                [enum_entry(str(value), constants[slot][value]) for value in held],
+            )
             if key == "equals_number"
             else (key, value)
             for key, value in usage.items()
@@ -1198,7 +1208,7 @@ def write(compiled: dict) -> None:
         "ocsf",
         "Open Cybersecurity Schema Framework (OCSF)",
         "A LinkML model of the Open Cybersecurity Schema Framework, the open standard for "
-        "normalising security events that the OCSF project publishes. It renders OCSF 1.9.0 "
+        f"normalising security events that the OCSF project publishes. It renders OCSF {VERSION} "
         "with OCSF's own keys and integer values, so a real event validates unchanged "
         "against the class its class_uid names.",
         ["linkml:types", "ocsf_core", "ocsf_objects"] + event_modules,

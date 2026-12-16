@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -19,6 +19,8 @@ public class OcsfLogger extends OcsfEntity {
   private OcsfDevice device;
   private String eventUid;
   private Boolean isTruncated;
+  private String logFacility;
+  private Integer logFacilityId;
   private String logFormat;
   private String logLevel;
   private String logName;
@@ -27,6 +29,8 @@ public class OcsfLogger extends OcsfEntity {
   private Integer loggedTime;
   private String loggedTimeDt;
   private OcsfProduct product;
+  private Integer receivedTime;
+  private String receivedTimeDt;
   private Integer transmitTime;
   private String transmitTimeDt;
   private Integer untruncatedSize;

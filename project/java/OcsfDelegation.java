@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -16,10 +16,14 @@ import lombok.*;
 @EqualsAndHashCode(callSuper=false)
 public class OcsfDelegation extends OcsfObjectBase {
 
+  private String audience;
   private Integer createdTime;
   private String createdTimeDt;
+  private Integer expirationTime;
+  private String expirationTimeDt;
   private String issuerUid;
   private String parentUid;
+  private List<String> scopes;
   private String uid;
 
 

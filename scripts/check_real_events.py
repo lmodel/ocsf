@@ -44,7 +44,7 @@ from tests.ocsf_rules import class_of, findings  # noqa: E402
 
 COMMIT = "ce0589ece917e9b9c018b795c8979ffb42072cad"
 TARBALL = f"https://codeload.github.com/ocsf/examples/tar.gz/{COMMIT}"
-VALIDATOR = "https://schema.ocsf.io/api/1.9.0/v2/validate"
+VALIDATOR = "https://schema.ocsf.io/api/1.10.0/v2/validate"
 COMMITTED = ROOT / "project" / "jsonschema" / "ocsf.schema.json"
 VERDICTS = ROOT / "tests" / "upstream" / "ocsf-examples-verdicts.json"
 USER_AGENT = "lmodel-ocsf-real-events"

@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -55,6 +55,7 @@ public class OcsfBaseEvent  {
   private List<OcsfAttestation> attestationList;
   private String action;
   private Integer actionId;
+  private List<OcsfFirewallRuleEvaluation> additionalFirewallRules;
   private List<OcsfAttack> attacks;
   private List<OcsfAuthorization> authorizations;
   private String confidence;

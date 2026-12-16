@@ -24,6 +24,43 @@
       "description": "The access mask in a platform-native format.",
       "type": "integer_t"
     },
+    "access_point_status": {
+      "caption": "Access Point Status",
+      "description": "The access point classification, normalized to the caption of the <code>access_point_status_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "access_point_status_id": {
+      "caption": "Access Point Status ID",
+      "description": "The classification assigned to an observed access point by a wireless intrusion detection or prevention system.",
+      "sibling": "access_point_status",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The classification is unknown."
+        },
+        "1": {
+          "caption": "Authorized",
+          "description": "The access point is a known, sanctioned device, for example an access point of the monitored infrastructure."
+        },
+        "2": {
+          "caption": "Unclassified",
+          "description": "The access point has been observed but not yet classified."
+        },
+        "3": {
+          "caption": "Rogue",
+          "description": "The access point is unsanctioned and is treated as a threat."
+        },
+        "4": {
+          "caption": "Contained",
+          "description": "The access point is being actively contained, over the air or on the wired network."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The classification is not mapped. See the <code>access_point_status</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
     "access_result": {
       "caption": "Access Check Result",
       "description": "The list of access check results.",
@@ -177,6 +214,12 @@
       "description": "The permissions that were granted in a platform-native format. See specific usage.",
       "type": "integer_t"
     },
+    "additional_firewall_rules": {
+      "caption": "Additional Security Control Rules",
+      "description": "Additional security control rule evaluations associated with the activity represented by the event. Excludes the evaluation represented by <code>firewall_rule</code>, when present. This array may be populated when <code>firewall_rule</code> is absent. Entries may represent separate evaluations of the same rule. The array does not imply evaluation order, a parent-child relationship, or a complete record of all evaluated rules.",
+      "type": "firewall_rule_evaluation",
+      "is_array": true
+    },
     "additional_restrictions": {
       "caption": "Additional Restrictions",
       "description": "The supplementary restrictions that may apply to an entity, by the virtue of a policy. See specific usage.",
@@ -221,6 +264,11 @@
       "description": "An autonomous AI agent that performs tasks under delegated authority. Distinguished from the OCSF <code>agent</code> object, which describes security sensors such as EDR and DLP tools.",
       "type": "ai_agent"
     },
+    "ai_capability": {
+      "caption": "AI Capability",
+      "description": "The AI capability - tool, resource, or prompt - invoked in the operation described by the event.",
+      "type": "ai_capability"
+    },
     "ai_model": {
       "caption": "AI Model",
       "description": "The AI Model object describes the characteristics of an AI/ML model. Examples include language models like GPT-4, embedding models like text-embedding-ada-002, and computer vision models like CLIP.",
@@ -241,6 +289,11 @@
       "description": "The originator or target role of the message.",
       "sibling": "ai_role",
       "type": "integer_t"
+    },
+    "ai_status": {
+      "caption": "AI Status",
+      "description": "The AI Status object contains per-operation outcome scalars reported by a model or agent runtime.",
+      "type": "ai_status"
     },
     "aircraft": {
       "caption": "Aircraft",
@@ -466,6 +519,18 @@
       "description": "The bitmask value that represents the file attributes.",
       "type": "integer_t"
     },
+    "audience": {
+      "caption": "Audience",
+      "description": "The service or resource a grant or token may be exercised against - the relying party that should accept it, and that should reject it if presented elsewhere. See specific usage.",
+      "source": "aud",
+      "type": "string_t",
+      "references": [
+        {
+          "description": "JSON Web Token (JWT) Audience Claim.",
+          "url": "https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3"
+        }
+      ]
+    },
     "auid": {
       "caption": "Audit User ID",
       "description": "The audit user assigned at login by the audit subsystem.",
@@ -597,6 +662,27 @@
       "description": "The average time span of an activity.",
       "type": "timespan"
     },
+    "band": {
+      "caption": "Band",
+      "description": "The radio frequency band, normalized to the caption of the <code>band_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "type": "string_t"
+    },
+    "band_id": {
+      "caption": "Band ID",
+      "description": "The normalized identifier of the radio frequency band. See specific usage.",
+      "sibling": "band",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The band is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The band is not mapped. See the <code>band</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
     "banner": {
       "caption": "Protocol Banner",
       "description": "The initial connection response that a messaging server receives after it connects to an email server.",
@@ -611,6 +697,11 @@
       "caption": "Base Score",
       "description": "The base score as reported by the event source. See specific usage.",
       "type": "float_t"
+    },
+    "baseline_fingerprint": {
+      "caption": "Baseline Fingerprint",
+      "description": "The fingerprint of the capability's declared contract as recorded at registration or approval time, by reference rather than by value. Compared against the contract presented at invocation to detect a declared contract that changed after approval.",
+      "type": "fingerprint"
     },
     "baselines": {
       "caption": "Baselines",
@@ -748,9 +839,19 @@
         }
       }
     },
+    "bssid": {
+      "caption": "BSSID",
+      "description": "The Basic Service Set Identifier, the address of the access point radio that serves a wireless network.",
+      "type": "mac_t"
+    },
     "build": {
       "caption": "OS Build",
       "description": "The operating system build number.",
+      "type": "string_t"
+    },
+    "building": {
+      "caption": "Building",
+      "description": "The building within the physical site where the activity occurred.",
       "type": "string_t"
     },
     "bulletin": {
@@ -826,6 +927,49 @@
       "caption": "Bytes Out",
       "description": "The number of bytes sent from the source to the destination.",
       "type": "long_t"
+    },
+    "bytes_processed": {
+      "caption": "Bytes Processed",
+      "description": "The number of bytes read or examined. See specific usage.",
+      "type": "long_t"
+    },
+    "bytes_written": {
+      "caption": "Bytes Written",
+      "description": "The number of bytes written to the destination. See specific usage.",
+      "type": "long_t"
+    },
+    "cache_scope": {
+      "caption": "Cache Scope",
+      "description": "The cache scope, normalized to the caption of the <code>cache_scope_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "sibling": "cache_scope_id",
+      "type": "string_t"
+    },
+    "cache_scope_id": {
+      "caption": "Cache Scope ID",
+      "description": "The normalized identifier of the declared cache scope, determining whether shared intermediaries may cache a result. See specific usage.",
+      "sibling": "cache_scope",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The cache scope is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The cache scope is not mapped. See the <code>cache_scope</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "cache_ttl": {
+      "caption": "Cache TTL",
+      "description": "The declared freshness window of a cacheable result, in milliseconds.",
+      "type": "long_t"
+    },
+    "call_stack": {
+      "caption": "Call Stack",
+      "description": "The call stack of the thread identified by <code>ptid</code>, captured at the time of the activity, as an ordered list of frames starting with the most recent call. Each frame is a return address written as the module path, followed by <code>!</code> and the symbol name when the symbol is known, then <code>+</code> and the offset. Numbers are decimal unless they end with <code>h</code>, which marks them as hexadecimal. For example: <code>C:\\Windows\\System32\\ntdll.dll+9d4c4h</code>, <code>C:\\Windows\\System32\\ntdll.dll!NtOpenProcess+14h</code> or <code>/usr/lib/x86_64-linux-gnu/libc.so.6!malloc+141</code>. A frame that is not backed by a loaded module is written as the address alone, for example <code>00000216A4C10F2Bh</code>.",
+      "type": "string_t",
+      "is_array": true
     },
     "campaign": {
       "caption": "Campaign",
@@ -1188,6 +1332,11 @@
       "description": "Identifier of an append-only chain, such as a forensic or audit log, that groups a sequence of attested events for independent verification. Stable for the lifetime of the chain.",
       "type": "string_t"
     },
+    "channel_number": {
+      "caption": "Channel Number",
+      "description": "The channel number. See specific usage.",
+      "type": "integer_t"
+    },
     "charter": {
       "caption": "Charter",
       "description": "A document defining the role, scope, and operating bounds of an entity. See specific usage.",
@@ -1540,7 +1689,7 @@
     },
     "confidence_score": {
       "caption": "Confidence Score",
-      "description": "The confidence score as reported by the event source.",
+      "description": "The confidence score. See specific usage.",
       "type": "integer_t"
     },
     "confidentiality": {
@@ -1981,6 +2130,21 @@
       "description": "The additional data that is associated with the event or object. See specific usage.",
       "type": "json_t"
     },
+    "data_bytes": {
+      "caption": "Total Data Bytes",
+      "description": "The total number of data bytes (in and out). See specific usage.",
+      "type": "long_t"
+    },
+    "data_bytes_in": {
+      "caption": "Data Bytes In",
+      "description": "The number of data bytes sent from the destination to the source. See specific usage.",
+      "type": "long_t"
+    },
+    "data_bytes_out": {
+      "caption": "Data Bytes Out",
+      "description": "The number of data bytes sent from the source to the destination. See specific usage.",
+      "type": "long_t"
+    },
     "data_classification": {
       "caption": "Data Classification",
       "description": "The Data Classification object includes information about data classification levels and data category types.",
@@ -2024,6 +2188,11 @@
           "description": "The data lifecycle state is not mapped. See the <code>data_lifecycle_state</code> attribute, which contains a data source specific value."
         }
       }
+    },
+    "data_rate": {
+      "caption": "Data Rate",
+      "description": "The negotiated physical layer data rate, in megabits per second. For example: <code>5.5</code> or <code>866.7</code>.",
+      "type": "float_t"
     },
     "data_security": {
       "caption": "Data Security",
@@ -2131,6 +2300,11 @@
       "caption": "Description",
       "description": "The description that pertains to the object or event. See specific usage.",
       "type": "string_t"
+    },
+    "desc_fingerprint": {
+      "caption": "Description Fingerprint",
+      "description": "The fingerprint identifying the declared natural-language description or instructions of a capability, by reference rather than by value. The <code>ai_capability</code> object carries no <code>desc</code> attribute; this fingerprints the model-visible manifest description presented at discovery. Descriptions are ingested into agent context at discovery and are therefore part of the capability's trust surface.",
+      "type": "fingerprint"
     },
     "desktop_display": {
       "caption": "Desktop Display",
@@ -2497,6 +2671,23 @@
       "caption": "DMARC Policy",
       "description": "The Domain-based Message Authentication, Reporting and Conformance (DMARC) policy status.",
       "type": "string_t"
+    },
+    "dns_additional": {
+      "caption": "DNS Additional Section",
+      "description": "The Additional section of a DNS message, containing supplementary resource records and an optional TSIG record. A DNS message has at most one TSIG record, available via <code>dns_additional.tsig</code>.",
+      "source": "Additional",
+      "type": "dns_section",
+      "references": [
+        {
+          "description": "RFC 2845 — Secret Key Transaction Authentication for DNS (TSIG).",
+          "url": "https://www.rfc-editor.org/rfc/rfc2845"
+        }
+      ]
+    },
+    "dns_zone": {
+      "caption": "DNS Zone",
+      "description": "The fully qualified name of the DNS zone, i.e., the zone apex. For example: <code>example.com</code>. See specific usage.",
+      "type": "hostname_t"
     },
     "dnssec_status": {
       "caption": "DNSSEC Status",
@@ -2875,6 +3066,11 @@
       "description": "The expiration time. See specific usage.",
       "type": "timestamp_t"
     },
+    "expire_interval": {
+      "caption": "Expire Interval",
+      "description": "The time interval after which a resource is no longer considered valid. See specific usage.",
+      "type": "timespan"
+    },
     "exploit_last_seen_time": {
       "caption": "Exploit Last Seen Time",
       "description": "The time when the exploit was most recently observed.",
@@ -3053,8 +3249,8 @@
       "is_array": true
     },
     "firewall_rule": {
-      "caption": "Firewall Rule",
-      "description": "The firewall rule that triggered the event.",
+      "caption": "Security Control Rule",
+      "description": "The security control rule to which the event-level action or disposition is attributed, when that attribution is known. Examples of security controls include firewalls, intrusion detection and prevention systems, network proxies, and endpoint protection systems.",
       "type": "firewall_rule"
     },
     "first_seen_time": {
@@ -3133,6 +3329,11 @@
       "description": "The list of communication flags, normalized to the captions of the flag_ids values. See specific usage.",
       "type": "string_t",
       "is_array": true
+    },
+    "floor": {
+      "caption": "Floor",
+      "description": "The floor or level within the building where the activity occurred.",
+      "type": "string_t"
     },
     "folder": {
       "caption": "Folder",
@@ -3427,6 +3628,41 @@
       "description": "The Integrated Circuit Card Identification of a mobile device. Typically it is a unique 18 to 22 digit number that identifies a SIM card.",
       "type": "string_t"
     },
+    "icmp_code": {
+      "caption": "ICMP Code",
+      "description": "The control message code, which qualifies <code>icmp_type</code>. Applies to both ICMP and ICMPv6 and, like <code>icmp_type</code>, is interpreted against the Internet Assigned Numbers Authority (IANA) registry for the protocol in use (IP protocol number <code>1</code> for ICMP, <code>58</code> for ICMPv6).",
+      "type": "integer_t",
+      "references": [
+        {
+          "description": "IANA Internet Control Message Protocol (ICMP) Parameters: type numbers and code fields",
+          "url": "https://www.iana.org/assignments/icmp-parameters/icmp-parameters.xhtml"
+        },
+        {
+          "description": "IANA Internet Control Message Protocol version 6 (ICMPv6) Parameters: type numbers and code fields",
+          "url": "https://www.iana.org/assignments/icmpv6-parameters/icmpv6-parameters.xhtml"
+        }
+      ]
+    },
+    "icmp_type": {
+      "caption": "ICMP Type",
+      "description": "The control message type. Applies to both ICMP and ICMPv6, which the Internet Assigned Numbers Authority (IANA) numbers in separate registries, so the same value can identify different messages: interpret it against the registry for the protocol in use (IP protocol number <code>1</code> for ICMP, <code>58</code> for ICMPv6). For example: <code>8</code> for an ICMP Echo Request, or <code>128</code> for an ICMPv6 Echo Request.",
+      "type": "integer_t",
+      "references": [
+        {
+          "description": "IANA Internet Control Message Protocol (ICMP) Parameters: type numbers and code fields",
+          "url": "https://www.iana.org/assignments/icmp-parameters/icmp-parameters.xhtml"
+        },
+        {
+          "description": "IANA Internet Control Message Protocol version 6 (ICMPv6) Parameters: type numbers and code fields",
+          "url": "https://www.iana.org/assignments/icmpv6-parameters/icmpv6-parameters.xhtml"
+        }
+      ]
+    },
+    "icmp_uid": {
+      "caption": "ICMP Identifier",
+      "description": "The identifier carried in an ICMP query message or an ICMPv6 informational message, such as an Echo Request or a Timestamp message, and repeated in the matching reply, used to correlate the request with its reply.",
+      "type": "integer_t"
+    },
     "identifier_cookie": {
       "caption": "Identifier Cookie",
       "description": "The client identifier cookie during client/server exchange.",
@@ -3577,11 +3813,26 @@
         "3": {
           "caption": "Queue APC"
         },
+        "4": {
+          "caption": "Ptrace",
+          "description": "The actor injected code using the process trace system call, for example by attaching to the target process and writing to its memory or registers with <code>PTRACE_POKETEXT</code>, <code>PTRACE_POKEDATA</code> or <code>PTRACE_SETREGS</code>."
+        },
         "99": {
           "caption": "Other",
           "description": "The injection type is not mapped. See the <code>injection_type</code> attribute, which contains a data source specific value."
         }
-      }
+      },
+      "references": [
+        {
+          "description": "ptrace(2), process trace system call",
+          "url": "https://man7.org/linux/man-pages/man2/ptrace.2.html"
+        }
+      ]
+    },
+    "input_schema_fingerprint": {
+      "caption": "Input Schema Fingerprint",
+      "description": "The fingerprint identifying the declared input contract (schema) of a capability, by reference rather than by value.",
+      "type": "fingerprint"
     },
     "install_state": {
       "caption": "Install State",
@@ -3697,6 +3948,11 @@
       "description": "The IP address, in either IPv4 or IPv6 format.",
       "type": "ip_t"
     },
+    "is_access_point_on_wired_network": {
+      "caption": "Access Point On Wired Network",
+      "description": "Indicates that the observed access point was also detected on the monitored wired network, for example by a wireless intrusion detection or prevention system. It applies to an observed access point, not to a client, and distinguishes an access point attached to the monitored infrastructure from a neighboring one.",
+      "type": "boolean_t"
+    },
     "is_alert": {
       "caption": "Alert",
       "description": "Indicates that the event is considered to be an alertable signal.",
@@ -3705,6 +3961,11 @@
     "is_applied": {
       "caption": "Applied",
       "description": "A determination if a policy, rule, or enforcement action was applied.",
+      "type": "boolean_t"
+    },
+    "is_armed": {
+      "caption": "Armed",
+      "description": "Indicates whether the intrusion detection or alarm system protecting the site zone was armed (active) at the time of the event. <code>false</code> means it was disarmed.",
       "type": "boolean_t"
     },
     "is_backed_up": {
@@ -3722,6 +3983,11 @@
       "description": "The event occurred on a compliant device.",
       "type": "boolean_t"
     },
+    "is_declared_incident": {
+      "caption": "Declared Incident",
+      "description": "Indicates that the Finding (or Incident Finding) is declared to be an incident, subject to the meaning of incident to an organization.",
+      "type": "boolean_t"
+    },
     "is_default": {
       "caption": "Default Value",
       "description": "The indication of whether the value is from a default value name. For example, the value name could be missing.",
@@ -3732,6 +3998,11 @@
       "description": "Indicates if the entity was deleted. See specific usage.",
       "type": "boolean_t"
     },
+    "is_destructive": {
+      "caption": "Destructive",
+      "description": "Indicates that an operation or capability may perform destructive updates. See specific usage.",
+      "type": "boolean_t"
+    },
     "is_directed": {
       "caption": "Directed",
       "description": "Indicates if the entity has directionality. See specific usage.",
@@ -3740,6 +4011,11 @@
     "is_disabled": {
       "caption": "Disabled",
       "description": "Indicates if the entity is disabled. See specific usage.",
+      "type": "boolean_t"
+    },
+    "is_elevated": {
+      "caption": "Elevated",
+      "description": "Indicates that the object has elevated privileges. See specific usage.",
       "type": "boolean_t"
     },
     "is_encrypted": {
@@ -3762,6 +4038,11 @@
       "description": "Indicates whether group provisioning is automated (e.g., for a SCIM resource). See specific usage.",
       "type": "boolean_t"
     },
+    "is_hidden": {
+      "caption": "Hidden",
+      "description": "Indicates that the object is hidden. See specific usage.",
+      "type": "boolean_t"
+    },
     "is_hotp": {
       "caption": "HMAC-based One-time Password (HOTP)",
       "description": "Whether the authentication factor is an HMAC-based One-time Password (HOTP).",
@@ -3770,6 +4051,11 @@
     "is_http_only": {
       "caption": "HTTP Only",
       "description": "This attribute prevents the cookie from being accessed via JavaScript.",
+      "type": "boolean_t"
+    },
+    "is_idempotent": {
+      "caption": "Idempotent",
+      "description": "Indicates that repeated invocations with the same arguments have no additional effect. See specific usage.",
       "type": "boolean_t"
     },
     "is_locked": {
@@ -3807,9 +4093,19 @@
       "description": "Indicates whether synchronization with an on-premises directory service is enabled. For example, Microsoft Entra Connect.",
       "type": "boolean_t"
     },
+    "is_open_world": {
+      "caption": "Open World",
+      "description": "Indicates interaction with an open world of external entities rather than a closed domain. See specific usage.",
+      "type": "boolean_t"
+    },
     "is_personal": {
       "caption": "Personal Device",
       "description": "The event occurred on a personal device.",
+      "type": "boolean_t"
+    },
+    "is_privileged": {
+      "caption": "Privileged",
+      "description": "Indicates if the entity has elevated privileges. See specific usage.",
       "type": "boolean_t"
     },
     "is_public": {
@@ -4214,6 +4510,63 @@
       "description": "The URL pointing to the license applied on package or software. This is typically a <code>LICENSE.md</code> file within a repository.",
       "type": "url_t"
     },
+    "likelihood": {
+      "caption": "Likelihood",
+      "description": "The likelihood, normalized to the caption of the <code>likelihood_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "likelihood_id": {
+      "caption": "Likelihood ID",
+      "description": "The normalized likelihood of the finding, representing a subjective assessment of the probability that the reported threat activity will occur or succeed.",
+      "sibling": "likelihood",
+      "source": "likelihood of occurrence",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The normalized likelihood is unknown."
+        },
+        "1": {
+          "caption": "Very Low",
+          "description": "The probability that the reported threat activity will occur or succeed is very low."
+        },
+        "2": {
+          "caption": "Low",
+          "description": "The probability that the reported threat activity will occur or succeed is low."
+        },
+        "3": {
+          "caption": "Moderate",
+          "description": "The probability that the reported threat activity will occur or succeed is moderate."
+        },
+        "4": {
+          "caption": "High",
+          "description": "The probability that the reported threat activity will occur or succeed is high."
+        },
+        "5": {
+          "caption": "Very High",
+          "description": "The probability that the reported threat activity will occur or succeed is very high."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The likelihood is not mapped to the defined enum values. See the <code>likelihood</code> attribute, which contains a data source specific value."
+        }
+      },
+      "references": [
+        {
+          "description": "NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments",
+          "url": "https://doi.org/10.6028/NIST.SP.800-30r1"
+        },
+        {
+          "description": "NIST Computer Security Resource Center",
+          "url": "https://csrc.nist.gov/glossary/term/likelihood"
+        }
+      ]
+    },
+    "likelihood_score": {
+      "caption": "Likelihood Score",
+      "description": "The likelihood score as reported by the event source.",
+      "type": "integer_t"
+    },
     "lineage": {
       "caption": "Lineage",
       "description": "The lineage of the process, represented by a list of paths for each ancestor process. For example: <code>['/usr/sbin/sshd', '/usr/bin/bash', '/usr/bin/whoami']</code>.",
@@ -4262,6 +4615,132 @@
       "description": "A list of detailed geographical locations.",
       "type": "location",
       "is_array": true
+    },
+    "log_facility": {
+      "caption": "Log Facility",
+      "description": "The syslog facility, normalized to the caption of the <code>log_facility_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "log_facility_id": {
+      "caption": "Log Facility ID",
+      "description": "The facility of the source syslog message, identifying the originating subsystem that generated it. The facility is independent of severity and is not recoverable from <code>severity_id</code>. A relay may rewrite or regenerate a message, so this reflects the source (original) facility rather than a value guaranteed to be stable across hops, and it should be populated only when the source is syslog or an equivalent facility mapping is unambiguous. There is no <code>Unknown</code> value: <code>0</code> is the kernel (<code>kern</code>) facility, so an absent or malformed PRI must not be mapped to <code>0</code>; use <code>99</code> (Other) for a known nonstandard or source-defined facility.",
+      "sibling": "log_facility",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "kern",
+          "description": "Kernel messages."
+        },
+        "1": {
+          "caption": "user",
+          "description": "User-level messages."
+        },
+        "2": {
+          "caption": "mail",
+          "description": "Mail system."
+        },
+        "3": {
+          "caption": "daemon",
+          "description": "System daemons."
+        },
+        "4": {
+          "caption": "auth",
+          "description": "Security and authorization messages."
+        },
+        "5": {
+          "caption": "syslog",
+          "description": "Messages generated internally by the syslog process."
+        },
+        "6": {
+          "caption": "lpr",
+          "description": "Line printer subsystem."
+        },
+        "7": {
+          "caption": "news",
+          "description": "Network news subsystem."
+        },
+        "8": {
+          "caption": "uucp",
+          "description": "UUCP subsystem."
+        },
+        "9": {
+          "caption": "cron",
+          "description": "Clock daemon."
+        },
+        "10": {
+          "caption": "authpriv",
+          "description": "Security and authorization messages, distinguished from facility 4 by convention and conventionally reserved for privileged access."
+        },
+        "11": {
+          "caption": "ftp",
+          "description": "FTP daemon."
+        },
+        "12": {
+          "caption": "ntp",
+          "description": "NTP subsystem."
+        },
+        "13": {
+          "caption": "audit",
+          "description": "Log audit."
+        },
+        "14": {
+          "caption": "console",
+          "description": "Console messages, per the RFC 5427 SyslogFacility mapping. RFC 5424 Table 1 lists facility 14 as 'log alert'."
+        },
+        "15": {
+          "caption": "cron2",
+          "description": "A second cron or clock daemon facility used by some systems such as Solaris, distinct from facility 9, per the RFC 5427 SyslogFacility mapping. RFC 5424 Table 1 lists facility 15 as 'clock daemon'."
+        },
+        "16": {
+          "caption": "local0",
+          "description": "Local use 0."
+        },
+        "17": {
+          "caption": "local1",
+          "description": "Local use 1."
+        },
+        "18": {
+          "caption": "local2",
+          "description": "Local use 2."
+        },
+        "19": {
+          "caption": "local3",
+          "description": "Local use 3."
+        },
+        "20": {
+          "caption": "local4",
+          "description": "Local use 4."
+        },
+        "21": {
+          "caption": "local5",
+          "description": "Local use 5."
+        },
+        "22": {
+          "caption": "local6",
+          "description": "Local use 6."
+        },
+        "23": {
+          "caption": "local7",
+          "description": "Local use 7."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The facility is not mapped. See the <code>log_facility</code> attribute, which contains a data source specific value."
+        }
+      },
+      "references": [
+        {
+          "description": "RFC 5424, Section 6.2.1, Syslog Message Facility (numeric facility range)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5424#section-6.2.1"
+        },
+        {
+          "description": "RFC 5427, SyslogFacility textual convention (canonical facility label-to-code mapping)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5427"
+        }
+      ],
+      "suppress_checks": [
+        "enum_convention"
+      ]
     },
     "log_format": {
       "caption": "Log Format",
@@ -4536,6 +5015,11 @@
       "description": "The Multipurpose Internet Mail Extensions (MIME) type of the data, if applicable.  See specific usage.",
       "type": "string_t"
     },
+    "minimum_ttl": {
+      "caption": "Minimum TTL",
+      "description": "The minimum time-to-live (TTL). See specific usage.",
+      "type": "timespan"
+    },
     "mitigation": {
       "caption": "MITRE Mitigation",
       "description": "The Mitigation object describes the MITRE ATT&CK® or ATLAS™ Mitigation ID and/or name that is associated to an attack.",
@@ -4659,6 +5143,11 @@
       "type": "node",
       "is_array": true
     },
+    "noise_floor": {
+      "caption": "Noise Floor",
+      "description": "The measured background noise power, in decibel-milliwatts.",
+      "type": "integer_t"
+    },
     "notes": {
       "caption": "Notes",
       "description": "Additional notes related to the event or object. See specific usage.",
@@ -4693,6 +5182,11 @@
     "num_processes": {
       "caption": "Scanned Processes",
       "description": "The number of processes scanned.",
+      "type": "integer_t"
+    },
+    "num_records": {
+      "caption": "Number of Records",
+      "description": "The number of records. See specific usage.",
       "type": "integer_t"
     },
     "num_registry_items": {
@@ -4923,6 +5417,11 @@
       "description": "The alternate identifier for an entity's unique identifier. For example, its Active Directory OU DN or AWS OU ID.",
       "type": "string_t"
     },
+    "output_schema_fingerprint": {
+      "caption": "Output Schema Fingerprint",
+      "description": "The fingerprint identifying the declared output contract (schema) of a capability, by reference rather than by value.",
+      "type": "fingerprint"
+    },
     "overall_score": {
       "caption": "Overall Score",
       "description": "The overall score as reported by the event source. See specific usage.",
@@ -5072,6 +5571,27 @@
       "type": "permission_analysis_result",
       "is_array": true
     },
+    "permission_result": {
+      "caption": "Permission Result",
+      "description": "The outcome of a permission check, normalized to the caption of the <code>permission_result_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "permission_result_id": {
+      "caption": "Permission Result ID",
+      "description": "The normalized outcome of a permission check. See specific usage.",
+      "sibling": "permission_result",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The permission check outcome could not be determined, so the authorization state of the operation is not established."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The permission result is not mapped. See the <code>permission_result</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
     "phase": {
       "caption": "Kill Chain Phase",
       "description": "The cyber kill chain phase.",
@@ -5142,6 +5662,11 @@
       "description": "The numeric physical orientation of display.",
       "type": "integer_t"
     },
+    "physical_site": {
+      "caption": "Physical Site",
+      "description": "The physical site where the activity occurred, and the location within it.",
+      "type": "physical_site"
+    },
     "physical_width": {
       "caption": "Physical Width",
       "description": "The numeric physical width of display.",
@@ -5194,6 +5719,62 @@
       "description": "The value before. See specific usage.",
       "type": "string_t"
     },
+    "preauth_type": {
+      "caption": "Pre-Authentication Type",
+      "description": "The method the client used to pre-authenticate to the authentication service before a ticket was issued, normalized to the caption of the <code>preauth_type_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "preauth_type_id": {
+      "caption": "Pre-Authentication Type ID",
+      "description": "The normalized identifier of the method the client used to pre-authenticate to the authentication service before a ticket was issued. For Kerberos, this is the pre-authentication data (PA-DATA) type of the initial authentication request.",
+      "sibling": "preauth_type",
+      "source": "padata-type",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The pre-authentication type is unknown."
+        },
+        "1": {
+          "caption": "None",
+          "description": "No pre-authentication was performed. For Kerberos, the account does not require pre-authentication, so the authentication service reply can be requested without proof of the client key."
+        },
+        "2": {
+          "caption": "Encrypted Timestamp",
+          "description": "The client proved knowledge of its long-term key by encrypting a timestamp, the Kerberos <code>PA-ENC-TIMESTAMP</code> type. This is the usual password based method."
+        },
+        "3": {
+          "caption": "Public Key",
+          "description": "The client authenticated with a certificate and its private key, the Kerberos PKINIT types <code>PA-PK-AS-REQ</code> and <code>PA-PK-AS-REP</code>, including their older forms. For example, a smart card logon."
+        },
+        "4": {
+          "caption": "Encrypted Challenge",
+          "description": "The client answered an encrypted challenge inside an armored channel, the Kerberos FAST type <code>PA-ENCRYPTED-CHALLENGE</code>."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The pre-authentication type is not mapped. See the <code>preauth_type</code> attribute, which contains an event source specific value."
+        }
+      },
+      "references": [
+        {
+          "description": "RFC 4120, The Kerberos Network Authentication Service (V5), Section 5.2.7 (PA-DATA) and Section 7.5.2 (PreAuthentication Data Types)",
+          "url": "https://www.rfc-editor.org/rfc/rfc4120"
+        },
+        {
+          "description": "RFC 4556, Public Key Cryptography for Initial Authentication in Kerberos (PKINIT)",
+          "url": "https://www.rfc-editor.org/rfc/rfc4556"
+        },
+        {
+          "description": "RFC 6113, A Generalized Framework for Kerberos Pre-Authentication (FAST and PA-ENCRYPTED-CHALLENGE)",
+          "url": "https://www.rfc-editor.org/rfc/rfc6113"
+        },
+        {
+          "description": "IANA Kerberos Parameters, Pre-authentication and Typed Data registry",
+          "url": "https://www.iana.org/assignments/kerberos-parameters/kerberos-parameters.xhtml"
+        }
+      ]
+    },
     "precision": {
       "caption": "Precision",
       "description": "The numeric precision. See specific usage.",
@@ -5243,6 +5824,11 @@
       "description": "The previous security states. See specific usage.",
       "type": "security_state",
       "is_array": true
+    },
+    "primary_server": {
+      "caption": "Primary Server",
+      "description": "The primary server for a resource. See specific usage.",
+      "type": "string_t"
     },
     "priority": {
       "caption": "Priority",
@@ -5347,6 +5933,53 @@
       "description": "Details about the programmatic credential (API key, service account key, access token, certificate). See specific usage.",
       "type": "programmatic_credential",
       "is_array": true
+    },
+    "progress_current": {
+      "caption": "Progress Current",
+      "description": "The units of work completed so far, counted in <code>progress_unit</code>.",
+      "type": "long_t"
+    },
+    "progress_total": {
+      "caption": "Progress Total",
+      "description": "The total units of work, counted in <code>progress_unit</code>.",
+      "type": "long_t"
+    },
+    "progress_unit": {
+      "caption": "Progress Unit",
+      "description": "The unit that <code>progress_current</code> and <code>progress_total</code> are counted in, normalized to the caption of the <code>progress_unit_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "progress_unit_id": {
+      "caption": "Progress Unit ID",
+      "description": "The normalized identifier of the unit that <code>progress_current</code> and <code>progress_total</code> are counted in.",
+      "sibling": "progress_unit",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The unit is unknown."
+        },
+        "1": {
+          "caption": "Bytes",
+          "description": "Bytes of data."
+        },
+        "2": {
+          "caption": "Files",
+          "description": "Files or file-system objects."
+        },
+        "3": {
+          "caption": "Records",
+          "description": "Records, such as database rows, documents, or log records."
+        },
+        "4": {
+          "caption": "Items",
+          "description": "Generic countable items or work units."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The unit is not mapped. See the <code>progress_unit</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "project_uid": {
       "caption": "Project ID",
@@ -5655,6 +6288,11 @@
         }
       }
     },
+    "queue_name": {
+      "caption": "Queue Name",
+      "description": "The name of the queue that the work was dispatched to. See specific usage.",
+      "type": "string_t"
+    },
     "radius": {
       "caption": "Radius",
       "description": "Farthest horizontal distance from the reported location at which any UA in a group may be located (meters). Also allows defining the area where an Intent-Based Network Participant operation is taking place. Default: 0 m.",
@@ -5721,6 +6359,11 @@
       "description": "The read count. See specific usage.",
       "type": "integer_t"
     },
+    "received_time": {
+      "caption": "Received Time",
+      "description": "The time when an event was received. See specific usage.",
+      "type": "timestamp_t"
+    },
     "record_index_in_array": {
       "caption": "Record Index in Array",
       "description": "The index of the record in the array of records.",
@@ -5742,6 +6385,11 @@
       "caption": "HTTP Referrer",
       "description": "The request header that identifies the address of the previous web page, which is linked to the current web page or resource being requested.",
       "type": "string_t"
+    },
+    "refresh_interval": {
+      "caption": "Refresh Interval",
+      "description": "The time interval before a resource should be refreshed. See specific usage.",
+      "type": "timespan"
     },
     "region": {
       "caption": "Region",
@@ -5923,6 +6571,11 @@
       "type": "string_t",
       "is_array": true
     },
+    "resolved_time": {
+      "caption": "Resolved Time",
+      "description": "The time a finding, incident or activity was resolved. See specific usage.",
+      "type": "timestamp_t"
+    },
     "resource": {
       "caption": "Resource",
       "description": "The target resource.",
@@ -5976,6 +6629,16 @@
       "caption": "Response Time",
       "description": "The Domain Name System (DNS) response time.",
       "type": "timestamp_t"
+    },
+    "responsible_party": {
+      "caption": "Responsible Party",
+      "description": "The party responsible for a resource. See specific usage.",
+      "type": "string_t"
+    },
+    "retry_interval": {
+      "caption": "Retry Interval",
+      "description": "The time interval before a failed operation should be retried. See specific usage.",
+      "type": "timespan"
     },
     "return_path": {
       "caption": "Return Path",
@@ -6350,6 +7013,27 @@
         }
       }
     },
+    "security_protocol": {
+      "caption": "Security Protocol",
+      "description": "The security protocol, normalized to the caption of the <code>security_protocol_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "type": "string_t"
+    },
+    "security_protocol_id": {
+      "caption": "Security Protocol ID",
+      "description": "The normalized identifier of the security protocol. See specific usage.",
+      "sibling": "security_protocol",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The security protocol is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The security protocol is not mapped. See the <code>security_protocol</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
     "security_questions": {
       "caption": "Security Questions",
       "description": "The question(s) provided to user for a question-based authentication factor.",
@@ -6503,6 +7187,11 @@
       "description": "The authenticated user or service session.",
       "type": "session"
     },
+    "session_key_encryption_details": {
+      "caption": "Session Key Encryption Details",
+      "description": "The encryption details of the session key, when these are reported separately from the content or ticket encryption. See specific usage.",
+      "type": "encryption_details"
+    },
     "severity": {
       "caption": "Severity",
       "description": "The event/finding severity label, normalized to the caption of the <code>severity_id</code> value. When <code>severity_id</code> is <code>99</code> (Other), this attribute <b>must</b> contain the source-specific severity label. For all other values, this should match the caption defined for that <code>severity_id</code> enum value (e.g., <code>\"High\"</code> for <code>severity_id: 4</code>).",
@@ -6548,6 +7237,21 @@
         }
       }
     },
+    "shannon_entropy": {
+      "caption": "Shannon Entropy",
+      "description": "The Shannon entropy absolute value. For file content, with an alphabet size of 256, the measure is bits per byte over the distribution of byte values, ranging from <code>0.0</code> to <code>8.0</code>. For domain names, with an alphabet size of 37 (26 characters, 10 numbers, hyphen), the maximum value is 5.2. For files, values close to maximum indicate content that is compressed, encrypted, or packed, while plain text and uncompressed data typically score lower. For domain names, a high entropy can be indicative of automated generation by malware or a phishing kit.",
+      "type": "float_t",
+      "references": [
+        {
+          "description": "Shannon, C. E. (1948). A Mathematical Theory of Communication. Bell System Technical Journal, 27(3), 379-423.",
+          "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x"
+        },
+        {
+          "description": "Lyda, R. and Hamrock, J. (2007). Using Entropy Analysis to Find Encrypted and Packed Malware. IEEE Security and Privacy, 5(2), 40-45. Computes entropy in bits per byte over file content.",
+          "url": "https://doi.org/10.1109/MSP.2007.48"
+        }
+      ]
+    },
     "share": {
       "caption": "Share",
       "description": "The share name. See specific usage.",
@@ -6588,6 +7292,16 @@
       "description": "The short description that pertains to the object or event. See specific usage.",
       "type": "string_t"
     },
+    "signal_noise_ratio": {
+      "caption": "Signal-to-Noise Ratio",
+      "description": "The power of the received radio signal relative to the noise floor, in decibels (dB).",
+      "type": "integer_t"
+    },
+    "signal_strength": {
+      "caption": "Signal Strength",
+      "description": "The measured power of the received radio signal, in decibel-milliwatts.",
+      "type": "integer_t"
+    },
     "signature": {
       "caption": "Digital Signature",
       "description": "The digital signature of the file.",
@@ -6598,6 +7312,11 @@
       "description": "A collection of <code>Digital Signature</code> objects.",
       "type": "digital_signature",
       "is_array": true
+    },
+    "site_zone": {
+      "caption": "Site Zone",
+      "description": "The site zone where the activity occurred: a defined area within a physical site that shares a common security posture.",
+      "type": "site_zone"
     },
     "size": {
       "caption": "Size",
@@ -6645,6 +7364,11 @@
       "caption": "Server Name Indication",
       "description": " The Server Name Indication (SNI) extension sent by the client.",
       "type": "string_t"
+    },
+    "soa": {
+      "caption": "SOA Record",
+      "description": "The DNS SOA (Start of Authority) record. See specific usage.",
+      "type": "dns_soa"
     },
     "software_components": {
       "caption": "Software Components",
@@ -6723,10 +7447,20 @@
       "description": "The URL pointing towards the source of an entity. See specific usage.",
       "type": "url_t"
     },
+    "ssid": {
+      "caption": "SSID",
+      "description": "The Service Set Identifier, the advertised name of a wireless network.",
+      "type": "string_t"
+    },
     "sso": {
       "caption": "SSO",
       "description": "The Single Sign-On (SSO) object provides a structure for normalizing SSO attributes, configuration, and/or settings from Identity Providers.",
       "type": "sso"
+    },
+    "standard": {
+      "caption": "Standard",
+      "description": "The published standard that the link conforms to. See specific usage.",
+      "type": "string_t"
     },
     "standards": {
       "caption": "Compliance Standards: List",
@@ -6872,6 +7606,51 @@
         "99": {
           "caption": "Other",
           "description": "The status is not mapped. See the <code>status</code> attribute, which contains a data source specific value."
+        }
+      }
+    },
+    "stop_reason": {
+      "caption": "Stop Reason",
+      "description": "The reason an operation stopped, normalized to the caption of the <code>stop_reason_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "stop_reason_id": {
+      "caption": "Stop Reason ID",
+      "description": "The normalized reason an operation stopped.",
+      "sibling": "stop_reason",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The completion ended without the producer being able to determine why, so the state of the operation at termination is not established."
+        },
+        "1": {
+          "caption": "End of Turn",
+          "description": "The model reached the end of its turn: it completed its response naturally or emitted a configured stop sequence, and is not waiting on anything further."
+        },
+        "2": {
+          "caption": "Token Limit",
+          "description": "The completion was truncated by a token or length limit before the model finished, so the response is incomplete."
+        },
+        "3": {
+          "caption": "Tool Use",
+          "description": "The completion paused to invoke a tool. The turn is not finished; the model expects the tool result and will continue."
+        },
+        "4": {
+          "caption": "Session Stop",
+          "description": "The completion ended because the session or connection carrying it terminated - for example the caller cancelled, the client disconnected, or the transport closed - rather than because the model reached a stopping point. The session state at termination is therefore known, which distinguishes this from <code>Unknown</code> and lets a consumer decide whether the operation needs investigation or can simply be reclaimed."
+        },
+        "5": {
+          "caption": "Content Filter",
+          "description": "The completion was stopped by a safety, policy, or content moderation mechanism rather than by the model reaching a stopping point or by the caller. This includes a refusal raised by a safety classifier and a guardrail intervening on the request or the response."
+        },
+        "6": {
+          "caption": "Sub-Agent Stop",
+          "description": "The completion ended because the sub-agent performing it was stopped - the parent agent terminated the child, the child's task was cancelled, or the sub-agent's budget or step limit was exhausted - rather than because the model reached a stopping point. Distinct from <code>Session Stop</code>, which is the session or transport carrying the completion terminating. Not for use on an event that itself records a sub-agent stopping; on such an event this attribute records why that sub-agent stopped."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The stop reason is not mapped. See the <code>stop_reason</code> attribute, which contains a data source specific value."
         }
       }
     },
@@ -7061,6 +7840,11 @@
       "description": "The target of the event or object. See specific usage.",
       "type": "string_t"
     },
+    "task_uid": {
+      "caption": "Task UID",
+      "description": "The unique identifier of a long-running task, correlating an originating call with subsequent task lifecycle events.",
+      "type": "string_t"
+    },
     "tcp_flags": {
       "caption": "TCP Flags",
       "description": "The network connection TCP header flags (i.e., control bits).",
@@ -7157,6 +7941,113 @@
       "description": "The time when the entity was terminated. See specific usage.",
       "type": "timestamp_t"
     },
+    "terminating_signal": {
+      "caption": "Terminating Signal",
+      "description": "The name of the signal that terminated the process, or that was sent to terminate it, normalized to the caption of the <code>terminating_signal_id</code> value. In the case of 'Other', it is defined by the event source.",
+      "type": "string_t"
+    },
+    "terminating_signal_id": {
+      "caption": "Terminating Signal ID",
+      "description": "The normalized identifier of the signal that terminated the process, or that was sent to terminate it. Signals are defined by POSIX and are used on Unix-like operating systems. The values follow the Linux signal numbers on x86 and ARM processors. Signal numbers differ between processor architectures and operating systems, so on other platforms the signal is mapped by its name. Only the POSIX signals whose default action is to terminate the process are listed; any other signal maps to 'Other'.",
+      "sibling": "terminating_signal",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The signal is unknown."
+        },
+        "1": {
+          "caption": "SIGHUP",
+          "description": "Hangup. The controlling terminal was closed or its controlling process ended."
+        },
+        "2": {
+          "caption": "SIGINT",
+          "description": "Terminal interrupt signal, for example Ctrl+C."
+        },
+        "3": {
+          "caption": "SIGQUIT",
+          "description": "Terminal quit signal. The process ends with a core dump."
+        },
+        "4": {
+          "caption": "SIGILL",
+          "description": "Illegal instruction. The process ends with a core dump."
+        },
+        "5": {
+          "caption": "SIGTRAP",
+          "description": "Trace or breakpoint trap. The process ends with a core dump."
+        },
+        "6": {
+          "caption": "SIGABRT",
+          "description": "Process abort signal, for example from <code>abort()</code>. The process ends with a core dump."
+        },
+        "7": {
+          "caption": "SIGBUS",
+          "description": "Access to an undefined portion of a memory object. The process ends with a core dump."
+        },
+        "8": {
+          "caption": "SIGFPE",
+          "description": "Erroneous arithmetic operation. The process ends with a core dump."
+        },
+        "9": {
+          "caption": "SIGKILL",
+          "description": "Kill signal. It cannot be caught or ignored."
+        },
+        "10": {
+          "caption": "SIGUSR1",
+          "description": "User-defined signal 1."
+        },
+        "11": {
+          "caption": "SIGSEGV",
+          "description": "Invalid memory reference. The process ends with a core dump."
+        },
+        "12": {
+          "caption": "SIGUSR2",
+          "description": "User-defined signal 2."
+        },
+        "13": {
+          "caption": "SIGPIPE",
+          "description": "Write on a pipe with no one to read it."
+        },
+        "14": {
+          "caption": "SIGALRM",
+          "description": "Alarm clock."
+        },
+        "15": {
+          "caption": "SIGTERM",
+          "description": "Termination signal. This is the default signal sent to ask a process to end."
+        },
+        "24": {
+          "caption": "SIGXCPU",
+          "description": "CPU time limit exceeded. The process ends with a core dump."
+        },
+        "25": {
+          "caption": "SIGXFSZ",
+          "description": "File size limit exceeded. The process ends with a core dump."
+        },
+        "26": {
+          "caption": "SIGVTALRM",
+          "description": "Virtual timer expired."
+        },
+        "31": {
+          "caption": "SIGSYS",
+          "description": "Bad system call. The process ends with a core dump."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The signal is not mapped. See the <code>terminating_signal</code> attribute, which contains an event source specific value, for example a real-time signal."
+        }
+      },
+      "references": [
+        {
+          "description": "signal(7), overview of signals and signal numbers by architecture",
+          "url": "https://man7.org/linux/man-pages/man7/signal.7.html"
+        },
+        {
+          "description": "POSIX signal.h, standard signals and their default actions",
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/signal.h.html"
+        }
+      ]
+    },
     "threat_actor": {
       "caption": "Threat Actor",
       "description": "A threat actor is an individual or group that conducts malicious cyber activities, often with financial, political, or ideological motives.",
@@ -7167,6 +8058,11 @@
           "url": "https://stixproject.github.io/data-model/1.2/ta/ThreatActorType/"
         }
       ]
+    },
+    "throughput": {
+      "caption": "Throughput",
+      "description": "The rate at which data was processed. See specific usage.",
+      "type": "long_t"
     },
     "ticket": {
       "caption": "Ticket",
@@ -7313,6 +8209,17 @@
       "description": "The unique identifier of the transaction.",
       "type": "string_t"
     },
+    "transfer_type": {
+      "caption": "Transfer Type",
+      "description": "The type of transfer, normalized to the caption of the <code>transfer_type_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "type": "string_t"
+    },
+    "transfer_type_id": {
+      "caption": "Transfer Type ID",
+      "description": "The normalized identifier of the transfer type. See specific usage.",
+      "sibling": "transfer_type",
+      "type": "integer_t"
+    },
     "transformation_info_list": {
       "caption": "Transformation Info",
       "description": "An array of transformation info that describes the mappings or transforms applied to the data.",
@@ -7323,6 +8230,28 @@
       "caption": "Transmission Time",
       "description": "The event transmission time from one device to another.  See specific usage.",
       "type": "timestamp_t"
+    },
+    "transport": {
+      "caption": "Transport",
+      "description": "The transport, normalized to the caption of the <code>transport_id</code> value. In the case of 'Other', it is defined by the event source. See specific usage.",
+      "sibling": "transport_id",
+      "type": "string_t"
+    },
+    "transport_id": {
+      "caption": "Transport ID",
+      "description": "The normalized identifier of the transport binding used to reach a serving system. See specific usage.",
+      "sibling": "transport",
+      "type": "integer_t",
+      "enum": {
+        "0": {
+          "caption": "Unknown",
+          "description": "The transport is unknown."
+        },
+        "99": {
+          "caption": "Other",
+          "description": "The transport is not mapped. See the <code>transport</code> attribute, which contains a data source specific value."
+        }
+      }
     },
     "tree_uid": {
       "caption": "Tree UID",
@@ -7518,6 +8447,11 @@
       "caption": "Updated Role",
       "description": "The updated role. See specific usage.",
       "type": "iam_role"
+    },
+    "updated_soa": {
+      "caption": "Updated SOA Record",
+      "description": "The DNS SOA (Start of Authority) record after the change. See specific usage.",
+      "type": "dns_soa"
     },
     "updated_user": {
       "caption": "Updated User",
@@ -7783,6 +8717,11 @@
       "description": "The resources of a WHOIS record for a given domain. This can include domain names, IP address blocks, autonomous system information, and/or contact and registration information for a domain.",
       "type": "whois"
     },
+    "wifi": {
+      "caption": "Wireless Network",
+      "description": "The wireless network attributes.",
+      "type": "wifi"
+    },
     "working_directory": {
       "caption": "Working Directory",
       "description": "The working directory of a process.",
@@ -7844,7 +8783,7 @@
       "datetime_t": {
         "caption": "Datetime",
         "description": "The Internet Date/Time format as defined in RFC 3339. For example:<br><code>2024-09-10T23:20:50.520Z</code>,<br><code>2024-09-10 23:20:50.520789Z</code>.",
-        "regex": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?([Zz]|[\\+-]\\d{2}:\\d{2})?$",
+        "regex": "^\\d{4}-\\d{2}-\\d{2}[Tt ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?([Zz]|[\\+-]\\d{2}:\\d{2})?$",
         "type": "string_t",
         "type_name": "String",
         "references": [
@@ -7858,14 +8797,14 @@
         "observable": 5,
         "caption": "Email Address",
         "description": "Email address. For example:<br><code>john_doe@example.com</code>.",
-        "regex": "^[a-zA-Z0-9!#$%&'*+-/=?^_`{|}~.]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$",
+        "regex": "^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$",
         "type": "string_t",
         "type_name": "String"
       },
       "file_hash_t": {
         "observable": 8,
         "caption": "Hash",
-        "description": "Fingerprint. A value, in any format, that maps an arbitrarily large data item to a much shorter string that uniquely identifies the original data. Examples include cryptographic hashing of a file, code signing, and Network Protocol Fingerprinting (NPF).<p><b>Note about name.</b> The type name <code>file_hast_t</code> and the caption &quot;Hash&quot; are used for legacy reasons. This type has been generalized from a file hash to a general fingerprint. The existing type name and caption were retained for backwards compatibility.",
+        "description": "Fingerprint. A value, in any format, that maps an arbitrarily large data item to a much shorter string that uniquely identifies the original data. Examples include cryptographic hashing of a file, code signing, and Network Protocol Fingerprinting (NPF).<p><b>Note about name.</b> The type name <code>file_hash_t</code> and the caption &quot;Hash&quot; are used for legacy reasons. This type has been generalized from a file hash to a general fingerprint. The existing type name and caption were retained for backwards compatibility.",
         "type": "string_t",
         "type_name": "String"
       },
@@ -7879,7 +8818,7 @@
       "file_path_t": {
         "observable": 45,
         "caption": "File Path",
-        "description": "The full path to the file. For example: For example:<br><code>c:\\windows\\system32\\svchost.exe</code>.",
+        "description": "The full path to the file. For example:<br><code>c:\\windows\\system32\\svchost.exe</code>.",
         "type": "string_t",
         "type_name": "String"
       },
@@ -7899,11 +8838,11 @@
         "description": "Signed integer value."
       },
       "ip_t": {
-        "max_len": 40,
+        "max_len": 45,
         "observable": 2,
         "caption": "IP Address",
         "description": "Internet Protocol address (IP address), in either IPv4 or IPv6 format. For example:<br><code>192.168.200.24</code>, <br> <code>2001:0db8:85a3:0000:0000:8a2e:0370:7334</code>.",
-        "regex": "((^\\s*((([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]).){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))\\s*$)|(^\\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:)))(%.+)?\\s*$))",
+        "regex": "((^\\s*((([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))\\s*$)|(^\\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:)))(%.+)?\\s*$))",
         "type": "string_t",
         "type_name": "String"
       },
@@ -7989,7 +8928,7 @@
       },
       "uuid_t": {
         "caption": "UUID",
-        "description": "128-bit universal unique identifier. For example:<br><code>123e4567-e89b-12d3-a456-42661417400</code>.",
+        "description": "128-bit universal unique identifier. For example:<br><code>123e4567-e89b-12d3-a456-426614174000</code>.",
         "regex": "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
         "type": "string_t",
         "type_name": "String"

@@ -24,6 +24,7 @@ import jsonschema
 import pytest
 
 from scripts.check_real_events import REGEX_WARNINGS, SCHEMA_FINDINGS, leaves
+from tests import ocsf_rules
 from tests.ocsf_rules import class_of, findings
 
 ROOT = Path(__file__).parent.parent
@@ -31,6 +32,10 @@ SAMPLES = ROOT / "tests" / "data" / "ocsf-server-samples-1.9.0.json.gz"
 VERDICTS = ROOT / "tests" / "upstream" / "ocsf-server-sample-verdicts.json"
 COMMITTED = ROOT / "project" / "jsonschema" / "ocsf.schema.json"
 SAMPLE_COUNT = 87
+# The edition the samples and their verdicts are of, which is earlier than the one the
+# schema renders. The version rule judges a sample by it, as the validator that wrote the
+# verdicts did.
+SAMPLE_EDITION = (1, 9, 0)
 # The samples are random, so a new fetch writes other values: these two files stay as
 # they were read, and their checksums say so.
 SAMPLES_SHA256 = "0faaaaa7b14778f3caf1a8d1ad05295a19388737bfb60b24b31086013ef2d0f7"
@@ -67,6 +72,9 @@ def test_the_samples_are_the_pinned_ones():
 def test_there_is_a_sample_of_each_class():
     assert len(samples()) == SAMPLE_COUNT
     assert set(samples()) == set(verdicts())
+    assert {sample["metadata"]["version"] for sample in samples().values()} == {
+        ".".join(map(str, SAMPLE_EDITION))
+    }
 
 
 @pytest.mark.parametrize(
@@ -83,8 +91,9 @@ def test_every_key_and_number_of_a_sample_is_known(key):
 @pytest.mark.parametrize(
     "key", sorted(json.loads(VERDICTS.read_text(encoding="utf-8")))
 )
-def test_the_rules_find_what_ocsf_validator_finds(key):
+def test_the_rules_find_what_ocsf_validator_finds(key, monkeypatch):
     """Each finding both name is counted alike, on samples that hold plenty of each."""
+    monkeypatch.setattr(ocsf_rules, "EDITION", SAMPLE_EDITION)
     errors, warnings = findings(samples()[key])
     ours = {
         "errors": collections.Counter(code for _, code, _ in errors),

@@ -1,7 +1,7 @@
 package example;
 
 /* metamodel_version: 1.12.0 */
-/* version: 1.9.0 */
+/* version: 1.10.0 */
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,6 +23,7 @@ public class OcsfSession extends OcsfObjectBase {
   private String expirationReason;
   private Integer expirationTime;
   private String expirationTimeDt;
+  private Boolean isElevated;
   private Boolean isMfa;
   private Boolean isRemote;
   private Boolean isVpn;
