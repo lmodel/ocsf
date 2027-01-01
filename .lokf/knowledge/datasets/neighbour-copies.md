@@ -17,7 +17,7 @@ sources:
   - resource: tests/upstream/shared-keys.json
 generated:
   by: process:ktl-librarian
-  at: "2026-11-04T23:20:36Z"
+  at: "2027-01-01T13:57:16Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -28,7 +28,7 @@ verified:
 
 Each file is the schema asset of a lmodel release, pinned in `tests/test_schema_rules.py` by its checksum.[^test_schema_rules.py]
 
-The test fails on any shared class, enum, type or subset, and on a shared key `tests/upstream/shared-keys.json` does not list. OCSF's plain words share many: 51 with lmodel/uco, and 40 each with lmodel/stix and lmodel/attack.[^test_schema_rules.py]
+The test fails on any shared class, enum, type or subset, and on a shared key `tests/upstream/shared-keys.json` does not list. OCSF's plain words share many: 52 with lmodel/uco, and 42 each with lmodel/stix and lmodel/attack.[^test_schema_rules.py]
 
 `tests/test_mappings.py` also reads these copies, to hold the mappings to them.[^test_mappings.py]
 

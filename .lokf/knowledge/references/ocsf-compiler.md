@@ -12,7 +12,7 @@ sources:
     resource: upstream/README.md
 generated:
   by: process:ktl-librarian
-  at: "2026-11-04T23:20:36Z"
+  at: "2027-01-01T13:57:16Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -21,6 +21,6 @@ verified:
 
 # OCSF schema compiler
 
-The compiler resolves `extends`, `$include`, extension patches and the datetime siblings. `upstream/ocsf-compiled-1.9.0.json` is its output over the pinned tag, and `tests/test_upstream.py` compiles the folder again on Python 3.14 and compares the bytes.[^upstream-readme.md]
+The compiler resolves `extends`, `$include`, extension patches and the datetime siblings. `upstream/ocsf-compiled-1.10.0.json` is its output over the pinned tag, and `tests/test_upstream.py` compiles the folder again on Python 3.14 and compares the bytes.[^upstream-readme.md]
 
 [^upstream-readme.md]: upstream/README.md

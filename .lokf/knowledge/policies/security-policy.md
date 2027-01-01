@@ -12,7 +12,7 @@ sources:
     resource: SECURITY.md
 generated:
   by: process:ktl-librarian
-  at: "2026-11-04T23:20:36Z"
+  at: "2027-01-01T13:57:16Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -23,7 +23,7 @@ verified:
 
 Report a vulnerability through GitHub's private vulnerability reporting. Only the latest release receives fixes.[^security.md]
 
-The release carries the adapt copy, the bundle as a zip and a Copilot skill zip, each with a checksum and a build-provenance attestation.[^security.md]
+The release carries the adapt copy and the bundle as a zip, each with a checksum and a build-provenance attestation.[^security.md]
 
 An event holds whatever a product logged, attack strings included, and this repository treats it all as data. A consumer that displays one, or one of OCSF's descriptions with their HTML, must sanitize it first.[^security.md]
 

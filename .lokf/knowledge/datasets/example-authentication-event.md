@@ -45,7 +45,7 @@ metadata:
   profiles:
     - cloud
     - host
-  ocsf_version: 1.9.0
+  ocsf_version: 1.10.0
 severity: Informational
 severity_id: 1
 src_endpoint:
@@ -62,7 +62,7 @@ user:
   uid: "1001"
 generated:
   by: process:ktl-librarian
-  at: "2026-11-06T21:23:27Z"
+  at: "2027-01-01T13:57:16Z"
 status: draft
 verified:
   - by: process:ktl-librarian

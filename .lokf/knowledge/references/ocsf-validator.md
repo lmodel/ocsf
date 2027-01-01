@@ -3,7 +3,7 @@ type: Reference
 id: https://w3id.org/lmodel/ocsf/knowledge/references/ocsf-validator
 genre: reference
 title: OCSF's event validator
-description: The validator in ocsf-server, which schema.ocsf.io serves at `/api/1.9.0/v2/validate`. It reports errors and warnings by name, and `tests/ocsf_rules.py` uses those names.
+description: The validator in ocsf-server, which schema.ocsf.io serves at `/api/1.10.0/v2/validate`. It reports errors and warnings by name, and `tests/ocsf_rules.py` uses those names.
 resource: https://github.com/ocsf/ocsf-server
 sources:
   - id: ocsf_rules.py
@@ -14,7 +14,7 @@ sources:
     title: the docstring
 generated:
   by: process:ktl-librarian
-  at: "2026-11-04T23:20:36Z"
+  at: "2027-01-01T13:57:16Z"
 status: draft
 verified:
   - by: process:ktl-librarian
