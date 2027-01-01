@@ -2,7 +2,7 @@
 type: GlossaryTerm
 id: https://w3id.org/lmodel/ocsf/knowledge/glossary/event-class
 title: Event class
-description: "An OCSF event class: the shape of one kind of event, named in an event by its `class_uid`. Every one descends from the base event, and there are 87 of them at OCSF 1.9.0."
+description: "An OCSF event class: the shape of one kind of event, named in an event by its `class_uid`. Every one descends from the base event, and there are 88 of them at OCSF 1.10.0."
 relatedTo:
   - https://w3id.org/lmodel/ocsf/knowledge/datasets/event-modules
 sources:
@@ -11,7 +11,7 @@ sources:
     title: How an event is shaped
 generated:
   by: process:ktl-librarian
-  at: "2026-11-04T23:20:36Z"
+  at: "2027-01-01T13:57:16Z"
 status: draft
 verified:
   - by: process:ktl-librarian

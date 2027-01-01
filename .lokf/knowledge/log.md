@@ -1,5 +1,15 @@
 # Change Log
 
+## 2027-01-01
+
+* **Changed**: facts that named OCSF 1.9.0 now name OCSF 1.10.0, since `docs/about.md`, `docs/index.md`, `upstream/README.md`, `scripts/check_upstream_release.py` and `scripts/check_real_events.py` moved to it in commit f74de72 (2026-12-16): the upstream tag, commit and release date, the event class count, the compiled file's name, the validator's API address, and the SSH logon example's `ocsf_version`.
+* **Changed**: two of OCSF 1.9.0's five faults are fixed in OCSF 1.10.0, the missing `log_file` attribute on `event_log_actvity` and the `datetime_t` regex example; three remain, per `docs/about.md` and `tests/test_coverage.py`.
+* **Changed**: the shared-word counts with lmodel/uco, lmodel/stix and lmodel/attack now read 52, 42 and 42; `tests/upstream/shared-keys.json` lists one or two more for each since OCSF 1.10.0 added attributes.
+* **Changed**: the adapt copy renames LOKF's keys with a prefix, not a fold; `project.justfile`'s comment names `--prefix` and no `--fold` flag exists.
+* **Changed**: the release no longer carries a Copilot skill zip; `SECURITY.md` now names two assets, the adapt copy and the bundle zip.
+* **Changed**: the librarian's schedule fires every day, not just Mondays; `knowledge-librarian.yaml`'s header comment names `KNOWLEDGE_LIBRARIAN_DAY` and the repository's numeric ID as what picks the weekday a scheduled run goes ahead on.
+* **Changed**: the sync workflow now runs daily, not weekly; `knowledge-sync.yaml`'s header comment says it reads the ktl pin each day.
+
 ## 2026-11-15
 
 * **Changed**: sources and text follow the move of `.github/release` to `.release`.
